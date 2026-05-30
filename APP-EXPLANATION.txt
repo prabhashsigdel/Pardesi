@@ -1,5 +1,5 @@
 ================================================================
-THE BRIDGE — SAFE MIGRATION DASHBOARD
+PARDESI — SAFE MIGRATION DASHBOARD
 Complete App Explanation
 ================================================================
 
@@ -11,7 +11,7 @@ Hackathon: DataForGood Nepal 2026 — Track 9
 1. WHAT IS THIS APP?
 ================================================================
 
-"The Bridge" is a web app that helps Nepali migrant workers (like
+"Pardesi" is a web app that helps Nepali migrant workers (like
 Ram Bahadur Thapa) verify if a broker's job offer is actually safe
 and fair.
 
