@@ -136,9 +136,13 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
   const [nx, ny] = projectPoint(NEPAL[0], NEPAL[1])
   const isAll = activeMetric === 'all'
 
+  const metricKeys: (keyof CountryMetric)[] = ['deaths', 'approvals', 'returnees', 'score', 'costOfLivingIndex']
   const maxVals: Record<string, number> = {}
-  for (const k of ALL_KEYS) {
-    maxVals[k] = Math.max(...countries.map(c => c[k] as number), 1)
+  for (const k of metricKeys) {
+    maxVals[k] = Math.max(...countries.map(c => {
+      const v = c[k]
+      return typeof v === 'number' ? v : 0
+    }), 1)
   }
 
   // ── Country name-to-metric lookup ──
@@ -288,7 +292,13 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
               }
             } else {
               const val = metric[activeMetric] as number
-              if (val > 0 || activeMetric === 'score') {
+              // Only color if there's actual data — require > 0 for numbers, 
+              // and for 'score' only color countries with real DoFE data
+              const hasRealData = metric.deaths > 0 || metric.approvals > 0 || metric.returnees > 0
+              // For 'score', only color if the country has actual DoFE data (not default 60)
+              // For other metrics (deaths/approvals/returnees/costOfLiving), color if value > 0
+              const shouldColor = activeMetric === 'score' ? hasRealData : val > 0
+              if (shouldColor) {
                 const ratio = Math.min(val / (maxVals[activeMetric] || 1), 1)
                 fill = darkFill(METRIC_COLORS[activeMetric], ratio)
                 strokeColor = METRIC_COLORS[activeMetric]
