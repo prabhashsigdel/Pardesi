@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import LangToggle from './LangToggle'
 import { useLanguage } from './i18n/LanguageContext'
 import './AppHeader.css'
@@ -8,6 +9,15 @@ interface Props {
 
 function AppHeader({ current }: Props) {
   const { t } = useLanguage()
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  const closeMenu = () => setMenuOpen(false)
+
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : ''
+    return () => { document.body.style.overflow = '' }
+  }, [menuOpen])
 
   return (
     <header className="app-header">
@@ -55,8 +65,44 @@ function AppHeader({ current }: Props) {
 
         <div className="app-header-actions">
           <LangToggle />
+          <button
+            className={`app-hamburger${menuOpen ? ' open' : ''}`}
+            onClick={() => setMenuOpen(o => !o)}
+            aria-label="Toggle navigation"
+            aria-expanded={menuOpen}
+          >
+            <span className="app-hamburger-bar" />
+            <span className="app-hamburger-bar" />
+            <span className="app-hamburger-bar" />
+          </button>
         </div>
       </div>
+
+      {/* Mobile nav overlay */}
+      <div
+        className={`app-mobile-overlay${menuOpen ? ' open' : ''}`}
+        onClick={closeMenu}
+      />
+      <nav className={`app-mobile-nav${menuOpen ? ' open' : ''}`}>
+        <div className="app-mobile-nav-inner">
+          <a href="/dashboard" className={`app-mobile-link${current === 'dashboard' ? ' active' : ''}`} onClick={closeMenu}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            {t('nav.dashboard')}
+          </a>
+          <a href="/check" className={`app-mobile-link${current === 'check' ? ' active' : ''}`} onClick={closeMenu}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"/></svg>
+            {t('nav.check')}
+          </a>
+          <a href="/map" className={`app-mobile-link${current === 'map' ? ' active' : ''}`} onClick={closeMenu}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+            {t('nav.map')}
+          </a>
+          <a href="/insights" className={`app-mobile-link${current === 'insights' ? ' active' : ''}`} onClick={closeMenu}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            {t('nav.insights')}
+          </a>
+        </div>
+      </nav>
     </header>
   )
 }

@@ -33,6 +33,37 @@
   color: var(--text-mid);
 }
 
+.dash-check-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 24px;
+  background: var(--accent);
+  color: #1a1815;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.15s, transform 0.1s;
+}
+
+.dash-check-btn:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+.dash-check-btn:active {
+  transform: scale(0.99);
+}
+
+.dash-check-btn svg:last-child {
+  margin-left: -2px;
+}
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
