@@ -5,7 +5,8 @@
   ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white&style=flat-square)
   ![D3](https://img.shields.io/badge/D3-7-F9A03C?logo=d3.js&logoColor=white&style=flat-square)
   ![React Router](https://img.shields.io/badge/Router-7-CA4245?logo=reactrouter&logoColor=white&style=flat-square)
-  ![License](https://img.shields.io/badge/License-MIT-22AA55?style=flat-square)
+  ![LICENSE](https://img.shields.io/badge/License-MIT-22AA55?style=flat-square)
+  ![Deploy](https://img.shields.io/badge/Deploy-Render-46E3B7?logo=render&logoColor=white&style=flat-square)
 
 </div>
 
@@ -26,8 +27,8 @@ Pardesi is a web tool that gives migrant workers the truth before they leave. Ty
 | `/` | Landing page | Hero with stats, feature overview, world map preview |
 | `/dashboard` | Dashboard | Key stats (agencies, deaths, route alerts), quick links to check flow |
 | `/check` | Truth Check | 5-step wizard: agency → destination → job → wage → safety report |
-| `/map` | Migration Map | Interactive world map with country metrics and worker flow data |
-| `/insights` | Data Insights | Charts: top destinations, death risk, death causes, remittance costs, yearly trends |
+| `/map` | Migration Map | Interactive choropleth world map with country metrics |
+| `/insights` | Data Insights | Charts: top destinations, death risk, death causes, remittance costs, cost of living |
 
 ---
 
@@ -35,19 +36,21 @@ Pardesi is a web tool that gives migrant workers the truth before they leave. Ty
 
 ### 🔍 Truth Check (5-Step Wizard)
 
-1. **Agency Check** — Type a Nepal manpower agency name. We match it against the DoFE registry and flag it as active, blocked, suspended, deactivated, or blacklisted. Includes permit numbers, addresses, phone, and blacklist sources.
-2. **Destination Check** — Pick from 9 major destination countries. Each has a safety score (0–100) based on bilateral labor agreements, banking access, and worker death data. Unknown countries can be entered manually with a warning.
-3. **Job Type** — Select a job category (Construction, Domestic Work, Factory, Driving, Agriculture, Security, Hospitality).
-4. **Wage Reality** — Compare the broker's promised wage against ILO median wages for that job. See exactly how much they're lying to you.
-5. **Safety Report** — Full summary: agency status + destination safety + death cause breakdown + wage gap + overall risk verdict. Donut chart shows the risk breakdown.
+1. **Agency Check** — Type a Nepal manpower agency name. We fuzzy-match it against the DoFE registry using Levenshtein distance — catches typos like "Prakash Manpwer" → matches "Prakash Manpower". Flags agencies as active, blocked, suspended, deactivated, or blacklisted with full details (permit numbers, addresses, phone, email, website, blacklist source).
+2. **Destination Check** — Pick from 9+ major destination countries. Each has a safety score (0–100) based on bilateral labor agreements, banking access, worker deaths, and flight risk metrics. Conflict zone overrides (Iran → 10, Iraq → 15, Syria → 5, etc.) warn about active war zones. Unknown countries can be entered manually with a warning.
+3. **Job Type** — Select a job category (Construction, Driver, Electrician, Plumber, Security, Factory, Cook/Kitchen, Cleaner) to benchmark wages.
+4. **Wage Reality** — Compare the broker's promised wage against ILO median wages + country average salary. Visual bar compares your promised wage vs the ILO benchmark. Flags wages >40% above market as classic fraud signals.
+5. **Safety Report** — Combined weighted score (30% agency + 35% destination + 35% wage) with specific bullet-point reasons for the verdict. Includes death cause donut chart, alternative safer destinations, country-level cost of living index, and an overall risk ring.
 
 ### 🗺️ Migration Map
 
-Interactive world map built with D3 + TopoJSON showing:
-- Country shapes colored by metric intensity (deaths, approvals, returnees)
-- Data dots with leader lines for key destination countries
-- Metric selector dropdown + "All Metrics" mode
-- Hover tooltip with per-country stats
+Interactive choropleth world map built with D3 + TopoJSON showing:
+- Country shapes **filled by metric intensity** (deaths in red, approvals in blue, returnees in amber, safety score in green, cost of living in purple)
+- **Color legend** with gradient bar showing min ↔ max for the selected metric
+- **Country search** — type a name to find and highlight it on the map
+- **Mobile-friendly** — tap any country to pin the tooltip (no more vanishing hovers)
+- Pinned tooltips stay visible until dismissed, with a close button
+- Nepal origin marker at geographic center
 
 ### 📊 Data Insights
 
@@ -70,6 +73,8 @@ D3-powered charts:
 | Build | Vite 6 |
 | Styling | CSS with custom variables (light/dark theme) |
 | i18n | Custom React context — Nepali & English |
+| Data parsing | SheetJS (xlsx) for CSV parsing |
+| Deployment | Render (static site) |
 
 ---
 
@@ -80,39 +85,52 @@ All data is from public Nepali government and international sources, stored as C
 | Dataset | Source | File(s) |
 |---------|--------|---------|
 | Approved agencies | DoFE Nepal | `active.json`, `suspended.json`, `blocked_dadta.json`, `inactive.json` |
-| Blacklisted agencies | DoFE Nepal | `blacklisted_agencies.csv` |
+| Blacklisted agencies | Nepal FED | `blacklisted_agencies.csv` |
 | Broker list | DoFE Nepal | `listofbroker.json` |
 | Worker approvals by country | DoFE Nepal | `worker_approvals/country_approvals.csv` |
 | Worker deaths | DoFE Nepal | `worker_deaths/` (by cause, destination, gender, annual) |
 | Returnees | DoFE Nepal | `returnees/` (by country, by channel) |
 | Remittance costs | World Bank | `remittance/remittance_costs_nepal_corridors.csv` |
-| Agency approval rankings | DoFE Nepal | `recruiter_fraud/agency_approvals.csv` |
+| Cost of living index | Numbeo 2026 | `cost_of_living_index_2026.json` |
 | Global labour metrics | ILO | `global_labour/global_labour_metrics.csv` |
+| Agency fraud rankings | DoFE Nepal | `recruiter_fraud/agency_approvals.csv` |
 
 ---
 
 ## Getting Started
 
 ```bash
+# Install dependencies
 npm install
-npm run dev        # Start dev server at localhost:5173
-npm run build      # Production build
-npm run preview    # Preview production build
+
+# Start dev server (local hot-reload at localhost:5173)
+npm run dev
+
+# Production build
+npm run build
+
+# Preview production build locally
+npm run preview
 ```
+
+### Deploy to Render
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy)
+
+1. Fork or push this repo to GitHub
+2. Go to [Render Dashboard](https://dashboard.render.com) → New → Static Site
+3. Connect your repo
+4. Build command: `npm install && npm run build`
+5. Publish directory: `dist`
+6. Add a `_redirects` file is already included in `public/` for SPA routing
 
 ---
 
-## Theme
+## Theme & Language
 
-- **Light mode** (default) — warm off-white background, matching the landing page
-- **Dark mode** — toggle with the moon/sun icon in the header
-- Preference is saved to localStorage
-
-## Language
-
-- **Nepali** and **English** supported
-- Toggle with the language switcher in the header
-- Translations in `src/i18n/translations.ts`
+- **Light mode** (default) — warm off-white background (#F5F4EF), white cards, dark text
+- **Dark mode** — toggle with the moon/sun icon in the header, persists to localStorage
+- **Nepali (नेपाली)** and **English** supported — toggle with language switcher in header
 
 ---
 
@@ -121,29 +139,33 @@ npm run preview    # Preview production build
 ```
 src/
 ├── App.tsx                   # Router setup
-├── App.css                   # Global theme variables (light + dark)
+├── App.css                   # Global theme CSS variables (light + dark)
 ├── main.tsx                  # Entry point
 ├── LandingPage.tsx/.css      # Landing page
 ├── DashboardLayout.tsx/.css  # Dashboard
 ├── CheckPage.tsx/.css        # Truth Check wizard
 ├── MapPage.tsx/.css          # Migration Map wrapper
-├── WorldMapDashboard.tsx/.css# D3 world map component
-├── InsightsPage.tsx/.css     # Charts page
-├── AppHeader.tsx/.css        # Navbar + mobile hamburger menu
-├── LangToggle.tsx            # Language switcher
+├── WorldMapDashboard.tsx/.css# D3 choropleth map component
+├── InsightsPage.tsx/.css     # Charts + data insights page
+├── AppHeader.tsx/.css        # Navbar + mobile hamburger menu + theme/lang toggles
+├── LangToggle.tsx            # Language switcher button
 ├── data/
-│   ├── loadData.ts           # Data loading, parsing, query functions
-│   ├── *.json / *.csv        # Raw data files
-│   └── worker_deaths/        # Death datasets
-│   └── worker_approvals/     # Approval datasets
-│   └── remittance/           # Remittance cost data
-│   └── returnees/            # Returnee data
-│   └── recruiter_fraud/      # Agency approval rankings
+│   ├── loadData.ts           # Data loading, parsing, fuzzy matching, scoring functions
+│   ├── cost_of_living_index_2026.json  # Numbeo cost of living data
+│   ├── listofbroker.json     # Broker names from DoFE
+│   ├── *.csv / *.json        # Raw data files
+│   ├── worker_deaths/        # Death datasets (by cause, destination, gender, annual)
+│   ├── worker_approvals/     # Approval datasets (by country, province, channel)
+│   ├── remittance/           # Remittance cost corridor data
+│   ├── returnees/            # Returnee data (by country, by channel)
+│   ├── recruiter_fraud/      # Agency approval rankings
 │   └── global_labour/        # Global labour metrics
-└── i18n/
-    ├── LanguageContext.tsx    # Language provider
-    ├── ThemeContext.tsx       # Theme provider (light/dark)
-    └── translations.ts       # EN + NP translations
+├── i18n/
+│   ├── LanguageContext.tsx    # Language provider & hook
+│   ├── ThemeContext.tsx       # Theme provider (light/dark) with localStorage
+│   └── translations.ts       # 200+ EN + NP translations
+└── public/
+    └── _redirects            # SPA fallback for Render deployment
 ```
 
 ---
@@ -175,3 +197,5 @@ All AI-generated code was reviewed, tested, and validated to ensure accuracy and
 ## Contributors
 
 Built for **DataForGood Nepal Hackathon 2026** — Track 9: Migrant Workers & Remittance Economy
+
+Team: [Your team name here]
