@@ -80,6 +80,9 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
   const [countryPaths, setCountryPaths] = useState<{ id: string; d: string; name: string }[]>([])
   const [mapLoaded, setMapLoaded] = useState(false)
   const [mapError, setMapError] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [showSearch, setShowSearch] = useState(false)
+  const searchRef = useRef<HTMLDivElement>(null)
 
   const countries = getCountryMetrics()
 
@@ -140,6 +143,40 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
   const metricByCountry: Record<string, CountryMetric> = {}
   for (const c of countries) {
     metricByCountry[c.name] = c
+  }
+
+  // ── Search ──
+  const searchResults = searchQuery.trim().length >= 1
+    ? countries
+        .filter(c => c.name.toLowerCase().includes(searchQuery.toLowerCase()))
+        .slice(0, 8)
+    : []
+
+  // Close search on outside click
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setShowSearch(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [])
+
+  function selectCountry(c: CountryMetric) {
+    setSearchQuery(c.name)
+    setShowSearch(false)
+    // Pin the tooltip on this country
+    const rect = containerRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const [px, py] = projectPoint(c.lng, c.lat)
+    setTooltip({
+      name: c.name,
+      lines: buildTooltipLines(c),
+      x: px,
+      y: py - 20,
+    })
+    setPinnedTooltip(true)
   }
 
   // ── Tooltip helpers ──
@@ -266,7 +303,7 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
               fill={fill}
               stroke={strokeColor}
               strokeWidth={strokeW}
-              className={cls}
+              className={cls + (tooltip?.name === name && pinnedTooltip ? ' wmd-highlight' : '')}
               onMouseEnter={e => {
                 if (metric) {
                   setPinnedTooltip(false)
@@ -331,6 +368,48 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
           </g>
         )}
       </svg>
+
+      {/* ── Country Search ── */}
+      <div ref={searchRef} className="wmd-search">
+        <div className="wmd-search-input-wrap">
+          <svg className="wmd-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
+          <input
+            className="wmd-search-input"
+            type="text"
+            placeholder="Search country…"
+            value={searchQuery}
+            onChange={e => { setSearchQuery(e.target.value); setShowSearch(true) }}
+            onFocus={() => { if (searchQuery.trim()) setShowSearch(true) }}
+          />
+          {searchQuery && (
+            <button className="wmd-search-clear" onClick={() => { setSearchQuery(''); setShowSearch(false); setPinnedTooltip(false); setTooltip(null) }}>
+              ✕
+            </button>
+          )}
+        </div>
+        {showSearch && searchResults.length > 0 && (
+          <div className="wmd-search-results">
+            {searchResults.map(c => (
+              <div
+                key={c.name}
+                className="wmd-search-item"
+                onClick={() => selectCountry(c)}
+              >
+                <span className={`wmd-search-dot ${ALL_KEYS.some(k => (c[k] as number) > 0) ? 'has-data' : ''}`}
+                  style={{ background: ALL_KEYS.some(k => (c[k] as number) > 0) ? METRIC_COLORS.all : 'rgba(255,255,255,0.15)' }} />
+                <span className="wmd-search-name">{c.name}</span>
+                <span className="wmd-search-code">{c.code}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {showSearch && searchQuery.trim().length >= 1 && searchResults.length === 0 && (
+          <div className="wmd-search-empty">No countries match</div>
+        )}
+      </div>
 
       {/* ── Controls ── */}
       <div className={`wmd-controls${showDropdown ? ' open' : ''}`}>

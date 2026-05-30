@@ -667,6 +667,17 @@ export function getCountryMetrics(): CountryMetric[] {
 
   const results: CountryMetric[] = []
 
+  // Known countries with coords that should appear even without DoFE data
+  const extraCountries: Record<string, string> = {
+    'India': 'IN',
+  }
+  for (const name of Object.keys(extraCountries)) {
+    allNames.add(name)
+    if (!countryCodes[name]) {
+      countryCodes[name] = extraCountries[name]
+    }
+  }
+
   for (const name of allNames) {
     if (!isCountry(name)) continue
     const deaths_count = deathTotals[name] || 0

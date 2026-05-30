@@ -149,6 +149,18 @@ Ram makes a blind choice because he has no way to verify anything.
 
 ---
 
+## AI Tool Disclosure
+
+This project was built with the assistance of AI tools:
+
+- **[Codebuff](https://codebuff.com)** — AI coding assistant used for implementation, refactoring, and debugging throughout the project
+- **[Claude](https://claude.ai) (Anthropic)** — Used for code review, planning, and architectural guidance
+- **[ChatGPT / Gemini](https://gemini.google.com)** — Used for research, data analysis, and content drafting
+
+All AI-generated code was reviewed, tested, and validated to ensure accuracy and project-specific correctness.
+
+---
+
 ## Contributors
 
 Built for **DataForGood Nepal Hackathon 2026** — Track 9: Migrant Workers & Remittance Economy
