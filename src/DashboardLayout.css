@@ -178,6 +178,7 @@
 .update-dot--blue  { background: var(--accent); }
 .update-dot--amber { background: var(--amber); }
 .update-dot--purple { background: var(--accent); }
+.update-dot--red   { background: var(--red); }
 
 .update-text {
   font-size: 14px;

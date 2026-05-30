@@ -4,6 +4,8 @@ import countryApprovalsCsv from './worker_approvals/country_approvals.csv?raw'
 import deathsCsv from './worker_deaths/deaths_by_cause_destination_2021_22.csv?raw'
 import returneesCsv from './returnees/returnees_by_country_history.csv?raw'
 import blacklistedCsv from './blacklisted_agencies.csv?raw'
+import remittanceCsv from './remittance/remittance_costs_nepal_corridors.csv?raw'
+import wagesCsv from './wages_by_country_clean.csv?raw'
 
 import activeJson from './active.json'
 import suspendedJson from './suspended.json'
@@ -55,7 +57,7 @@ export interface ReturneeRecord {
   total_2023_24: number
 }
 
-export interface _RemittanceRecord {
+export interface RemittanceRecord {
   sending_country: string
   sending_country_code: string
   period: string
@@ -304,9 +306,148 @@ export function getBlacklistSource(): string[] {
   return Array.from(sources)
 }
 
+// ── Data Analysis Functions ──
+
+export interface RemittanceCost {
+  sendingCountry: string
+  code: string
+  avgCostPct: number
+  dataPoints: number
+}
+
+export function getRemittanceCosts(): RemittanceCost[] {
+  const records = parseCsv<Record<string, unknown>>(remittanceCsv || '')
+  const map = new Map<string, { sum: number; count: number; country: string }>()
+  for (const r of records) {
+    const country = String(r.sending_country || '').trim()
+    const code = String(r.sending_country_code || '').trim()
+    const cost = parseFloat(String(r.avg_cost_pct || 0))
+    if (isNaN(cost)) continue
+    const key = code || country
+    const existing = map.get(key) || { sum: 0, count: 0, country }
+    existing.sum += cost
+    existing.count++
+    if (!existing.country) existing.country = country
+    map.set(key, existing)
+  }
+  const results: RemittanceCost[] = []
+  for (const [code, d] of map) {
+    results.push({ sendingCountry: d.country, code, avgCostPct: Math.round((d.sum / d.count) * 100) / 100, dataPoints: d.count })
+  }
+  results.sort((a, b) => a.avgCostPct - b.avgCostPct)
+  return results
+}
+
+export interface DeathRate {
+  country: string
+  deaths: number
+  approvals: number
+  ratePer1000: number
+}
+
+export function getDeathRatePer1000(): DeathRate[] {
+  const deathTotals: Record<string, number> = {}
+  for (const d of deaths) {
+    deathTotals[d.destination_country] = (deathTotals[d.destination_country] || 0) + d.deaths
+  }
+  const approvalTotals: Record<string, number> = {}
+  for (const c of countryApprovals) {
+    if (!isCountry(c.destination_country)) continue
+    approvalTotals[c.destination_country] = (approvalTotals[c.destination_country] || 0) + (c.total_2023_24 || c.total_2022_23 || 0)
+  }
+  const results: DeathRate[] = []
+  for (const country of Object.keys(deathTotals)) {
+    if (!isCountry(country)) continue
+    const d = deathTotals[country] || 0
+    const a = approvalTotals[country] || 0
+    if (a === 0) continue
+    results.push({ country, deaths: d, approvals: a, ratePer1000: Math.round((d / a) * 1000 * 10) / 10 })
+  }
+  results.sort((a, b) => b.ratePer1000 - a.ratePer1000)
+  return results
+}
+
+export interface CauseTotal {
+  cause: string
+  deaths: number
+}
+
+export function getAggregatedDeathsByCause(): CauseTotal[] {
+  const map: Record<string, number> = {}
+  for (const d of deaths) {
+    map[d.cause_of_death] = (map[d.cause_of_death] || 0) + d.deaths
+  }
+  return Object.entries(map)
+    .sort((a, b) => b[1] - a[1])
+    .map(([cause, deaths]) => ({ cause, deaths }))
+}
+
+export interface AnnualDeath {
+  year: string
+  total: number
+}
+
+export function getAnnualDeathTrends(): AnnualDeath[] {
+  const map: Record<string, number> = {}
+  for (const d of deaths) {
+    map[d.fiscal_year] = (map[d.fiscal_year] || 0) + d.deaths
+  }
+  return Object.entries(map)
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([year, total]) => ({ year, total }))
+}
+
+export function getApprovalComparison(): { country: string; year2023: number; year2024: number }[] {
+  return countryApprovals
+    .filter(c => isCountry(c.destination_country))
+    .map(c => ({
+      country: c.destination_country,
+      year2023: c.total_2022_23 || 0,
+      year2024: c.total_2023_24 || 0,
+    }))
+    .sort((a, b) => (b.year2024 + b.year2023) - (a.year2024 + a.year2023))
+    .slice(0, 15)
+}
+
 let countryApprovals: CountryApproval[] = []
 let deaths: DeathRecord[] = []
 let returnees: ReturneeRecord[] = []
+
+// ── Wages from CSV ──
+
+let wagesByCountry: Record<string, { minWageUsd: number | null; avgSalaryUsd: number | null }> = {}
+
+function loadWages() {
+  const rows = parseCsv<Record<string, unknown>>(wagesCsv || '')
+  for (const r of rows) {
+    const country = String(r.country || '').trim()
+    if (!country || country === 'country') continue
+    const minUsd = parseFloat(String(r.min_wage_usd_per_month || ''))
+    const avgUsd = parseFloat(String(r.avg_salary_usd_per_month || ''))
+    wagesByCountry[country.toLowerCase()] = {
+      minWageUsd: isNaN(minUsd) ? null : minUsd,
+      avgSalaryUsd: isNaN(avgUsd) ? null : avgUsd,
+    }
+  }
+}
+
+loadWages()
+
+const countryAliases: Record<string, string> = {
+  'uae': 'united arab emirates',
+  'usa': 'united states',
+  'uk': 'united kingdom',
+}
+
+export function getCountryAvgSalary(countryName: string): number | null {
+  const raw = countryName.toLowerCase().trim()
+  const key = countryAliases[raw] || raw
+  const entry = wagesByCountry[key]
+  if (!entry || entry.avgSalaryUsd === null) return null
+  // Convert USD to NPR (1 USD ≈ 130 NPR)
+  return Math.round(entry.avgSalaryUsd * 130)
+}
+
 
 function initRemaining() {
   countryApprovals = parseCsv<Row>(countryApprovalsCsv).map(r => ({

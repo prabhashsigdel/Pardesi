@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import AppHeader from './AppHeader'
 import { useLanguage } from './i18n/LanguageContext'
-import { findAgency, suggestAgencies, getAllDestinations, getDeathsByCountry, type AgencyEntry } from './data/loadData'
+import { findAgency, suggestAgencies, getAllDestinations, getDeathsByCountry, getCountryAvgSalary, type AgencyEntry } from './data/loadData'
 import './CheckPage.css'
 
 type Step = 0 | 1 | 2 | 3 | 4
@@ -37,10 +37,19 @@ function getVerdict(entry: AgencyEntry | null): { status: 'good' | 'warn' | 'bad
 function lookupAgency(query: string): { status: 'good' | 'warn' | 'bad'; msgEn: string; msgNp: string; entry: AgencyEntry | null } | null {
   const key = query.toLowerCase().trim()
   if (!key) return null
+  // Try exact match first
   const entry = findAgency(key)
-  if (!entry) return null
-  const v = getVerdict(entry)
-  return { ...v, entry }
+  if (entry) {
+    const v = getVerdict(entry)
+    return { ...v, entry }
+  }
+  // Fall back to first suggestion when typing partial names
+  const suggestions = suggestAgencies(key, 1)
+  if (suggestions.length > 0) {
+    const v = getVerdict(suggestions[0])
+    return { ...v, entry: suggestions[0] }
+  }
+  return null
 }
 
 const destinations = getAllDestinations()
@@ -61,14 +70,17 @@ export default function CheckPage() {
   const [checking, setChecking] = useState(false)
   const [showResults, setShowResults] = useState(false)
   const [showSuggestions, setShowSuggestions] = useState(false)
+  const [showCustomDest, setShowCustomDest] = useState(false)
+  const [customDestInput, setCustomDestInput] = useState('')
 
   const labels = lang === 'ne' ? stepLabelsNp : stepLabels
 
   const agencyTouched = agency.length > 0
   const agencyMatch = lookupAgency(agency)
-  const suggestions = agencyTouched && showSuggestions ? suggestAgencies(agency) : []
+  const suggestions = agencyTouched && showSuggestions && step === 0 ? suggestAgencies(agency) : []
   const destObj = destinations.find(d => d.name === dest)
   const ilo = job && dest ? (iloWages[`${job}+${dest}`] || 30000) : 30000
+  const countryAvgSalary = dest ? getCountryAvgSalary(dest) : null
   const wageNum = parseInt(wage) || 0
   const gap = wageNum ? Math.round(((wageNum - ilo) / ilo) * 100) : 0
 
@@ -87,8 +99,17 @@ export default function CheckPage() {
     : []
 
   const deathsByCause = dest ? getDeathsByCountry(dest) : []
+  const chartColors = ['#EF5350','#FF7043','#42A5F5','#FFA726','#AB47BC','#66BB6A','#78909C','#90A4AE']
 
-  const goNext = () => setStep(s => Math.min(4, s + 1) as Step)
+  const goNext = () => {
+    if (step === 1 && showCustomDest && customDestInput.trim()) {
+      setDest(customDestInput.trim())
+      setDestSafe(false)
+      setShowCustomDest(false)
+      setCustomDestInput('')
+    }
+    setStep(s => Math.min(4, s + 1) as Step)
+  }
   const goBack = () => setStep(s => Math.max(0, s - 1) as Step)
 
   const handleCheck = () => {
@@ -107,12 +128,14 @@ export default function CheckPage() {
     setJob('')
     setWage('')
     setShowResults(false)
+    setShowCustomDest(false)
+    setCustomDestInput('')
   }
 
   const canContinue = () => {
     switch (step) {
-      case 0: return true
-      case 1: return !!dest
+      case 0: return !agency || !!agencyMatch
+      case 1: return !!dest || (showCustomDest && customDestInput.trim().length > 0)
       case 2: return !!job
       case 3: return !!wage
       default: return true
@@ -171,13 +194,12 @@ export default function CheckPage() {
                         </div>
                       )}
                     </div>
-                  <div className={`cp-hint${agencyMatch ? (agencyMatch.status === 'good' ? ' good' : ' warn') : ''}`}>
+                  <div className={`cp-hint${agencyMatch ? (agencyMatch.status === 'good' ? ' good' : ' warn') : agencyTouched && !agencyMatch ? ' warn' : ''}`}>
                     {!agencyTouched && (lang === 'ne' ? 'वैकल्पिक — एजेन्सीको नाम टाइप गर्नुहोस् वा छाड्नुहोस्।' : 'Optional — type an agency name or skip.')}
                     {agencyMatch && (lang === 'ne' ? agencyMatch.msgNp : agencyMatch.msgEn)}
-                    {agencyTouched && !agencyMatch && (lang === 'ne' ? 'हाम्रो डाटाबेसमा यो एजेन्सी भेटिएन।' : 'No record found for this agency in our database.')}
+                    {agencyTouched && !agencyMatch && (lang === 'ne' ? '✗ यो एजेन्सी हाम्रो डाटाबेसमा छैन। फारम खाली छोड्नुहोस् वा सूचीबाट छान्नुहोस्।' : '✗ No record in our database. Leave blank or pick from the list.')}
                   </div>
                   </div>
-                  <p className="cp-footnote">{lang === 'ne' ? 'नक्कली डेटा — प्रदर्शन उद्देश्यका लागि' : 'Mock data — for demonstration purposes'}</p>
                 </>
               )}
 
@@ -202,10 +224,41 @@ export default function CheckPage() {
                     ))}
                   </div>
                   <div className="cp-dest-score-label">{lang === 'ne' ? 'स्कोर ०–१०० (उच्च = सुरक्षित) · स्वीकृति, मृत्यु र फर्किनेका आधारमा' : 'Score 0–100 (higher = safer) · based on approvals, deaths & returnees'}</div>
+
+                  {/* Custom country input */}
+                  {!showCustomDest && !dest && (
+                    <button className="cp-dest-other-btn" onClick={() => setShowCustomDest(true)}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+                      {lang === 'ne' ? 'मेरो देश सूचीमा छैन' : 'My country is not listed'}
+                    </button>
+                  )}
+                  {showCustomDest && (
+                    <div className="cp-custom-dest-wrap">
+                      <input
+                        className="cp-input"
+                        type="text"
+                        placeholder={lang === 'ne' ? 'गन्तव्य देश टाइप गर्नुहोस्' : 'Type your destination country'}
+                        value={customDestInput}
+                        onChange={e => setCustomDestInput(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter' && customDestInput.trim().length > 0) goNext() }}
+                        autoFocus
+                        autoComplete="off"
+                      />
+                      <div className="cp-custom-dest-actions">
+                        <span className="cp-custom-dest-note">
+                          {lang === 'ne' ? 'हामीसँग यो देशको लागि डेटा छैन। सावधानी अपनाउनुहोस्।' : 'We have no data for this country. Proceed with caution.'}
+                        </span>
+                        <button className="cp-custom-dest-cancel" onClick={() => { setShowCustomDest(false); setCustomDestInput('') }}>
+                          {lang === 'ne' ? 'रद्द गर्नुहोस्' : 'Cancel'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   <div className={`cp-hint${dest ? (destSafe ? ' good' : ' warn') : ''}`}>
                     {!dest && (lang === 'ne' ? 'गन्तव्य देश चयन गर्नुहोस्।' : 'Select your destination country.')}
-                    {dest && !destSafe && (lang === 'ne' ? `⚠ ${destObj?.name} सँग द्विपक्षीय सम्झौता छैन र बैंकिङ प्रतिबन्धले रेमिट्यान्स रोक्छ।` : `⚠ ${destObj?.name} has no bilateral agreement and banking sanctions block remittance.`)}
-                    {dest && destSafe && (lang === 'ne' ? `✓ ${destObj?.name} सँग नेपालसँग द्विपक्षीय श्रम सम्झौता छ।` : `✓ ${destObj?.name} has a bilateral labor agreement with Nepal.`)}
+                    {dest && !destSafe && (<span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{verticalAlign:'middle',marginRight:4}}><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>{lang === 'ne' ? `${dest} सँग द्विपक्षीय सम्झौता छैन र बैंकिङ प्रतिबन्धले रेमिट्यान्स रोक्छ।` : `${dest} has no bilateral agreement and banking sanctions block remittance.`}</span>)}
+                    {dest && destSafe && (<span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{verticalAlign:'middle',marginRight:4}}><polyline points="20 6 9 17 4 12"/></svg>{lang === 'ne' ? `${destObj?.name} सँग नेपालसँग द्विपक्षीय श्रम सम्झौता छ।` : `${destObj?.name} has a bilateral labor agreement with Nepal.`}</span>)}
                   </div>
                 </>
               )}
@@ -258,6 +311,14 @@ export default function CheckPage() {
                   </div>
                   {wageNum > 0 && (
                     <div className="cp-ilo-bar">
+                      {countryAvgSalary && (
+                        <div className="cp-country-wage-note">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                          {lang === 'ne'
+                            ? `${dest} मा औसत तलब: रु ${countryAvgSalary.toLocaleString()}/mo`
+                            : `Avg salary in ${dest}: रु ${countryAvgSalary.toLocaleString()}/mo`}
+                        </div>
+                      )}
                       <div className="cp-ilo-row">
                         <div className="cp-ilo-meta">
                           <span>{lang === 'ne' ? 'तपाईंलाई प्रतिज्ञा गरियो' : 'You were promised'}</span>
@@ -291,7 +352,7 @@ export default function CheckPage() {
                     </div>
                     <div className="cp-summary-row">
                       <span>{lang === 'ne' ? 'गन्तव्य' : 'Destination'}</span>
-                      <span>{destObj?.flag} {dest} <span className={`cp-pill ${destSafe ? 'good' : 'bad'}`}>{destSafe ? (lang === 'ne' ? 'सुरक्षित कोरिडोर' : 'Safe corridor') : (lang === 'ne' ? 'उच्च जोखिम' : 'High risk')}</span></span>
+                      <span>{destObj?.flag ? destObj.flag + ' ' : ''}{dest} <span className={`cp-pill ${destObj ? (destSafe ? 'good' : 'bad') : 'warn'}`}>{!destObj ? (lang === 'ne' ? 'अज्ञात' : 'Unknown') : destSafe ? (lang === 'ne' ? 'सुरक्षित कोरिडोर' : 'Safe corridor') : (lang === 'ne' ? 'उच्च जोखिम' : 'High risk')}</span></span>
                     </div>
                     <div className="cp-summary-row">
                       <span>{lang === 'ne' ? 'काम' : 'Job'}</span>
@@ -365,26 +426,67 @@ export default function CheckPage() {
                     </div>
                   </div>
 
-                  <div className={`cp-result-card ${destSafe ? 'safe' : 'risk'}`}>
+                  <div className={`cp-result-card ${!destObj ? 'warn' : destSafe ? 'safe' : 'risk'}`}>
                     <div className="cp-result-header">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                       <span>{lang === 'ne' ? 'गन्तव्य सुरक्षा' : 'Destination Safety'}</span>
-                      <span className={`cp-result-badge ${destSafe ? 'safe' : 'risk'}`}>{destSafe ? (lang === 'ne' ? 'सुरक्षित' : 'Safe') : (lang === 'ne' ? 'जोखिमपूर्ण' : 'Risky')}</span>
+                      <span className={`cp-result-badge ${!destObj ? 'warn' : destSafe ? 'safe' : 'risk'}`}>{!destObj ? (lang === 'ne' ? 'डेटा छैन' : 'No Data') : destSafe ? (lang === 'ne' ? 'सुरक्षित' : 'Safe') : (lang === 'ne' ? 'जोखिमपूर्ण' : 'Risky')}</span>
                     </div>
                     <div className="cp-result-body">
-                      {destSafe
-                        ? (lang === 'ne' ? `${destObj?.name} सँग द्विपक्षीय श्रम सम्झौता र स्थिर बैंकिङ प्रणाली छ। सुरक्षा स्कोर: ${destObj?.score}/100` : `${destObj?.name} has a bilateral labor agreement and stable banking. Safety score: ${destObj?.score}/100`)
-                        : (lang === 'ne' ? `${destObj?.name} कमजोर श्रम संरक्षण र बैंकिङ प्रतिबन्ध छ। सुरक्षा स्कोर: ${destObj?.score}/100 (०=जोखिमपूर्ण, १००=सुरक्षित)` : `${destObj?.name} has weak labor protections and banking sanctions. Safety score: ${destObj?.score}/100 (0=risky, 100=safe)`)}
+                      {!destObj
+                        ? (lang === 'ne'
+                          ? `${dest} हाम्रो डाटाबेसमा छैन। सावधानी अपनाउनुहोस् — कृपया आधिकारिक स्रोतहरू जाँच गर्नुहोस्।`
+                          : `${dest} is not in our database. Proceed with caution — verify through official sources.`)
+                        : destSafe
+                          ? (lang === 'ne' ? `${destObj.name} सँग द्विपक्षीय श्रम सम्झौता र स्थिर बैंकिङ प्रणाली छ। सुरक्षा स्कोर: ${destObj.score}/100` : `${destObj.name} has a bilateral labor agreement and stable banking. Safety score: ${destObj.score}/100`)
+                          : (lang === 'ne' ? `${destObj.name} कमजोर श्रम संरक्षण र बैंकिङ प्रतिबन्ध छ। सुरक्षा स्कोर: ${destObj.score}/100 (०=जोखिमपूर्ण, १००=सुरक्षित)` : `${destObj.name} has weak labor protections and banking sanctions. Safety score: ${destObj.score}/100 (0=risky, 100=safe)`)}
                       {deathsByCause.length > 0 && (
                         <div className="cp-death-section">
                           <div className="cp-death-title">{lang === 'ne' ? 'मृत्यु कारण (२०२१/२२)' : 'Deaths by cause (2021/22)'}</div>
-                          <div className="cp-death-list">
-                            {deathsByCause.map(d => (
-                              <div key={d.cause} className="cp-death-item">
-                                <span className="cp-death-cause">{d.cause}</span>
-                                <span className="cp-death-count">{d.count}</span>
-                              </div>
-                            ))}
+                          {/* Mini SVG donut chart */}
+                          <div className="cp-mini-donut-wrap">
+                            <svg className="cp-mini-donut" viewBox="0 0 80 80">
+                              {(() => {
+                                const total = deathsByCause.reduce((s, d) => s + d.count, 0)
+                                let cumPct = 0
+                                return deathsByCause.slice(0, 6).map((d, i) => {
+                                  const pct = d.count / total
+                                  const startAngle = cumPct * 360 - 90
+                                  cumPct += pct
+                                  const endAngle = cumPct * 360 - 90
+                                  const sr = (Math.PI / 180) * startAngle
+                                  const er = (Math.PI / 180) * endAngle
+                                  const x1 = 40 + 30 * Math.cos(sr)
+                                  const y1 = 40 + 30 * Math.sin(sr)
+                                  const x2 = 40 + 30 * Math.cos(er)
+                                  const y2 = 40 + 30 * Math.sin(er)
+                                  const largeArc = pct > 0.5 ? 1 : 0
+                                  const path = pct >= 1
+                                    ? `M 40 10 A 30 30 0 1 1 39.9 10 Z`
+                                    : `M 40 40 L ${x1} ${y1} A 30 30 0 ${largeArc} 1 ${x2} ${y2} Z`
+                                  return <path key={d.cause} d={path} fill={chartColors[i % chartColors.length]} stroke="var(--bg-card)" strokeWidth="1.5" />
+                                })
+                              })()}
+                              <circle cx="40" cy="40" r="18" fill="var(--bg-card)" />
+                              <text x="40" y="44" textAnchor="middle" fill="var(--text)" fontSize="12" fontWeight="700">{deathsByCause.reduce((s, d) => s + d.count, 0)}</text>
+                            </svg>
+                            <div className="cp-mini-legend">
+                              {deathsByCause.slice(0, 5).map((d, i) => {
+                                return (
+                                  <div key={d.cause} className="cp-mini-legend-item">
+                                    <span className="cp-mini-dot" style={{ background: chartColors[i % chartColors.length] }} />
+                                    <span className="cp-mini-lcause">{d.cause}</span>
+                                    <span className="cp-mini-lcount">{d.count}</span>
+                                  </div>
+                                )
+                              })}
+                              {deathsByCause.length > 5 && (
+                                <div className="cp-mini-legend-item">
+                                  <span className="cp-mini-dot" style={{ background: '#90A4AE' }} />
+                                  <span className="cp-mini-lcause">{lang === 'ne' ? `अन्य ${deathsByCause.length - 5}` : `+${deathsByCause.length - 5} more`}</span>
+                                </div>
+                              )}
+                            </div>
                           </div>
                         </div>
                       )}
@@ -401,6 +503,9 @@ export default function CheckPage() {
                       {lang === 'ne'
                         ? `प्रतिज्ञा: रु ${wageNum.toLocaleString()}/mo · ILO मध्यक: रु ${ilo.toLocaleString()}/mo · ${gap > 0 ? '+' : ''}${gap}%`
                         : `Promised: रु ${wageNum.toLocaleString()}/mo · ILO median: रु ${ilo.toLocaleString()}/mo · ${gap > 0 ? '+' : ''}${gap}%`}
+                      {countryAvgSalary && (
+                        <div className="cp-wage-ref">{lang === 'ne' ? `${dest} औसत: ` : `${dest} avg: `}रु {countryAvgSalary.toLocaleString()}/mo</div>
+                      )}
                     </div>
                     <div className="cp-result-bar">
                       <div className="cp-result-bar-item">
@@ -415,7 +520,7 @@ export default function CheckPage() {
                   </div>
                 </div>
 
-                {alternatives.length > 0 && (
+                {alternatives.length > 0 && destObj && (
                   <div className="cp-result-card cp-alt-card">
                     <div className="cp-result-header">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>

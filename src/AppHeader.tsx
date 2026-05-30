@@ -3,7 +3,7 @@ import { useLanguage } from './i18n/LanguageContext'
 import './AppHeader.css'
 
 interface Props {
-  current: 'dashboard' | 'map' | 'check'
+  current: 'dashboard' | 'map' | 'check' | 'insights'
 }
 
 function AppHeader({ current }: Props) {
@@ -14,8 +14,10 @@ function AppHeader({ current }: Props) {
       <div className="app-header-inner">
         <a href="/" className="app-brand">
           <div className="app-brand-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M2 15 Q6 5 10 10 Q14 15 18 5" stroke="#1a1815" strokeWidth="2.5" strokeLinecap="round"/>
+              <circle cx="2" cy="15" r="1.5" fill="rgba(0,0,0,0.15)"/>
+              <circle cx="18" cy="5"  r="1.5" fill="rgba(0,0,0,0.15)"/>
             </svg>
           </div>
           <div>
@@ -26,22 +28,28 @@ function AppHeader({ current }: Props) {
 
         <nav className="app-nav">
           <a
-            href="/check"
-            className={`app-nav-link${current === 'check' ? ' active' : ''}`}
-          >
-            {t('nav.check')}
-          </a>
-          <a
             href="/dashboard"
             className={`app-nav-link${current === 'dashboard' ? ' active' : ''}`}
           >
             {t('nav.dashboard')}
           </a>
           <a
+            href="/check"
+            className={`app-nav-link${current === 'check' ? ' active' : ''}`}
+          >
+            {t('nav.check')}
+          </a>
+          <a
             href="/map"
             className={`app-nav-link${current === 'map' ? ' active' : ''}`}
           >
             {t('nav.map')}
+          </a>
+          <a
+            href="/insights"
+            className={`app-nav-link${current === 'insights' ? ' active' : ''}`}
+          >
+            {t('nav.insights')}
           </a>
         </nav>
 

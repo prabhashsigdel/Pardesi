@@ -4,6 +4,7 @@ import LandingPage from './LandingPage'
 import DashboardLayout from './DashboardLayout'
 import MapPage from './MapPage'
 import CheckPage from './CheckPage'
+import InsightsPage from './InsightsPage'
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
           <Route path="/map" element={<MapPage />} />
           <Route path="/dashboard" element={<DashboardLayout />} />
           <Route path="/check" element={<CheckPage />} />
+          <Route path="/insights" element={<InsightsPage />} />
         </Routes>
       </LanguageProvider>
     </BrowserRouter>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import WorldMapDashboard from './WorldMapDashboard'
 import LangToggle from './LangToggle'
 import { useLanguage } from './i18n/LanguageContext'
+import { getAgencyStats, getRemittanceCosts, getAggregatedDeathsByCause } from './data/loadData'
 import './LandingPage.css'
 
 const destinations = [
@@ -16,6 +17,11 @@ const destinations = [
 
 function LandingPage() {
   const { lang, t } = useLanguage()
+
+  const agencyStats = getAgencyStats()
+  const remittanceCosts = getRemittanceCosts()
+  const deathCauses = getAggregatedDeathsByCause()
+  const totalDeaths = deathCauses.reduce((s, c) => s + c.deaths, 0)
 
   useEffect(() => {
     const observer = new IntersectionObserver(entries => {
@@ -125,7 +131,7 @@ function LandingPage() {
               {d.cls === 'warn' && ' · Limited agreement'}
             </span>
           ))}
-          <span className="lp-ticker-item"><span className="lp-t-warn">⚠ Legal fee cap</span> रु 10,000</span>
+          <span className="lp-ticker-item"><span className="lp-t-warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{verticalAlign:'middle',marginRight:2}}><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Legal fee cap</span> रु 10,000</span>
           <span className="lp-ticker-item"><span className="lp-t-safe">ILO median</span> Construction Qatar: रु 38,500/mo</span>
           {destinations.map(d => (
             <span key={`${d.name}-2`} className="lp-ticker-item">
@@ -136,7 +142,7 @@ function LandingPage() {
               {d.cls === 'warn' && ' · Limited agreement'}
             </span>
           ))}
-          <span className="lp-ticker-item"><span className="lp-t-warn">⚠ Legal fee cap</span> रु 10,000</span>
+          <span className="lp-ticker-item"><span className="lp-t-warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{verticalAlign:'middle',marginRight:2}}><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Legal fee cap</span> रु 10,000</span>
           <span className="lp-ticker-item"><span className="lp-t-safe">ILO median</span> Construction Qatar: रु 38,500/mo</span>
         </div>
       </div>
@@ -302,25 +308,25 @@ function LandingPage() {
               <div className="lp-source-dot" style={{ background: '#185FA5' }} />
               <div className="lp-source-name">Nepal DoFE</div>
               <div className="lp-source-full">{lang === 'ne' ? 'वैदेशिक रोजगार विभाग एजेन्सी रजिस्ट्री र निलम्बन रेकर्ड' : 'Department of Foreign Employment agency registry and suspension records'}</div>
-              <div className="lp-source-count" style={{ color: '#185FA5' }}>null</div>
+              <div className="lp-source-count" style={{ color: '#185FA5' }}>{agencyStats.total.toLocaleString()} {lang === 'ne' ? 'एजेन्सी' : 'agencies'}</div>
             </div>
             <div className="lp-source-cell fade-up">
               <div className="lp-source-dot" style={{ background: '#5A9E3E' }} />
               <div className="lp-source-name">ILO Wages</div>
               <div className="lp-source-full">{lang === 'ne' ? 'अन्तर्राष्ट्रिय श्रम संगठनको काम र देश अनुसार मध्यक तलब डेटासेट' : 'International Labour Organization median wage dataset by job type and country'}</div>
-              <div className="lp-source-count" style={{ color: '#5A9E3E' }}>null</div>
+              <div className="lp-source-count" style={{ color: '#5A9E3E' }}>{lang === 'ne' ? '८ जागिर' : '8 job types'}</div>
             </div>
             <div className="lp-source-cell fade-up">
               <div className="lp-source-dot" style={{ background: '#D4534A' }} />
-              <div className="lp-source-name">ACLED</div>
-              <div className="lp-source-full">{lang === 'ne' ? 'सशस्त्र द्वन्द्ध स्थान र घटना डेटा — द्वन्द्ध घटनाहरू, मृत्यु, क्षेत्रहरू' : 'Armed Conflict Location & Event Data — conflict events, fatalities, zones'}</div>
-              <div className="lp-source-count" style={{ color: '#D4534A' }}>null</div>
+              <div className="lp-source-name">{lang === 'ne' ? 'मृत्यु तथ्याङ्क' : 'Death Records'}</div>
+              <div className="lp-source-full">{lang === 'ne' ? 'गन्तव्य र कारण अनुसार नेपाली कामदार मृत्यु डेटा (२०२१/२२)' : 'Nepali worker deaths by destination & cause (2021/22)'}</div>
+              <div className="lp-source-count" style={{ color: '#D4534A' }}>{totalDeaths.toLocaleString()} {lang === 'ne' ? 'मृत्यु' : 'deaths'}</div>
             </div>
             <div className="lp-source-cell fade-up">
               <div className="lp-source-dot" style={{ background: '#D4A04A' }} />
               <div className="lp-source-name">World Bank</div>
               <div className="lp-source-full">{lang === 'ne' ? 'विश्वव्यापी रेमिट्यान्स मूल्यहरू — शुल्क, विनिमय दर, प्रदायक क्रमाङ्कन' : 'Remittance Prices Worldwide — fees, exchange rates, provider rankings'}</div>
-              <div className="lp-source-count" style={{ color: '#D4A04A' }}>null</div>
+              <div className="lp-source-count" style={{ color: '#D4A04A' }}>{remittanceCosts.length} {lang === 'ne' ? 'कोरिडोर' : 'corridors'}</div>
             </div>
           </div>
         </div>

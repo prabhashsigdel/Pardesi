@@ -11,13 +11,26 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | null>(null)
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>('ne')
+function getInitialLang(): Lang {
+  try {
+    const stored = localStorage.getItem('pardesi-lang')
+    if (stored === 'ne' || stored === 'en') return stored
+  } catch {}
+  return 'ne'
+}
 
-  const toggleLang = () => setLang(lang === 'ne' ? 'en' : 'ne')
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [lang, setLang] = useState<Lang>(getInitialLang)
+
+  const setLangPersist = (l: Lang) => {
+    setLang(l)
+    try { localStorage.setItem('pardesi-lang', l) } catch {}
+  }
+
+  const toggleLang = () => setLangPersist(lang === 'ne' ? 'en' : 'ne')
 
   return (
-    <LanguageContext.Provider value={{ lang, setLang, toggleLang, t: (key: string) => t(lang, key) }}>
+    <LanguageContext.Provider value={{ lang, setLang: setLangPersist, toggleLang, t: (key: string) => t(lang, key) }}>
       {children}
     </LanguageContext.Provider>
   )

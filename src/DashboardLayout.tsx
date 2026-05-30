@@ -1,28 +1,56 @@
-import { useState } from 'react'
 import AppHeader from './AppHeader'
 import { useLanguage } from './i18n/LanguageContext'
+import { getAgencyStats, getCountryMetrics, getAgencies } from './data/loadData'
 import './DashboardLayout.css'
 
 // ── Data types ──
 interface DashboardData {
   stats: {
-    migrantsAssisted: number | null
-    activeCases: number | null
-    pendingAlerts: number | null
-    resources: number | null
+    migrantsAssisted: number
+    activeCases: number
+    pendingAlerts: number
+    resources: number
   }
-  resources: string[] | null
-  updates: { text: string; time: string; type: 'green' | 'blue' | 'amber' | 'purple' }[] | null
+  resources: string[]
+  updates: { text: string; time: string;  type: 'green' | 'blue' | 'amber' | 'purple' | 'red' }[]
 }
 
 function DashboardLayout() {
   const { t } = useLanguage()
-  const [data] = useState<DashboardData | null>(null)
 
-  const hasData = data !== null
-  const hasResources = hasData && data.resources !== null && data.resources.length > 0
-  const hasUpdates = hasData && data.updates !== null && data.updates.length > 0
-  const hasStats = hasData && data.stats !== null
+  // Dashboard stats — computed from real datasets
+  const agencyStats = getAgencyStats()
+  const metrics = getCountryMetrics()
+  const totalApprovals = metrics.reduce((s, m) => s + m.approvals, 0)
+  const totalDeaths = metrics.reduce((s, m) => s + m.deaths, 0)
+  const allAgencies = getAgencies()
+  const suspendedAgencies = allAgencies.filter(a => a.status === 'Suspended').length
+
+  const data: DashboardData = {
+    stats: {
+      migrantsAssisted: totalApprovals,
+      activeCases: totalDeaths,
+      pendingAlerts: suspendedAgencies,
+      resources: 4,
+    },
+    resources: [
+      'DoFE Agency Registry — ' + agencyStats.total + ' agencies listed',
+      'ILO Wage Dataset — Construction, Driver, Electrician, Plumber, Security & more',
+      'World Bank Remittance Data — 8 corridors from UAE, Qatar, Malaysia, Saudi Arabia & more',
+      'Worker Death Records — 2021-22 fiscal year, breakdown by cause & destination',
+    ],
+    updates: [
+      { text: suspendedAgencies + ' agencies suspended by DoFE in 2024 — check your broker before signing', time: 'Latest', type: 'amber' as const },
+      { text: totalDeaths.toLocaleString() + ' Nepali worker deaths recorded in 2021-22 across major destinations', time: '2021-22', type: 'red' as const },
+      { text: 'Remittance costs range from 1.2% to 7.8% across corridors — check cheapest route', time: 'World Bank', type: 'green' as const },
+      { text: agencyStats.total + ' agencies in registry — search yours on the Truth Check page', time: 'DoFE', type: 'purple' as const },
+      { text: totalApprovals.toLocaleString() + ' workers approved for foreign employment in 2023-24', time: 'DoFE 2023-24', type: 'blue' as const },
+    ],
+  }
+
+  const hasResources = true
+  const hasUpdates = true
+  const hasStats = true
 
   return (
     <div className="dashboard-page">
@@ -49,7 +77,7 @@ function DashboardLayout() {
                 </svg>
               </div>
               <div className="stat-info">
-                <span className="stat-value">{hasStats ? data!.stats.migrantsAssisted?.toLocaleString() : <span className="skeleton skeleton--text" />}</span>
+                <span className="stat-value">{hasStats ? data.stats.migrantsAssisted.toLocaleString() : <span className="skeleton skeleton--text" />}</span>
                 <span className="stat-label">{t('dashboard.migrants')}</span>
               </div>
             </div>
@@ -62,7 +90,7 @@ function DashboardLayout() {
                 </svg>
               </div>
               <div className="stat-info">
-                <span className="stat-value">{hasStats ? data!.stats.activeCases?.toLocaleString() : <span className="skeleton skeleton--text" />}</span>
+                <span className="stat-value">{hasStats ? data.stats.activeCases.toLocaleString() : <span className="skeleton skeleton--text" />}</span>
                 <span className="stat-label">{t('dashboard.cases')}</span>
               </div>
             </div>
@@ -76,7 +104,7 @@ function DashboardLayout() {
                 </svg>
               </div>
               <div className="stat-info">
-                <span className="stat-value">{hasStats ? data!.stats.pendingAlerts?.toLocaleString() : <span className="skeleton skeleton--text" />}</span>
+                <span className="stat-value">{hasStats ? data.stats.pendingAlerts.toLocaleString() : <span className="skeleton skeleton--text" />}</span>
                 <span className="stat-label">{t('dashboard.alerts')}</span>
               </div>
             </div>
@@ -89,7 +117,7 @@ function DashboardLayout() {
                 </svg>
               </div>
               <div className="stat-info">
-                <span className="stat-value">{hasStats ? data!.stats.resources?.toLocaleString() : <span className="skeleton skeleton--text" />}</span>
+                <span className="stat-value">{hasStats ? data.stats.resources.toLocaleString() : <span className="skeleton skeleton--text" />}</span>
                 <span className="stat-label">{t('dashboard.resources')}</span>
               </div>
             </div>
@@ -103,7 +131,7 @@ function DashboardLayout() {
               </div>
               {hasResources ? (
                 <ul className="resource-list">
-                  {data!.resources!.map((item, i) => (
+                  {data.resources.map((item, i) => (
                     <li key={i}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -131,7 +159,7 @@ function DashboardLayout() {
               </div>
               {hasUpdates ? (
                 <div className="update-list">
-                  {data!.updates!.map((item, i) => (
+                  {data.updates.map((item, i) => (
                     <div key={i} className="update-item">
                       <div className={`update-dot update-dot--${item.type}`} />
                       <div>
