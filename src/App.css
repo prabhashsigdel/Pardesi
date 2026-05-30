@@ -1,4 +1,23 @@
 :root {
+  --bg-page:     #F5F4EF;
+  --bg-card:     #FFFFFF;
+  --bg-elevated: #FAFAF7;
+  --border:      rgba(26,26,24,0.10);
+  --border-light:rgba(26,26,24,0.18);
+  --accent:      #D4A04A;
+  --accent-hover:#C08E38;
+  --red:         #D4534A;
+  --red-bg:      #FCEBEB;
+  --green:       #5A9E3E;
+  --green-bg:    #EAF3DE;
+  --amber:       #D4A04A;
+  --amber-bg:    #FAEEDA;
+  --text:        #1A1A18;
+  --text-mid:    #5F5E5A;
+  --text-dim:    #9C9A92;
+}
+
+.dark {
   --bg-page:     #161512;
   --bg-card:     #242220;
   --bg-elevated: #2d2a26;
