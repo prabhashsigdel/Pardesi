@@ -39,6 +39,13 @@
   stroke-width: 1.5 !important;
 }
 
+.wmd-country.wmd-no-data:hover {
+  fill: rgba(255,255,255,0.085) !important;
+  stroke: rgba(255,255,255,0.25) !important;
+  stroke-width: 1 !important;
+  stroke-dasharray: 3 2;
+}
+
 /* ── Controls ── */
 
 .wmd-controls {

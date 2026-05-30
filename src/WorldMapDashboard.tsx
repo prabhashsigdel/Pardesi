@@ -186,7 +186,10 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
   }
 
   // ── Tooltip helpers ──
-  function buildTooltipLines(c: CountryMetric) {
+  function buildTooltipLines(c: CountryMetric | null) {
+    if (!c) {
+      return [{ label: 'Status', value: 'No data available', color: 'rgba(255,255,255,0.35)' }]
+    }
     if (isAll) {
       return ALL_KEYS.map(k => ({
         label: metricLabel(k),
@@ -203,27 +206,22 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
     }]
   }
 
-  function showTooltip(e: React.MouseEvent | React.TouchEvent, c: CountryMetric) {
+  function showTooltip(e: React.MouseEvent | React.TouchEvent, c: CountryMetric | null, countryName: string) {
     const rect = containerRef.current?.getBoundingClientRect()
     if (!rect) return
     const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
     const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY
     setTooltip({
-      name: c.name,
+      name: c?.name || countryName,
       lines: buildTooltipLines(c),
       x: clientX - rect.left,
       y: clientY - rect.top - 10,
     })
   }
 
-  function handleCountryClick(c: CountryMetric | null) {
-    if (!c) {
-      setPinnedTooltip(false)
-      setTooltip(null)
-      return
-    }
+  function handleCountryClick(c: CountryMetric | null, countryName: string) {
     // Toggle pin on repeated clicks
-    if (pinnedTooltip && tooltip?.name === c.name) {
+    if (pinnedTooltip && tooltip?.name === (c?.name || countryName)) {
       setPinnedTooltip(false)
       setTooltip(null)
       return
@@ -231,13 +229,22 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
     // On click, pin the tooltip so it stays visible (for mobile)
     const rect = containerRef.current?.getBoundingClientRect()
     if (!rect) return
-    const [px, py] = projectPoint(c.lng, c.lat)
-    setTooltip({
-      name: c.name,
-      lines: buildTooltipLines(c),
-      x: px,
-      y: py - 20,
-    })
+    if (c) {
+      const [px, py] = projectPoint(c.lng, c.lat)
+      setTooltip({
+        name: c.name,
+        lines: buildTooltipLines(c),
+        x: px,
+        y: py - 20,
+      })
+    } else {
+      setTooltip({
+        name: countryName,
+        lines: buildTooltipLines(null),
+        x: rect.width / 2,
+        y: rect.height / 2 - 20,
+      })
+    }
     setPinnedTooltip(true)
   }
 
@@ -315,25 +322,22 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
               fill={fill}
               stroke={strokeColor}
               strokeWidth={strokeW}
-              className={cls + (tooltip?.name === name && pinnedTooltip ? ' wmd-highlight' : '')}
+              className={cls + (!metric ? ' wmd-no-data' : '') + (tooltip?.name === name && pinnedTooltip ? ' wmd-highlight' : '')}
               onMouseEnter={e => {
-                if (metric) {
-                  setPinnedTooltip(false)
-                  showTooltip(e, metric)
-                }
+                setPinnedTooltip(false)
+                showTooltip(e, metric || null, name)
               }}
               onMouseMove={e => {
-                if (!pinnedTooltip && metric) {
-                  showTooltip(e, metric)
+                if (!pinnedTooltip) {
+                  showTooltip(e, metric || null, name)
                 }
               }}
               onMouseLeave={() => {
                 if (!pinnedTooltip) setTooltip(null)
               }}
               onClick={() => {
-                if (metric) handleCountryClick(metric)
+                handleCountryClick(metric || null, name)
               }}
-
             />
           )
         })}
