@@ -1,0 +1,140 @@
+/* ── Shared App Header (Nepal-inspired dark theme) ── */
+
+.app-header {
+  background: #121220;
+  border-bottom: 1px solid #2a2a48;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.app-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 64px;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.app-brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #C41E3A;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.app-brand-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #e8e8f0;
+  line-height: 1.2;
+}
+
+.app-brand-sub {
+  font-size: 12px;
+  color: #707088;
+  line-height: 1.2;
+  margin-top: 1px;
+}
+
+/* ── Nav ── */
+
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.app-nav-link {
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: #a0a0b8;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+}
+
+.app-nav-link:hover {
+  color: #e8e8f0;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.app-nav-link.active {
+  color: #ffffff;
+  background: #C41E3A;
+}
+
+/* ── Actions ── */
+
+.app-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #C41E3A;
+  color: #ffffff;
+  border: 1px solid #C41E3A;
+  transition: background 0.15s ease;
+}
+
+.app-btn:hover {
+  background: #a01830;
+  border-color: #a01830;
+}
+
+.app-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #C41E3A;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── Responsive ── */
+
+@media (max-width: 900px) {
+  .app-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 540px) {
+  .app-header-inner {
+    padding: 0 16px;
+  }
+
+  .app-btn {
+    display: none;
+  }
+}
