@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import AppHeader from './AppHeader'
 import { useLanguage } from './i18n/LanguageContext'
-import { findAgency, suggestAgencies, getAllDestinations, getDeathsByCountry, getCountryAvgSalary, type AgencyEntry } from './data/loadData'
+import { findAgency, suggestAgencies, getAllDestinations, getDeathsByCountry, getCountryAvgSalary, realityCheck, type AgencyEntry, type RealityCheckResult } from './data/loadData'
 import './CheckPage.css'
 
 type Step = 0 | 1 | 2 | 3 | 4
@@ -87,9 +87,10 @@ export default function CheckPage() {
   const agencyScore = !agencyMatch ? 30 : agencyMatch.status === 'good' ? 100 : 50
   const destScore = destSafe ? (destObj?.score || 50) : 100 - (destObj?.score || 50)
   const wageScore = gap > 30 ? 30 : gap < -10 ? 50 : 100
-  const overallScore = Math.round(agencyScore * 0.4 + destScore * 0.3 + wageScore * 0.3)
-
-  const verdict = overallScore >= 70 ? 'safe' : overallScore >= 40 ? 'warn' : 'risk'
+  // Use the combined reality check from loadData (ported from what.py)
+  const checkResult: RealityCheckResult | null = dest && wageNum ? realityCheck(agency || null, dest, wageNum, ilo) : null
+  const overallScore = checkResult ? checkResult.overallScore : Math.round(agencyScore * 0.4 + destScore * 0.3 + wageScore * 0.3)
+  const verdict = checkResult ? checkResult.verdict === 'critical' ? 'risk' : checkResult.verdict : overallScore >= 70 ? 'safe' : overallScore >= 40 ? 'warn' : 'risk'
 
   const alternatives = dest
     ? destinations
@@ -398,6 +399,18 @@ export default function CheckPage() {
                     {verdict === 'safe' ? (lang === 'ne' ? 'यो योजना जानु सुरक्षित देखिन्छ।' : 'This plan appears safe to proceed.') : verdict === 'warn' ? (lang === 'ne' ? 'केही रातो झण्डाहरू छन् — जाँच गर्नुहोस्।' : 'Some red flags — verify before going.') : (lang === 'ne' ? 'धेरै जोखिम कारकहरू — नजानुहोस्।' : 'Multiple risk factors — do not proceed.')}
                   </div>
                 </div>
+
+                {checkResult && checkResult.reasons.length > 0 && (
+                  <div className="cp-reasons-card">
+                    <div className="cp-reasons-title">{lang === 'ne' ? 'मुख्य चेतावनी र झण्डाहरू' : 'Key flags & warnings'}</div>
+                    {checkResult.reasons.map((r, i) => (
+                      <div key={i} className="cp-reason-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span>{r}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 <div className="cp-result-cards">
                   <div className={`cp-result-card ${!agency ? 'warn' : !agencyMatch ? 'warn' : agencyMatch.status === 'good' ? 'safe' : 'risk'}`}>

@@ -36,21 +36,6 @@ const METRIC_COLORS: Record<string, string> = {
   all:       '#4A90D9',
 }
 
-const DOT_OFFSETS: Record<string, [number, number]> = {
-  'Qatar':          [  0, -24 ],
-  'UAE':            [ 18,  18 ],
-  'Bahrain':        [-32,  -8 ],
-  'Kuwait':         [ 28, -18 ],
-  'Saudi Arabia':   [  0, -34 ],
-  'Oman':           [ 30,   6 ],
-  'South Korea':    [  0, -22 ],
-  'Japan':          [  0,  22 ],
-  'Lebanon':        [-22,  -8 ],
-  'Jordan':         [-22,  22 ],
-  'Cyprus':         [  0, -20 ],
-  'Turkey':         [  0,  20 ],
-}
-
 // ── Metric keys ──
 const ALL_KEYS: (keyof CountryMetric)[] = ['deaths', 'approvals', 'returnees', 'score']
 
@@ -72,6 +57,15 @@ function metricLabel(key: keyof CountryMetric | 'all'): string {
   return METRICS.find(m => m.key === key)?.labelEn ?? ''
 }
 
+/** Fill color from ratio 0-1, dark background friendly */
+function darkFill(hex: string, ratio: number): string {
+  const r = parseInt(hex.slice(1, 3), 16)
+  const g = parseInt(hex.slice(3, 5), 16)
+  const b = parseInt(hex.slice(5, 7), 16)
+  const intensity = 0.08 + ratio * 0.55
+  return `rgba(${r},${g},${b},${intensity})`
+}
+
 // ── Component ──────────────────────────────────────────────────────────────
 
 export default function WorldMapDashboard({ width: explicitWidth, height: explicitHeight }: Props) {
@@ -82,13 +76,14 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
   const [tooltip, setTooltip] = useState<{
     name: string; lines: { label: string; value: string; color: string }[]; x: number; y: number
   } | null>(null)
+  const [pinnedTooltip, setPinnedTooltip] = useState<boolean>(false)
   const [countryPaths, setCountryPaths] = useState<{ id: string; d: string; name: string }[]>([])
   const [mapLoaded, setMapLoaded] = useState(false)
   const [mapError, setMapError] = useState(false)
 
   const countries = getCountryMetrics()
 
-  // ── Resize (re-render when container changes, e.g. tooltip position) ──
+  // ── Resize ──
   useEffect(() => {
     if (explicitWidth && explicitHeight) return
     const el = containerRef.current
@@ -141,41 +136,73 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
     maxVals[k] = Math.max(...countries.map(c => c[k] as number), 1)
   }
 
-  // ── Build dot data ──
-  const dots = countries.map(c => {
-    const [px, py] = projectPoint(c.lng, c.lat)
-    const offset = DOT_OFFSETS[c.name]
-    const [ox, oy] = offset ? [px + offset[0], py + offset[1]] : [px, py]
-
-    let r = 6
-    let color = '#4A90D9'
-
-    if (isAll) {
-      const hasData = ALL_KEYS.some(k => (c[k] as number) > 0)
-      r = hasData ? 6 : 3
-      color = hasData ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.08)'
-    } else {
-      const has = (c[activeMetric] as number) > 0 || activeMetric === 'score'
-      r = has ? 6 : 3
-      color = has ? METRIC_COLORS[activeMetric] : 'rgba(255,255,255,0.1)'
-    }
-
-    return { c, x: px, y: py, ox, oy, r, color, hasLine: !!offset }
-  })
-
   // ── Country name-to-metric lookup ──
   const metricByCountry: Record<string, CountryMetric> = {}
   for (const c of countries) {
     metricByCountry[c.name] = c
   }
 
+  // ── Tooltip helpers ──
+  function buildTooltipLines(c: CountryMetric) {
+    if (isAll) {
+      return ALL_KEYS.map(k => ({
+        label: metricLabel(k),
+        value: k === 'score' ? `${c.score}/100` : (c[k] as number).toLocaleString(),
+        color: METRIC_COLORS[k],
+      }))
+    }
+    return [{
+      label: metricLabel(activeMetric),
+      value: activeMetric === 'score'
+        ? `${c.score}/100`
+        : (c[activeMetric] as number).toLocaleString(),
+      color: METRIC_COLORS[activeMetric],
+    }]
+  }
+
+  function showTooltip(e: React.MouseEvent | React.TouchEvent, c: CountryMetric) {
+    const rect = containerRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY
+    setTooltip({
+      name: c.name,
+      lines: buildTooltipLines(c),
+      x: clientX - rect.left,
+      y: clientY - rect.top - 10,
+    })
+  }
+
+  function handleCountryClick(c: CountryMetric | null) {
+    if (!c) {
+      setPinnedTooltip(false)
+      setTooltip(null)
+      return
+    }
+    // Toggle pin on repeated clicks
+    if (pinnedTooltip && tooltip?.name === c.name) {
+      setPinnedTooltip(false)
+      setTooltip(null)
+      return
+    }
+    // On click, pin the tooltip so it stays visible (for mobile)
+    const rect = containerRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const [px, py] = projectPoint(c.lng, c.lat)
+    setTooltip({
+      name: c.name,
+      lines: buildTooltipLines(c),
+      x: px,
+      y: py - 20,
+    })
+    setPinnedTooltip(true)
+  }
+
+  // ── Render ──
   return (
     <div ref={containerRef} className="wmd-container">
       {!mapLoaded && !mapError && (
         <div className="wmd-loading">Loading map…</div>
-      )}
-      {mapError && (
-        <div className="wmd-loading">{/* silent fallback — map background still shows */}</div>
       )}
 
       <svg
@@ -186,7 +213,7 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
       >
         <defs>
           <radialGradient id="wmd-bg-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.015)" />
+            <stop offset="0%" stopColor="rgba(255,255,255,0.025)" />
             <stop offset="100%" stopColor="rgba(255,255,255,0)" />
           </radialGradient>
         </defs>
@@ -205,21 +232,29 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
           return <line key={`h${lat}`} x1={0} y1={y} x2={VB_W} y2={y} stroke="rgba(255,255,255,0.04)" strokeWidth={1} />
         })}
 
-        {/* ── Country outlines ── */}
+        {/* ── Country paths (choropleth) ── */}
         {countryPaths.map(({ id, d, name }) => {
           const metric = metricByCountry[name]
-          let fill = 'rgba(255,255,255,0.06)'
+          let fill = 'rgba(255,255,255,0.045)'
+          let strokeColor = 'rgba(255,255,255,0.12)'
+          let strokeW = 0.5
+          let cls = 'wmd-country'
 
           if (metric) {
             if (isAll) {
               const has = ALL_KEYS.some(k => (metric[k] as number) > 0)
-              if (has) fill = 'rgba(74,144,217,0.15)'
+              if (has) {
+                fill = 'rgba(74,144,217,0.18)'
+                cls = 'wmd-country has-data'
+              }
             } else {
               const val = metric[activeMetric] as number
               if (val > 0 || activeMetric === 'score') {
                 const ratio = Math.min(val / (maxVals[activeMetric] || 1), 1)
-                const alphaByte = Math.round((ratio * 0.35 + 0.08) * 255)
-                fill = METRIC_COLORS[activeMetric] + alphaByte.toString(16).padStart(2, '0')
+                fill = darkFill(METRIC_COLORS[activeMetric], ratio)
+                strokeColor = METRIC_COLORS[activeMetric]
+                strokeW = 0.75
+                cls = 'wmd-country has-data'
               }
             }
           }
@@ -229,95 +264,30 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
               key={id}
               d={d}
               fill={fill}
-              stroke="rgba(255,255,255,0.12)"
-              strokeWidth={0.5}
-              className="wmd-country"
+              stroke={strokeColor}
+              strokeWidth={strokeW}
+              className={cls}
               onMouseEnter={e => {
-                const rect = containerRef.current?.getBoundingClientRect()
-                if (!rect || !metric) return
-                const lines = isAll
-                  ? ALL_KEYS.map(k => ({
-                      label: metricLabel(k),
-                      value: k === 'score' ? `${metric.score}/100` : (metric[k] as number).toLocaleString(),
-                      color: METRIC_COLORS[k],
-                    }))
-                  : [{
-                      label: metricLabel(activeMetric),
-                      value: activeMetric === 'score'
-                        ? `${metric.score}/100`
-                        : (metric[activeMetric] as number).toLocaleString(),
-                      color: METRIC_COLORS[activeMetric],
-                    }]
-                setTooltip({ name, lines, x: e.clientX - rect.left, y: e.clientY - rect.top - 10 })
+                if (metric) {
+                  setPinnedTooltip(false)
+                  showTooltip(e, metric)
+                }
               }}
               onMouseMove={e => {
-                const rect = containerRef.current?.getBoundingClientRect()
-                if (!rect) return
-                setTooltip(t => t ? { ...t, x: e.clientX - rect.left, y: e.clientY - rect.top - 10 } : null)
+                if (!pinnedTooltip && metric) {
+                  showTooltip(e, metric)
+                }
               }}
-              onMouseLeave={() => setTooltip(null)}
+              onMouseLeave={() => {
+                if (!pinnedTooltip) setTooltip(null)
+              }}
+              onClick={() => {
+                if (metric) handleCountryClick(metric)
+              }}
+
             />
           )
         })}
-
-        {/* Leader lines */}
-        {dots.filter(d => d.hasLine).map(d => (
-          <g key={`line-${d.c.name}`}>
-            {/* Glow shadow */}
-            <line
-              x1={d.x} y1={d.y} x2={d.ox} y2={d.oy}
-              stroke="#000"
-              strokeOpacity={0.6}
-              strokeWidth={3}
-            />
-            {/* Main line */}
-            <line
-              x1={d.x} y1={d.y} x2={d.ox} y2={d.oy}
-              stroke={isAll ? 'rgba(255,255,255,0.6)' : d.color}
-              strokeOpacity={0.85}
-              strokeWidth={1.5}
-              strokeDasharray="4 3"
-            />
-          </g>
-        ))}
-
-        {/* Dots */}
-        {dots.map(d => (
-          <g key={d.c.name} style={{ cursor: 'pointer' }}>
-            <circle
-              cx={d.ox} cy={d.oy} r={d.r}
-              fill={d.color}
-              fillOpacity={isAll ? 0.85 : 0.8}
-              stroke="rgba(255,255,255,0.2)"
-              strokeWidth={0.75}
-              className="wmd-dot-circle"
-              onMouseEnter={e => {
-                const rect = containerRef.current?.getBoundingClientRect()
-                if (!rect) return
-                const lines = isAll
-                  ? ALL_KEYS.map(k => ({
-                      label: metricLabel(k),
-                      value: k === 'score' ? `${d.c.score}/100` : (d.c[k] as number).toLocaleString(),
-                      color: METRIC_COLORS[k],
-                    }))
-                  : [{
-                      label: metricLabel(activeMetric),
-                      value: activeMetric === 'score'
-                        ? `${d.c.score}/100`
-                        : (d.c[activeMetric] as number).toLocaleString(),
-                      color: d.color,
-                    }]
-                setTooltip({ name: d.c.name, lines, x: e.clientX - rect.left, y: e.clientY - rect.top - 10 })
-              }}
-              onMouseMove={e => {
-                const rect = containerRef.current?.getBoundingClientRect()
-                if (!rect) return
-                setTooltip(t => t ? { ...t, x: e.clientX - rect.left, y: e.clientY - rect.top - 10 } : null)
-              }}
-              onMouseLeave={() => setTooltip(null)}
-            />
-          </g>
-        ))}
 
         {/* Nepal marker */}
         <g transform={`translate(${nx},${ny})`}>
@@ -327,19 +297,42 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
           <text dy={-14} textAnchor="middle" fill="#D4A04A" fontSize={9} fontWeight={600}>Nepal</text>
         </g>
 
-        {/* Legend */}
+        {/* ── Color Legend ── */}
         {activeMetric !== 'all' && (
           <g transform="translate(16, 454)">
-            <rect x={0} y={0} width={164} height={26} rx={8}
+            <rect x={0} y={0} width={200} height={30} rx={8}
               fill="rgba(14,15,17,0.88)" stroke="rgba(255,255,255,0.07)" strokeWidth={1} />
-            <circle cx={16} cy={13} r={6} fill={METRIC_COLORS[activeMetric]} fillOpacity={0.8}
-              stroke="rgba(255,255,255,0.2)" strokeWidth={0.75} />
-            <text x={32} y={17} fill="rgba(255,255,255,0.55)" fontSize={9} fontWeight={700}>{metricLabel(activeMetric)}</text>
+            {/* Gradient bar */}
+            <defs>
+              <linearGradient id="legend-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor={darkFill(METRIC_COLORS[activeMetric], 0)} />
+                <stop offset="100%" stopColor={METRIC_COLORS[activeMetric]} />
+              </linearGradient>
+            </defs>
+            <rect x={12} y={7} width={120} height={6} rx={3} fill="url(#legend-grad)" />
+            {/* Labels */}
+            <text x={12} y={22} fill="rgba(255,255,255,0.4)" fontSize={8} fontWeight={500}>0</text>
+            <text x={126} y={22} textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize={8} fontWeight={500}>{maxVals[activeMetric].toLocaleString()}</text>
+            <text x={146} y={16} fill="rgba(255,255,255,0.55)" fontSize={9} fontWeight={700}>{metricLabel(activeMetric)}</text>
+          </g>
+        )}
+
+        {/* All-metric legend */}
+        {activeMetric === 'all' && (
+          <g transform="translate(16, 454)">
+            <rect x={0} y={0} width={240} height={30} rx={8}
+              fill="rgba(14,15,17,0.88)" stroke="rgba(255,255,255,0.07)" strokeWidth={1} />
+            {ALL_KEYS.map((k, i) => (
+              <g key={k} transform={`translate(${14 + i * 56}, 8)`}>
+                <rect width={50} height={14} rx={4} fill={`${METRIC_COLORS[k]}22`} stroke={METRIC_COLORS[k]} strokeWidth={0.75} />
+                <text x={25} y={11} textAnchor="middle" fill={METRIC_COLORS[k]} fontSize={7} fontWeight={700}>{metricLabel(k).toUpperCase()}</text>
+              </g>
+            ))}
           </g>
         )}
       </svg>
 
-      {/* Controls */}
+      {/* ── Controls ── */}
       <div className={`wmd-controls${showDropdown ? ' open' : ''}`}>
         <div className="wmd-dropdown" onClick={() => setShowDropdown(s => !s)}>
           <div className="wmd-dropdown-label">
@@ -354,7 +347,7 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
                 <div
                   key={m.key}
                   className={`wmd-dropdown-item${activeMetric === m.key ? ' active' : ''}`}
-                  onClick={e => { e.stopPropagation(); setActiveMetric(m.key); setShowDropdown(false) }}
+                  onClick={e => { e.stopPropagation(); setActiveMetric(m.key); setShowDropdown(false); setPinnedTooltip(false); setTooltip(null) }}
                 >
                   {m.key === 'all' ? (
                     <span className="wmd-dots-group">
@@ -373,15 +366,26 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
         </div>
       </div>
 
-      {/* Tooltip */}
+      {/* ── Tooltip ── */}
       {tooltip && (
-        <div className="wmd-tooltip" style={{ left: tooltip.x, top: tooltip.y }}>
+        <div
+          className={`wmd-tooltip${pinnedTooltip ? ' pinned' : ''}`}
+          style={{ left: tooltip.x, top: tooltip.y }}
+          onClick={() => { if (pinnedTooltip) { setPinnedTooltip(false); setTooltip(null) } }}
+        >
           <strong>{tooltip.name}</strong>
-          {tooltip.lines.map((l, i) => (
-            <span key={i} style={{ color: l.color }}>
-              {l.label}: <strong>{l.value}</strong>
-            </span>
-          ))}
+          <div className="wmd-tooltip-lines">
+            {tooltip.lines.map((l, i) => (
+              <span key={i} className="wmd-tooltip-line" style={{ color: l.color }}>
+                {l.label}: <strong>{l.value}</strong>
+              </span>
+            ))}
+          </div>
+          {pinnedTooltip && (
+            <button className="wmd-tooltip-close" onClick={() => { setPinnedTooltip(false); setTooltip(null) }}>
+              ✕
+            </button>
+          )}
         </div>
       )}
     </div>

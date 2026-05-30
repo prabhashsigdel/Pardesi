@@ -132,6 +132,58 @@ function normalize(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]/g, '').trim()
 }
 
+// Levenshtein distance for fuzzy matching
+function levenshtein(a: string, b: string): number {
+  const alen = a.length
+  const blen = b.length
+  const matrix: number[][] = []
+  for (let i = 0; i <= alen; i++) {
+    matrix[i] = [i]
+  }
+  for (let j = 0; j <= blen; j++) {
+    matrix[0][j] = j
+  }
+  for (let i = 1; i <= alen; i++) {
+    for (let j = 1; j <= blen; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      matrix[i][j] = Math.min(
+        matrix[i - 1][j] + 1,
+        matrix[i][j - 1] + 1,
+        matrix[i - 1][j - 1] + cost
+      )
+    }
+  }
+  return matrix[alen][blen]
+}
+
+// Normalized similarity 0-1, handles typos and partial matches
+function nameSimilarity(query: string, name: string): number {
+  const q = normalize(query)
+  const n = normalize(name)
+  if (!q || !n) return 0
+  if (q === n) return 1
+  if (n.includes(q)) return 0.9
+  // Token overlap
+  const qTokens = q.split(/\s+/).filter(Boolean)
+  const nTokens = n.split(/\s+/).filter(Boolean)
+  const common = qTokens.filter(t => nTokens.some(nt => nt.includes(t) || levenshtein(t, nt) <= 2))
+  const tokenScore = qTokens.length > 0 ? common.length / qTokens.length : 0
+  // Full string Levenshtein
+  const maxLen = Math.max(q.length, n.length)
+  const levScore = maxLen > 0 ? 1 - levenshtein(q, n) / maxLen : 0
+  return Math.max(tokenScore * 0.5 + levScore * 0.5, n.includes(q) ? 0.85 : 0)
+}
+
+// Conflict zone overrides from what.py
+const CONFLICT_ZONE_OVERRIDES: Record<string, { score: number; note: string }> = {
+  'iran': { score: 10, note: 'Active conflict zone — MoFA travel advisory in effect' },
+  'iraq': { score: 15, note: 'Active conflict zone — MoFA travel advisory in effect' },
+  'syria': { score: 5, note: 'Active war zone — do not travel' },
+  'afghanistan': { score: 5, note: 'Active conflict zone — MoFA travel advisory in effect' },
+  'libya': { score: 8, note: 'Active conflict zone — MoFA travel advisory in effect' },
+  'yemen': { score: 5, note: 'Active war zone — do not travel' },
+}
+
 const nonCountries = new Set([
   'koshi', 'madhesh', 'bagmati', 'gandaki', 'lumbini', 'karnali', 'sudurpaschim', 'total',
 ])
@@ -260,26 +312,27 @@ export function getAgencies(): AgencyEntry[] {
 export function findAgency(query: string): AgencyEntry | null {
   const q = normalize(query)
   if (!q || q.length < 2) return null
+  let best: AgencyEntry | null = null
+  let bestScore = 0
   for (const a of agenciesList) {
-    if (normalize(a.name) === q) return a
+    const score = nameSimilarity(q, a.name)
+    if (score > bestScore) {
+      bestScore = score
+      best = a
+    }
   }
-  for (const a of agenciesList) {
-    if (normalize(a.name).includes(q)) return a
-  }
-  return null
+  return bestScore >= 0.7 ? best : null
 }
 
 export function suggestAgencies(query: string, limit = 20): AgencyEntry[] {
   const q = normalize(query)
   if (!q || q.length < 2) return []
-  const results: AgencyEntry[] = []
-  for (const a of agenciesList) {
-    if (normalize(a.name).includes(q)) {
-      results.push(a)
-      if (results.length >= limit) break
-    }
-  }
-  return results
+  const scored = agenciesList
+    .map(a => ({ agency: a, score: nameSimilarity(q, a.name) }))
+    .filter(x => x.score >= 0.4)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+  return scored.map(x => x.agency)
 }
 
 export function getAgencyStats(): { total: number } {
@@ -476,6 +529,26 @@ function initRemaining() {
 
 initRemaining()
 
+export function getFlightRisk(country: string): { rate: number; returnees: number; approvals: number } {
+  const nameLower = country.toLowerCase().trim()
+  let totalReturnees = 0
+  let totalApprovals = 0
+  for (const r of returnees) {
+    if (r.destination_country.toLowerCase() === nameLower) {
+      totalReturnees = r.total_2023_24 || r.total_2022_23 || 0
+      break
+    }
+  }
+  for (const c of countryApprovals) {
+    if (c.destination_country.toLowerCase() === nameLower) {
+      totalApprovals = c.total_2023_24 || c.total_2022_23 || 0
+      break
+    }
+  }
+  const rate = totalApprovals > 0 ? Math.round((totalReturnees / totalApprovals) * 100) : 0
+  return { rate, returnees: totalReturnees, approvals: totalApprovals }
+}
+
 export function getAllDestinations(): DestinationSafety[] {
   const deathTotals: Record<string, number> = {}
   for (const d of deaths) {
@@ -505,32 +578,35 @@ export function getAllDestinations(): DestinationSafety[] {
     const totalApprovals = c.total_2023_24 || c.total_2022_23 || 1
     const deathCount = deathTotals[name] || 0
     const returneeCount = returneeTotals[name]?.latest || 0
+    const nameLower = name.toLowerCase()
 
-    let score = 60
+    // Check conflict zone override first
+    const conflictOverride = CONFLICT_ZONE_OVERRIDES[nameLower]
+    if (conflictOverride) {
+      results.push({
+        name,
+        score: conflictOverride.score,
+        safe: false,
+        flag: countryCodes[name] || name.slice(0, 2).toUpperCase(),
+      })
+      continue
+    }
 
-    if (totalApprovals > 200) score += 20
-    else if (totalApprovals > 50) score += 10
-    else if (totalApprovals > 10) score += 5
+    // Weighted scoring from what.py
+    const maxDeaths = Math.max(...Object.values(deathTotals).filter(Boolean), 1)
+    const deathScore = maxDeaths > 0 ? Math.min(100, (deathCount / maxDeaths) * 100) : 0
 
-    if (c.female_2023_24 > 10 || c.female_2022_23 > 10) score += 5
-
-    if (deathCount > 100) score -= 25
-    else if (deathCount > 50) score -= 15
-    else if (deathCount > 10) score -= 5
-
-    if (returneeCount > totalApprovals * 0.5) score -= 10
-
-    const safeCodes = ['QA', 'AE', 'MY', 'KR', 'JP', 'BH', 'OM', 'RO']
-    const code = countryCodes[name] || ''
-    if (safeCodes.includes(code)) score += 5
-
-    score = Math.max(10, Math.min(100, score))
+    let score = 100
+    score -= deathScore * 0.4                                          // 40% weight on deaths
+    score -= 25                                                         // Default 25pt penalty (not approved is -25)
+    score -= Math.min(30, (returneeCount / Math.max(totalApprovals, 1)) * 100 * 0.3) // Flight risk
+    score = Math.max(5, Math.round(score))
 
     results.push({
       name,
       score,
       safe: score >= 55,
-      flag: code || name.slice(0, 2).toUpperCase(),
+      flag: countryCodes[name] || name.slice(0, 2).toUpperCase(),
     })
   }
 
@@ -616,4 +692,132 @@ export function getCountryMetrics(): CountryMetric[] {
   }
 
   return results
+}
+
+// ── Combined Reality Check (ported from what.py) ──
+
+export interface RealityCheckResult {
+  overallScore: number
+  verdict: 'safe' | 'warn' | 'risk' | 'critical'
+  verdictLabel: string
+  reasons: string[]
+  agencyScore: number
+  destScore: number
+  wageScore: number
+}
+
+export function realityCheck(
+  agencyName: string | null,
+  destination: string,
+  promisedWage: number,
+  iloWage: number
+): RealityCheckResult {
+  const reasons: string[] = []
+
+  // ── Agency Score (0-100) ──
+  let agencyScore = 50
+  if (!agencyName) {
+    agencyScore = 50
+    reasons.push('Agency check was skipped — cannot verify')
+  } else {
+    const entry = findAgency(agencyName)
+    if (!entry) {
+      agencyScore = 20
+      reasons.push('Agency not found in DoFE registry — may be unlicensed')
+    } else if (entry.isBlacklisted) {
+      agencyScore = 0
+      reasons.push(`BLACKLISTED — ${entry.name} is on the Nepal FED blacklist`)
+    } else if (entry.status === 'Blocked') {
+      agencyScore = 5
+      reasons.push(`BLOCKED — ${entry.name} is blocked by Nepal FED`)
+    } else if (entry.status === 'Suspended') {
+      agencyScore = 10
+      reasons.push(`SUSPENDED — ${entry.name} is suspended by Nepal FED`)
+    } else if (entry.status === 'Deactivated') {
+      agencyScore = 25
+      reasons.push(`DEACTIVATED — ${entry.name} renewal has expired`)
+    } else if (entry.status === 'Active') {
+      agencyScore = 90
+      reasons.push(`DoFE registered and active`)
+    }
+  }
+
+  // ── Destination Score (0-100) ──
+  let destScore = 50
+  const destLower = destination.toLowerCase().trim()
+
+  const conflictOverride = CONFLICT_ZONE_OVERRIDES[destLower]
+  if (conflictOverride) {
+    destScore = conflictOverride.score
+    reasons.push(conflictOverride.note)
+  } else {
+    const allDest = getAllDestinations()
+    const match = allDest.find(d => d.name.toLowerCase() === destLower)
+    if (match) {
+      destScore = match.score
+      if (!match.safe) {
+        reasons.push(`Destination risk score: ${match.score}/100 — weak labor protections or high death rate`)
+      } else {
+        reasons.push(`Destination safety score: ${match.score}/100 — bilateral agreement and stable banking`)
+      }
+    } else {
+      destScore = 30
+      reasons.push('Destination not in our database — verify through official sources')
+    }
+
+    const flight = getFlightRisk(destination)
+    if (flight.rate > 60) {
+      reasons.push(`${flight.rate}% of workers returned from ${destination} — high flight risk`)
+    }
+  }
+
+  // ── Wage Score (0-100) ──
+  let wageScore = 50
+  if (promisedWage > 0 && iloWage > 0) {
+    const gap = Math.round(((promisedWage - iloWage) / iloWage) * 100)
+    if (gap > 40) {
+      wageScore = 10
+      reasons.push(`Wage ${gap}% above market — classic fraud signal, unrealistically high`)
+    } else if (gap > 0) {
+      wageScore = 70
+      reasons.push(`Wage ${gap}% above ILO median`)
+    } else if (gap > -15) {
+      wageScore = 90
+      reasons.push(`Wage within normal range of ILO median`)
+    } else if (gap > -30) {
+      wageScore = 40
+      reasons.push(`Wage ${Math.abs(gap)}% below ILO median — may be underpaid`)
+    } else {
+      wageScore = 10
+      reasons.push(`Wage ${Math.abs(gap)}% below ILO median — exploitative`)
+    }
+  } else {
+    wageScore = 50
+    reasons.push('No wage benchmark available for comparison')
+  }
+
+  // ── Overall Score (weighted) ──
+  const overallScore = Math.round(
+    agencyScore * 0.30 +
+    destScore   * 0.35 +
+    wageScore   * 0.35
+  )
+
+  let verdict: RealityCheckResult['verdict']
+  let verdictLabel: string
+  if (overallScore >= 70) {
+    verdict = 'safe'
+    verdictLabel = 'SAFE TO PROCEED'
+  } else if (overallScore >= 45) {
+    verdict = 'warn'
+    verdictLabel = 'PROCEED WITH CAUTION'
+  } else if (overallScore >= 25) {
+    verdict = 'risk'
+    verdictLabel = 'HIGH RISK — VERIFY EVERYTHING'
+  } else {
+    verdict = 'critical'
+    verdictLabel = 'CRITICAL — DO NOT PROCEED'
+  }
+
+  return { overallScore, verdict, verdictLabel, reasons, agencyScore, destScore, wageScore }
 }
