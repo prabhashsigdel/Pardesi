@@ -1,25 +1,10 @@
 import { useState } from 'react'
 import AppHeader from './AppHeader'
 import { useLanguage } from './i18n/LanguageContext'
+import { findAgency, suggestAgencies, getAllDestinations, type AgencyEntry } from './data/loadData'
 import './CheckPage.css'
 
 type Step = 0 | 1 | 2 | 3 | 4
-
-interface DestOption {
-  name: string
-  flag: string
-  score: number
-  safe: boolean
-}
-
-const destinations: DestOption[] = [
-  { name: 'Qatar',        flag: 'QA', score: 74, safe: true  },
-  { name: 'UAE',          flag: 'AE', score: 68, safe: true  },
-  { name: 'Malaysia',     flag: 'MY', score: 61, safe: true  },
-  { name: 'Saudi Arabia', flag: 'SA', score: 55, safe: false },
-  { name: 'Kuwait',       flag: 'KW', score: 52, safe: false },
-  { name: 'Iran',         flag: 'IR', score: 22, safe: false },
-]
 
 const jobs = ['Construction', 'Driver', 'Electrician', 'Plumber', 'Security', 'Factory', 'Cook/Kitchen', 'Cleaner']
 
@@ -30,14 +15,35 @@ const iloWages: Record<string, number> = {
   'Electrician+Qatar': 42000, 'Electrician+UAE': 38000,
 }
 
-const mockAgencies: Record<string, { status: 'suspended' | 'flagged' | 'verified'; msgEn: string; msgNp: string }> = {
-  'global manpower':     { status: 'suspended', msgEn: '⚠ Listed in DoFE suspension list (Feb 2025)', msgNp: '⚠ DoFE निलम्बन सूचीमा (फेब्रुअरी २०२५)' },
-  'himalaya manpower':   { status: 'flagged',   msgEn: '⚠ Pending complaint — under review',         msgNp: '⚠ उजुरी विचाराधीन — समीक्षामा' },
-  'star overseas':       { status: 'verified',  msgEn: '✓ Verified — no complaints on record',        msgNp: '✓ प्रमाणित — कुनै उजुरी छैन' },
-  'nepal consultancy':   { status: 'verified',  msgEn: '✓ Verified — fully registered with DoFE',     msgNp: '✓ प्रमाणित — DoFE मा दर्ता' },
-  'prime placement':     { status: 'suspended', msgEn: '⚠ Suspended — fee violation (2024)',          msgNp: '⚠ निलम्बित — शुल्क उल्लङ्घन (२०२४)' },
-  'everest manpower':    { status: 'flagged',   msgEn: '⚠ Flagged — overcharging reported',           msgNp: '⚠ फ्ल्याग गरिएको — बढी शुल्क लिएको' },
+function getVerdict(entry: AgencyEntry | null): { status: 'good' | 'warn' | 'bad'; msgEn: string; msgNp: string } {
+  if (!entry) {
+    return { status: 'bad', msgEn: 'Not found in any agency registry', msgNp: 'कुनै एजेन्सी रजिस्ट्रीमा फेला परेन' }
+  }
+  if (entry.isBlacklisted) {
+    return { status: 'bad', msgEn: `BLACKLISTED — ${entry.status}`, msgNp: `ब्ल्याकलिस्ट — ${entry.status}` }
+  }
+  if (entry.status === 'Blocked' || entry.status === 'Suspended') {
+    return { status: 'warn', msgEn: `${entry.status} in DoFE records`, msgNp: `DoFE रेकर्डमा ${entry.status === 'Blocked' ? 'ब्लक' : 'निलम्बित'}` }
+  }
+  if (entry.status === 'Deactivated') {
+    return { status: 'warn', msgEn: `Deactivated — renewal expired`, msgNp: `निष्क्रिय — नवीकरण म्याद सकियो` }
+  }
+  if (entry.status === 'Active') {
+    return { status: 'good', msgEn: `Active — DoFE registered`, msgNp: `सक्रिय — DoFE मा दर्ता` }
+  }
+  return { status: 'good', msgEn: `Found in agency registry`, msgNp: `एजेन्सी रजिस्ट्रीमा फेला पर्यो` }
 }
+
+function lookupAgency(query: string): { status: 'good' | 'warn' | 'bad'; msgEn: string; msgNp: string; entry: AgencyEntry | null } | null {
+  const key = query.toLowerCase().trim()
+  if (!key) return null
+  const entry = findAgency(key)
+  if (!entry) return null
+  const v = getVerdict(entry)
+  return { ...v, entry }
+}
+
+const destinations = getAllDestinations()
 
 const stepLabels = ['Agency', 'Destination', 'Job', 'Wage', 'Review']
 const stepLabelsNp = ['एजेन्सी', 'गन्तव्य', 'काम', 'तलब', 'समीक्षा']
@@ -54,22 +60,31 @@ export default function CheckPage() {
   const [wage, setWage] = useState('')
   const [checking, setChecking] = useState(false)
   const [showResults, setShowResults] = useState(false)
+  const [showSuggestions, setShowSuggestions] = useState(false)
 
   const labels = lang === 'ne' ? stepLabelsNp : stepLabels
 
   const agencyTouched = agency.length > 0
-  const agencyMatch = mockAgencies[agency.toLowerCase().trim()] || null
+  const agencyMatch = lookupAgency(agency)
+  const suggestions = agencyTouched && showSuggestions ? suggestAgencies(agency) : []
   const destObj = destinations.find(d => d.name === dest)
   const ilo = job && dest ? (iloWages[`${job}+${dest}`] || 30000) : 30000
   const wageNum = parseInt(wage) || 0
   const gap = wageNum ? Math.round(((wageNum - ilo) / ilo) * 100) : 0
 
-  const agencyScore = !agencyMatch ? 30 : agencyMatch.status === 'verified' ? 100 : agencyMatch.status === 'flagged' ? 50 : 0
+  const agencyScore = !agencyMatch ? 30 : agencyMatch.status === 'good' ? 100 : 50
   const destScore = destSafe ? (destObj?.score || 50) : 100 - (destObj?.score || 50)
   const wageScore = gap > 30 ? 30 : gap < -10 ? 50 : 100
   const overallScore = Math.round(agencyScore * 0.4 + destScore * 0.3 + wageScore * 0.3)
 
   const verdict = overallScore >= 70 ? 'safe' : overallScore >= 40 ? 'warn' : 'risk'
+
+  const alternatives = dest
+    ? destinations
+        .filter(d => d.name !== dest && d.score > (destObj?.score || 0))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3)
+    : []
 
   const goNext = () => setStep(s => Math.min(4, s + 1) as Step)
   const goBack = () => setStep(s => Math.max(0, s - 1) as Step)
@@ -94,7 +109,7 @@ export default function CheckPage() {
 
   const canContinue = () => {
     switch (step) {
-      case 0: return agency.trim().length > 0
+      case 0: return true
       case 1: return !!dest
       case 2: return !!job
       case 3: return !!wage
@@ -128,19 +143,37 @@ export default function CheckPage() {
                     <div className="cp-question">{lang === 'ne' ? 'कसले पठाउँदैछ?' : 'Who is sending you abroad?'}</div>
                   </div>
                   <div className="cp-field-group">
-                    <input
-                      className={`cp-input${agencyMatch ? (agencyMatch.status === 'verified' ? ' good' : ' warn') : ''}${agencyTouched && !agencyMatch ? ' neutral' : ''}`}
-                      type="text"
-                      placeholder={lang === 'ne' ? 'जस्तै: ग्लोबल म्यानपावर' : 'e.g. Global Manpower'}
-                      value={agency}
-                      onChange={e => setAgency(e.target.value)}
-                      autoFocus
-                    />
-                    <div className={`cp-hint${agencyMatch ? (agencyMatch.status === 'verified' ? ' good' : ' warn') : ''}`}>
-                      {!agencyTouched && (lang === 'ne' ? 'माथिको नाम टाइप गरेर हेर्नुहोस्: global manpower, himalaya manpower, star overseas' : 'Try typing: global manpower, himalaya manpower, star overseas')}
-                      {agencyMatch && (lang === 'ne' ? agencyMatch.msgNp : agencyMatch.msgEn)}
-                      {agencyTouched && !agencyMatch && (lang === 'ne' ? 'हाम्रो डाटाबेसमा यो एजेन्सी भेटिएन।' : 'No record found for this agency in our database.')}
+                    <div className="cp-autocomplete">
+                      <input
+                        className={`cp-input${agencyMatch ? (agencyMatch.status === 'good' ? ' good' : ' warn') : ''}${agencyTouched && !agencyMatch ? ' neutral' : ''}`}
+                        type="text"
+                        placeholder={lang === 'ne' ? 'जस्तै: ग्लोबल म्यानपावर (वैकल्पिक)' : 'e.g. Global Manpower (optional)'}
+                        value={agency}
+                        onChange={e => { setAgency(e.target.value); setShowSuggestions(true) }}
+                        onFocus={() => setShowSuggestions(true)}
+                        onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                        autoFocus
+                        autoComplete="off"
+                      />
+                      {suggestions.length > 0 && (
+                        <div className="cp-suggestions">
+                          {suggestions.map((a, idx) => (
+                            <div key={idx} className="cp-suggestion-item" onMouseDown={() => { setAgency(a.name); setShowSuggestions(false) }}>
+                              <div className="cp-sug-left">
+                                <span className="cp-sug-name">{a.name}</span>
+                                <span className="cp-sug-status">{a.isBlacklisted ? 'BLACKLISTED' : a.status}</span>
+                              </div>
+                              <span className={`cp-sug-meta${a.isBlacklisted ? ' bad' : a.status === 'Active' ? ' good' : ' warn'}`}>{a.isBlacklisted ? 'BLACKLISTED' : a.status}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
+                  <div className={`cp-hint${agencyMatch ? (agencyMatch.status === 'good' ? ' good' : ' warn') : ''}`}>
+                    {!agencyTouched && (lang === 'ne' ? 'वैकल्पिक — एजेन्सीको नाम टाइप गर्नुहोस् वा छाड्नुहोस्।' : 'Optional — type an agency name or skip.')}
+                    {agencyMatch && (lang === 'ne' ? agencyMatch.msgNp : agencyMatch.msgEn)}
+                    {agencyTouched && !agencyMatch && (lang === 'ne' ? 'हाम्रो डाटाबेसमा यो एजेन्सी भेटिएन।' : 'No record found for this agency in our database.')}
+                  </div>
                   </div>
                   <p className="cp-footnote">{lang === 'ne' ? 'नक्कली डेटा — प्रदर्शन उद्देश्यका लागि' : 'Mock data — for demonstration purposes'}</p>
                 </>
@@ -250,8 +283,8 @@ export default function CheckPage() {
                   </div>
                   <div className="cp-summary">
                     <div className="cp-summary-row">
-                      <span>{lang === 'ne' ? 'एजेन्सी' : 'Agency'}</span>
-                      <span>{agency} <span className={`cp-pill ${!agencyMatch ? 'warn' : agencyMatch.status === 'verified' ? 'good' : 'bad'}`}>{!agencyMatch ? (lang === 'ne' ? 'अज्ञात' : 'Unknown') : agencyMatch.status === 'verified' ? (lang === 'ne' ? 'प्रमाणित' : 'Verified') : agencyMatch.status === 'suspended' ? (lang === 'ne' ? 'निलम्बित' : 'Suspended') : (lang === 'ne' ? 'फ्ल्याग गरिएको' : 'Flagged')}</span></span>
+                    <span>{lang === 'ne' ? 'एजेन्सी' : 'Agency'}</span>
+                    <span>{agency || (lang === 'ne' ? '(उल्लेख नगरिएको)' : '(Not specified)')} {agency && <span className={`cp-pill ${!agencyMatch ? 'warn' : agencyMatch.status === 'good' ? 'good' : 'bad'}`}>{!agencyMatch ? (lang === 'ne' ? 'अज्ञात' : 'Unknown') : agencyMatch.status === 'good' ? (lang === 'ne' ? 'प्रमाणित' : 'Verified') : (lang === 'ne' ? 'जोखिम' : 'Risk')}</span>}</span>
                     </div>
                     <div className="cp-summary-row">
                       <span>{lang === 'ne' ? 'गन्तव्य' : 'Destination'}</span>
@@ -303,15 +336,15 @@ export default function CheckPage() {
                 </div>
 
                 <div className="cp-result-cards">
-                  <div className={`cp-result-card ${!agencyMatch ? 'warn' : agencyMatch.status === 'verified' ? 'safe' : 'risk'}`}>
+                  <div className={`cp-result-card ${!agency ? 'warn' : !agencyMatch ? 'warn' : agencyMatch.status === 'good' ? 'safe' : 'risk'}`}>
                     <div className="cp-result-header">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
                       <span>{lang === 'ne' ? 'एजेन्सी जाँच' : 'Agency Check'}</span>
-                      <span className={`cp-result-badge ${!agencyMatch ? 'warn' : agencyMatch.status === 'verified' ? 'safe' : 'risk'}`}>
-                        {!agencyMatch ? (lang === 'ne' ? 'फेला परेन' : 'Not Found') : agencyMatch.status === 'verified' ? (lang === 'ne' ? 'प्रमाणित' : 'Verified') : agencyMatch.status === 'suspended' ? (lang === 'ne' ? 'निलम्बित' : 'Suspended') : (lang === 'ne' ? 'फ्ल्याग गरिएको' : 'Flagged')}
+                      <span className={`cp-result-badge ${!agency ? 'warn' : !agencyMatch ? 'warn' : agencyMatch.status === 'good' ? 'safe' : 'risk'}`}>
+                        {!agency ? (lang === 'ne' ? 'छाडिएको' : 'Skipped') : !agencyMatch ? (lang === 'ne' ? 'फेला परेन' : 'Not Found') : agencyMatch.status === 'good' ? (lang === 'ne' ? 'प्रमाणित' : 'Verified') : (lang === 'ne' ? 'जोखिम' : 'Risk')}
                       </span>
                     </div>
-                    <div className="cp-result-body">{agencyMatch ? (lang === 'ne' ? agencyMatch.msgNp : agencyMatch.msgEn) : (lang === 'ne' ? 'यो एजेन्सी DoFE डाटाबेसमा फेला परेन।' : 'This agency was not found in the DoFE database.')}</div>
+                    <div className="cp-result-body">{!agency ? (lang === 'ne' ? 'एजेन्सी जाँच छाडियो।' : 'Agency check was skipped.') : agencyMatch ? (lang === 'ne' ? agencyMatch.msgNp : agencyMatch.msgEn) : (lang === 'ne' ? 'यो एजेन्सी DoFE डाटाबेसमा फेला परेन।' : 'This agency was not found in the DoFE database.')}</div>
                   </div>
 
                   <div className={`cp-result-card ${destSafe ? 'safe' : 'risk'}`}>
@@ -350,6 +383,40 @@ export default function CheckPage() {
                     </div>
                   </div>
                 </div>
+
+                {alternatives.length > 0 && (
+                  <div className="cp-result-card cp-alt-card">
+                    <div className="cp-result-header">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+                      <span>{lang === 'ne' ? 'वैकल्पिक सुरक्षित मार्ग' : 'Safer Alternative Routes'}</span>
+                    </div>
+                    <div className="cp-result-body" style={{ marginBottom: 8 }}>
+                      {lang === 'ne'
+                        ? `${dest} भन्दा उच्च सुरक्षा स्कोर भएका गन्तव्यहरू:`
+                        : `Destinations with higher safety scores than ${dest}:`}
+                    </div>
+                    <div className="cp-alt-list">
+                      {alternatives.map(a => {
+                        const altWage = job ? (iloWages[`${job}+${a.name}`] || null) : null
+                        return (
+                          <div key={a.name} className="cp-alt-item">
+                            <div className="cp-alt-left">
+                              <span className="wmd-dest-code">{a.flag}</span>
+                              <span className="cp-alt-name">{a.name}</span>
+                              <span className={`cp-alt-score ${a.safe ? 'safe' : ''}`}>{a.score}/100</span>
+                            </div>
+                            <div className="cp-alt-right">
+                              {altWage && wageNum > 0 && (
+                                <span className="cp-alt-wage">{lang === 'ne' ? 'ILO: ' : 'ILO: '}रु {altWage.toLocaleString()}/mo</span>
+                              )}
+                              <span className={`cp-alt-badge ${a.safe ? 'safe' : 'warn'}`}>{a.safe ? (lang === 'ne' ? 'सुरक्षित' : 'Safe') : (lang === 'ne' ? 'ध्यान दिनुहोस्' : 'Caution')}</span>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 <button className="cp-run-btn" onClick={resetCheck} style={{ marginTop: 4 }}>
                   {lang === 'ne' ? 'अर्को योजना जाँच गर्नुहोस्' : 'Check Another Plan'}

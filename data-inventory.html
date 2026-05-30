@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pardesi — Data Inventory</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: #F5F4EF;
+    color: #1A1815;
+    padding: 40px 24px;
+    line-height: 1.6;
+  }
+  .container { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+  .sub { font-size: 14px; color: #6B6962; margin-bottom: 36px; }
+  h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 32px 0 8px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #E3E1DA;
+  }
+  h3 { font-size: 15px; font-weight: 600; margin: 20px 0 6px; }
+  p { font-size: 14px; margin-bottom: 10px; color: #3A3833; }
+  .file-path {
+    font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 12px;
+    background: #E3E1DA;
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: #5A5852;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    margin-left: 6px;
+  }
+  .badge-real { background: #D6EDD6; color: #1D5E1D; }
+  .badge-mock { background: #FCEBEB; color: #B53B3B; }
+  .badge-partial { background: #FAEEDA; color: #7A4D00; }
+  .badge-loaded { background: #E6F1FB; color: #185FA5; }
+  .badge-not { background: #EDECEA; color: #6B6962; }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    border: 1px solid #E3E1DA;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .card-title { font-weight: 700; font-size: 15px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 12px 0;
+  }
+  th {
+    text-align: left;
+    font-weight: 600;
+    color: #6B6962;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 6px 8px;
+    border-bottom: 1px solid #E3E1DA;
+  }
+  td {
+    padding: 8px;
+    border-bottom: 1px solid #F0EFEA;
+    vertical-align: top;
+  }
+  td:first-child { font-weight: 600; width: 160px; }
+  .score { color: #6B6962; font-size: 12px; }
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #D4A04A;
+    margin-bottom: 4px;
+  }
+  .green { color: #1D5E1D; }
+  .red { color: #B53B3B; }
+  .amber { color: #7A4D00; }
+  hr { border: none; border-top: 1px solid #E3E1DA; margin: 24px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Pardesi — Data Inventory</h1>
+<p class="sub">What's real, what's mocked, and what each dataset actually measures.</p>
+
+<!-- ─── SECTION: HOW THE CHECK FLOW WORKS ─── -->
+<div class="section-label">The Check Flow</div>
+<h2>What happens when a user runs the Safety Check</h2>
+
+<div class="card">
+  <p>The user fills 5 steps → clicks "Run Safety Check" → sees a results screen with <strong>3 checkboxes</strong>:</p>
+  <ol style="margin: 12px 0 0 20px; font-size: 14px; color: #3A3833;">
+    <li><strong>Agency Check</strong> — Is this agency real? Is it suspended?</li>
+    <li><strong>Destination Safety</strong> — How safe is this country for workers?</li>
+    <li><strong>Wage Check</strong> — Is the promised wage realistic vs ILO data?</li>
+  </ol>
+</div>
+
+<!-- ─── SECTION: RECRUITER FRAUD ─── -->
+<div class="section-label">Source 1</div>
+<h2>Combined Agency Database (5 sources merged)</h2>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">~1,757 agencies from 5 merged datasets</span>
+    <span class="badge badge-real">REAL</span>
+  </div>
+
+  <p><strong>Merged from these files:</strong></p>
+
+  <table>
+    <tr><th>File</th><th>Entries</th><th>What it provides</th></tr>
+    <tr>
+      <td><span class="file-path">active.json</span></td>
+      <td>1,108</td>
+      <td>Active agencies with full details (permission no, district, address, phone)</td>
+    </tr>
+    <tr>
+      <td><span class="file-path">inactive.json</span></td>
+      <td>649</td>
+      <td>Agencies with Blocked / Deactivated status</td>
+    </tr>
+    <tr>
+      <td><span class="file-path">suspended.json</span></td>
+      <td>2</td>
+      <td>Suspended agencies</td>
+    </tr>
+    <tr>
+      <td><span class="file-path">blocked_dadta.json</span></td>
+      <td>~500+</td>
+      <td>Blocked agencies (overlaps with inactive.json, used for dedup)</td>
+    </tr>
+    <tr>
+      <td><span class="file-path">listofbroker.json</span></td>
+      <td>283</td>
+      <td>Master list of licensed agency names</td>
+    </tr>
+    <tr>
+      <td><span class="file-path">blacklisted_agencies.csv</span></td>
+      <td>581</td>
+      <td>Fraud blacklist — marks agencies as BLACKLISTED</td>
+    </tr>
+  </table>
+
+  <p style="margin-top: 10px;"><strong>How merging works:</strong> All entries are keyed by normalized name (lowercase, no punctuation). Duplicates are combined — the best status wins (Active > Suspended > Blocked > Deactivated). If flagged in blacklisted_agencies.csv, the BLACKLISTED badge overrides all other status.</p>
+
+  <p><strong>Old system replaced:</strong> The original <span class="file-path">recruiter_fraud/agency_approvals.csv</span> (743 agencies, no status info) has been removed. The new system provides real status data directly from DoFE records.</p>
+</div>
+
+<!-- ─── AGENCY: what shows ─── -->
+<h3>What happens when you type an agency name</h3>
+
+<table>
+  <tr><th>Situation</th><th>What shows in dropdown</th><th>Status</th></tr>
+  <tr><td>Found in active.json</td><td>Name + "Active" badge (green)</td><td><span class="badge badge-real">REAL</span></td></tr>
+  <tr><td>Found in inactive.json as Blocked</td><td>Name + "Blocked" badge (amber)</td><td><span class="badge badge-real">REAL</span></td></tr>
+  <tr><td>Found in suspended.json</td><td>Name + "Suspended" badge (amber)</td><td><span class="badge badge-real">REAL</span></td></tr>
+  <tr><td>Found in blacklisted_agencies.csv</td><td>Name + "BLACKLISTED" badge (red)</td><td><span class="badge badge-real">REAL</span></td></tr>
+  <tr><td>Combination (e.g. Blocked + Blacklisted)</td><td>Name + "BLACKLISTED — Blocked" badge (red)</td><td><span class="badge badge-real">REAL</span></td></tr>
+  <tr><td>Name only in listofbroker.json</td><td>Name + "Unknown" badge (neutral)</td><td><span class="badge badge-real">REAL</span></td></tr>
+  <tr><td>Name not in any file</td><td>"Not found" message</td><td><span class="badge badge-real">REAL</span></td></tr>
+</table>
+
+<!-- ─── SECTION: DESTINATION SAFETY ─── -->
+<div class="section-label">Source 2</div>
+<h2>worker_approvals/country_approvals.csv</h2>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">19 destination countries with approval counts</span>
+    <span class="badge badge-real">REAL</span>
+    <span class="badge badge-partial">PARTIAL</span>
+  </div>
+
+  <p><span class="file-path">src/data/worker_approvals/country_approvals.csv</span></p>
+
+  <p><strong>What's in this file:</strong> Number of workers who got approval to go to each country, split by gender, for 2022/23 and 2023/24. Real DoFE data.</p>
+
+  <p><strong>What we measure:</strong> We combine 3 real data sources into a safety score (0–100):</p>
+
+  <table>
+    <tr><th>Factor</th><th>How it affects score</th><th>Source</th></tr>
+    <tr><td>Total approvals</td><td>More approvals = higher score (established corridor)</td><td><span class="badge badge-real">REAL</span></td></tr>
+    <tr><td>Female workers</td><td>More women = slight boost (govt oversight)</td><td><span class="badge badge-real">REAL</span></td></tr>
+    <tr><td>Deaths in destination</td><td>High death count = large penalty</td><td><span class="badge badge-real">REAL</span></td></tr>
+    <tr><td>Returnees vs approvals</td><td>If returnees >50% of approvals = penalty (could mean problems)</td><td><span class="badge badge-real">REAL</span></td></tr>
+    <tr><td><strong>The score formula</strong></td><td>Base 60 + up to 25 bonus − up to 35 penalty</td><td><span class="badge badge-mock">MOCK</span></td></tr>
+  </table>
+
+  <p style="margin-top: 10px;"><strong>Verdict:</strong> The numbers feeding the score are real. The formula (what's "safe" vs "risky") is made up — not from any official safety index.</p>
+</div>
+
+<!-- ─── WORKER DEATHS ─── -->
+<div class="section-label">Source 3</div>
+<h2>worker_deaths/deaths_by_cause_destination_2021_22.csv</h2>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Deaths by country + cause</span>
+    <span class="badge badge-real">REAL</span>
+  </div>
+  <p><span class="file-path">src/data/worker_deaths/deaths_by_cause_destination_2021_22.csv</span></p>
+  <p>Deaths of Nepali workers abroad (Cardiac Arrest, Suicide, Accident, COVID, etc.). Used to penalize destination safety score when deaths are high. <strong>The count is real.</strong> We don't show cause breakdown on screen yet.</p>
+</div>
+
+<!-- ─── RETURNEES ─── -->
+<div class="section-label">Source 4</div>
+<h2>returnees/returnees_by_country_history.csv</h2>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Returnees by country (2022–2024)</span>
+    <span class="badge badge-real">REAL</span>
+  </div>
+  <p><span class="file-path">src/data/returnees/returnees_by_country_history.csv</span></p>
+  <p>How many workers returned from each country. Used as a flag: if <strong>returnees > 50% of approvals</strong> for that country, we lower the safety score. <strong>Limitation:</strong> we don't know if they returned because their contract ended or because of problems.</p>
+</div>
+
+<!-- ─── WAGE ─── -->
+<div class="section-label">The Wage Check</div>
+<h2>All wage comparison data is mock</h2>
+
+<div class="card" style="border-left: 4px solid #B53B3B;">
+  <div class="card-header">
+    <span class="card-title">Promised vs ILO Median wage</span>
+    <span class="badge badge-mock">100% MOCK</span>
+  </div>
+  <p><strong>What shows on screen:</strong> You enter a wage → it compares against "ILO median" for that job + country → shows % difference.</p>
+  <p><strong>But the ILO medians are hardcoded:</strong></p>
+  <table>
+    <tr><th>Job + Country</th><th>Hardcoded "ILO wage"</th></tr>
+    <tr><td>Construction + Qatar</td><td>रु 38,500</td></tr>
+    <tr><td>Construction + UAE</td><td>रु 35,200</td></tr>
+    <tr><td>Construction + Malaysia</td><td>रु 29,800</td></tr>
+    <tr><td>Construction + Saudi Arabia</td><td>रु 32,000</td></tr>
+    <tr><td>Construction + Kuwait</td><td>रु 30,500</td></tr>
+    <tr><td>Construction + Iran</td><td>रु 28,000</td></tr>
+    <tr><td>Driver + Qatar</td><td>रु 34,000</td></tr>
+    <tr><td>Driver + UAE</td><td>रु 31,000</td></tr>
+    <tr><td>Electrician + Qatar</td><td>रु 42,000</td></tr>
+    <tr><td>Electrician + UAE</td><td>रु 38,000</td></tr>
+    <tr><td><em>Any other job + country</em></td><td>Defaults to रु 30,000</td></tr>
+  </table>
+  <p style="margin-top: 10px;"><strong>These are NOT from any of your CSV files.</strong> We don't have a per-job, per-country wage dataset.</p>
+</div>
+
+<!-- ─── REMITTANCE ─── -->
+<div class="section-label">Source 5</div>
+<h2>remittance/remittance_costs_nepal_corridors.csv</h2>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Remittance cost data</span>
+    <span class="badge badge-loaded">LOADED</span>
+    <span class="badge badge-not">NOT DISPLAYED</span>
+  </div>
+  <p><span class="file-path">src/data/remittance/remittance_costs_nepal_corridors.csv</span></p>
+  <p>Cost % to send money to Nepal from different countries (Qatar, UAE, Malaysia, etc.) by quarter. <strong>This data is loaded in the app but not shown anywhere yet.</strong> It's ready to wire into a "Cheapest remittance route" feature.</p>
+</div>
+
+<!-- ─── GLOBAL LABOUR ─── -->
+<div class="section-label">Source 6</div>
+<h2>global_labour/global_labour_metrics.csv</h2>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Nepal macro labour stats</span>
+    <span class="badge badge-loaded">LOADED</span>
+    <span class="badge badge-not">NOT DISPLAYED</span>
+  </div>
+  <p><span class="file-path">src/data/global_labour/global_labour_metrics.csv</span></p>
+  <p>Nepal-wide yearly stats: unemployment rate, informal employment %, working poverty rate, youth NEET rate, etc. <strong>Not shown in any page yet.</strong> These are macro-level, not per-job or per-country — not directly useful for the check form.</p>
+</div>
+
+<!-- ─── LANDING PAGE STATS ─── -->
+<div class="section-label">Landing Page</div>
+<h2>Numbers on the landing page (hero stat strip)</h2>
+
+<div class="card" style="border-left: 4px solid #B53B3B;">
+  <p>The landing page shows big numbers like:</p>
+  <ul style="margin: 8px 0 12px 24px; font-size: 14px;">
+    <li>"1,346 Nepalis didn't come home last year"</li>
+    <li>"580 agencies suspended by DoFE in 2024"</li>
+    <li>"NPR 80K average illegal fee charged by brokers"</li>
+  </ul>
+  <p><strong>All three are hardcoded numbers.</strong> They are not computed from any of your CSV files. They're static text to make the landing page look compelling for demo.</p>
+</div>
+
+<!-- ─── SUMMARY TABLE ─── -->
+<hr />
+
+<h2>Quick summary</h2>
+
+<table>
+  <tr><th>Feature</th><th>Data Source</th><th>Status</th></tr>
+  <tr>
+    <td>Agency exists? (DoFE registration)</td>
+    <td>active.json + inactive.json + suspended.json + blocked_dadta.json + listofbroker.json</td>
+    <td><span class="green">REAL — 1,757 agencies merged</span></td>
+  </tr>
+  <tr>
+    <td>Agency status (Active/Blocked/Suspended)?</td>
+    <td>active.json + inactive.json + suspended.json</td>
+    <td><span class="green">REAL — status from DoFE records</span></td>
+  </tr>
+  <tr>
+    <td>Agency blacklisted for fraud?</td>
+    <td>blacklisted_agencies.csv</td>
+    <td><span class="green">REAL — 581 blacklisted agencies</span></td>
+  </tr>
+  <tr>
+    <td>Destination safety score</td>
+    <td>country_approvals.csv + deaths.csv + returnees.csv</td>
+    <td><span class="amber">PARTIAL — real numbers, made-up formula</span></td>
+  </tr>
+  <tr>
+    <td>Wage comparison (ILO median)</td>
+    <td>None from your data</td>
+    <td><span class="red">100% MOCK — hardcoded numbers</span></td>
+  </tr>
+  <tr>
+    <td>Remittance costs</td>
+    <td>remittance_costs_nepal_corridors.csv</td>
+    <td><span class="amber">LOADED but not shown on screen</span></td>
+  </tr>
+  <tr>
+    <td>Landing page stat numbers</td>
+    <td>None</td>
+    <td><span class="red">HARDCODED — not from any CSV</span></td>
+  </tr>
+  <tr>
+    <td>Landing page "Ram" story</td>
+    <td>None</td>
+    <td><span class="red">FICTIONAL — demo narrative</span></td>
+  </tr>
+</table>
+
+</div>
+</body>
+</html>

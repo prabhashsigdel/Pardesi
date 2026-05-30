@@ -1,8 +1,0 @@
-[
-  { "name": "Qatar",        "code": "QA", "score": 74, "safe": true,  "agreement": "Bilateral labor agreement signed", "risk": "" },
-  { "name": "UAE",          "code": "AE", "score": 68, "safe": true,  "agreement": "Bilateral labor agreement signed", "risk": "" },
-  { "name": "Malaysia",     "code": "MY", "score": 61, "safe": true,  "agreement": "Bilateral labor agreement signed", "risk": "" },
-  { "name": "Saudi Arabia", "code": "SA", "score": 55, "safe": false, "agreement": "", "risk": "No bilateral agreement, limited labor protections" },
-  { "name": "Kuwait",       "code": "KW", "score": 52, "safe": false, "agreement": "", "risk": "No bilateral agreement, banking sanctions" },
-  { "name": "Iran",         "code": "IR", "score": 22, "safe": false, "agreement": "", "risk": "No bilateral agreement, active conflict zone, banking sanctions" }
-]

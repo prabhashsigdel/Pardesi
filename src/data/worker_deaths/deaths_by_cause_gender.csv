@@ -1,0 +1,113 @@
+fiscal_year,cause_of_death,gender,deaths
+2008/09,COVID-19,Men,0
+2008/09,Cardiac Arrest,Men,26
+2008/09,Cardiac Arrest,Women,2
+2008/09,Heart Attack,Men,24
+2008/09,Natural Causes,Men,8
+2008/09,Other Causes,Men,15
+2008/09,Suicide,Men,9
+2008/09,Workplace Accident,Men,6
+2009/10,COVID-19,Men,0
+2009/10,Cardiac Arrest,Men,106
+2009/10,Cardiac Arrest,Women,10
+2009/10,Heart Attack,Men,118
+2009/10,Natural Causes,Men,67
+2009/10,Other Causes,Men,48
+2009/10,Suicide,Men,25
+2009/10,Workplace Accident,Men,44
+2010/11,COVID-19,Men,0
+2010/11,Cardiac Arrest,Men,100
+2010/11,Cardiac Arrest,Women,48
+2010/11,Heart Attack,Men,118
+2010/11,Natural Causes,Men,60
+2010/11,Other Causes,Men,100
+2010/11,Suicide,Men,62
+2010/11,Workplace Accident,Men,61
+2011/12,COVID-19,Men,0
+2011/12,Cardiac Arrest,Men,134
+2011/12,Cardiac Arrest,Women,37
+2011/12,Heart Attack,Men,102
+2011/12,Natural Causes,Men,101
+2011/12,Other Causes,Men,165
+2011/12,Suicide,Men,66
+2011/12,Workplace Accident,Men,41
+2012/13,COVID-19,Men,0
+2012/13,Cardiac Arrest,Men,116
+2012/13,Cardiac Arrest,Women,32
+2012/13,Heart Attack,Men,106
+2012/13,Natural Causes,Men,104
+2012/13,Other Causes,Men,261
+2012/13,Suicide,Men,81
+2012/13,Workplace Accident,Men,27
+2013/14,COVID-19,Men,0
+2013/14,Cardiac Arrest,Men,190
+2013/14,Cardiac Arrest,Women,79
+2013/14,Heart Attack,Men,138
+2013/14,Natural Causes,Men,112
+2013/14,Other Causes,Men,194
+2013/14,Suicide,Men,96
+2013/14,Workplace Accident,Men,79
+2014/15,COVID-19,Men,0
+2014/15,Cardiac Arrest,Men,268
+2014/15,Cardiac Arrest,Women,90
+2014/15,Heart Attack,Men,247
+2014/15,Natural Causes,Men,121
+2014/15,Other Causes,Men,54
+2014/15,Suicide,Men,113
+2014/15,Workplace Accident,Men,113
+2015/16,COVID-19,Men,0
+2015/16,Cardiac Arrest,Men,148
+2015/16,Cardiac Arrest,Women,94
+2015/16,Heart Attack,Men,246
+2015/16,Natural Causes,Men,103
+2015/16,Other Causes,Men,32
+2015/16,Suicide,Men,109
+2015/16,Workplace Accident,Men,81
+2016/17,COVID-19,Men,0
+2016/17,Cardiac Arrest,Men,64
+2016/17,Cardiac Arrest,Women,64
+2016/17,Heart Attack,Men,252
+2016/17,Natural Causes,Men,122
+2016/17,Other Causes,Men,103
+2016/17,Suicide,Men,89
+2016/17,Workplace Accident,Men,61
+2017/18,COVID-19,Men,0
+2017/18,Cardiac Arrest,Men,72
+2017/18,Cardiac Arrest,Women,114
+2017/18,Heart Attack,Men,126
+2017/18,Natural Causes,Men,127
+2017/18,Other Causes,Men,184
+2017/18,Suicide,Men,132
+2017/18,Workplace Accident,Men,67
+2018/19,COVID-19,Men,0
+2018/19,Cardiac Arrest,Men,86
+2018/19,Cardiac Arrest,Women,33
+2018/19,Heart Attack,Men,136
+2018/19,Natural Causes,Men,115
+2018/19,Other Causes,Men,210
+2018/19,Suicide,Men,111
+2018/19,Workplace Accident,Men,62
+2019/20,COVID-19,Men,0
+2019/20,Cardiac Arrest,Men,66
+2019/20,Cardiac Arrest,Women,37
+2019/20,Heart Attack,Men,87
+2019/20,Natural Causes,Men,76
+2019/20,Other Causes,Men,285
+2019/20,Suicide,Men,66
+2019/20,Workplace Accident,Men,41
+2020/21,COVID-19,Men,0
+2020/21,Cardiac Arrest,Men,65
+2020/21,Cardiac Arrest,Women,36
+2020/21,Heart Attack,Men,162
+2020/21,Natural Causes,Men,114
+2020/21,Other Causes,Men,618
+2020/21,Suicide,Men,130
+2020/21,Workplace Accident,Men,21
+2021/22,COVID-19,Men,207
+2021/22,Cardiac Arrest,Men,33
+2021/22,Cardiac Arrest,Women,57
+2021/22,Heart Attack,Men,215
+2021/22,Natural Causes,Men,129
+2021/22,Other Causes,Men,606
+2021/22,Suicide,Men,98
+2021/22,Workplace Accident,Men,50

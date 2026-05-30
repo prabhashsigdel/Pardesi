@@ -1,0 +1,438 @@
+import * as XLSX from 'xlsx'
+
+import countryApprovalsCsv from './worker_approvals/country_approvals.csv?raw'
+import deathsCsv from './worker_deaths/deaths_by_cause_destination_2021_22.csv?raw'
+import returneesCsv from './returnees/returnees_by_country_history.csv?raw'
+import blacklistedCsv from './blacklisted_agencies.csv?raw'
+
+import activeJson from './active.json'
+import suspendedJson from './suspended.json'
+import blockedDadtaJson from './blocked_dadta.json'
+import brokerNames from './listofbroker.json'
+
+import inactiveRaw from './inactive.json?raw'
+
+export interface AgencyEntry {
+  name: string
+  status: 'Active' | 'Blocked' | 'Suspended' | 'Deactivated' | 'Unknown'
+  isBlacklisted: boolean
+  permissionNo?: string
+  district?: string
+  address?: string
+  telephone?: string
+}
+
+export interface CountryApproval {
+  destination_country: string
+  female_2022_23: number
+  male_2022_23: number
+  total_2022_23: number
+  female_2023_24: number
+  male_2023_24: number
+  total_2023_24: number
+}
+
+export interface DestinationSafety {
+  name: string
+  score: number
+  safe: boolean
+  flag: string
+}
+
+export interface DeathRecord {
+  fiscal_year: string
+  destination_country: string
+  cause_of_death: string
+  deaths: number
+}
+
+export interface ReturneeRecord {
+  destination_country: string
+  total_2022_23: number
+  total_2023_24: number
+}
+
+export interface _RemittanceRecord {
+  sending_country: string
+  sending_country_code: string
+  period: string
+  year: number
+  quarter: string
+  avg_cost_pct: number
+}
+
+type Row = Record<string, unknown>
+
+interface InactiveRow {
+  id: number
+  name: string
+  permissionNo?: string
+  district?: string
+  address?: string
+  telephone?: string
+  statusName: string
+  mobileNo?: string
+  website?: string
+  email?: string
+  googlePlusCode?: string
+}
+
+interface ActiveRow {
+  id: number
+  name: string
+  permissionNo?: string
+  district?: string
+  address?: string
+  telephone?: string
+  statusName: string
+  mobileNo?: string
+  website?: string
+  email?: string
+  googlePlusCode?: string
+}
+
+interface SuspendedRow {
+  id: number
+  name: string
+  permissionNo?: string
+  district?: string
+  address?: string
+  statusName: string
+}
+
+interface BlockedRow {
+  id: number
+  name: string
+  permissionNo?: string
+  district?: string
+  address?: string
+  telephone?: string
+  email?: string | null
+  website?: string | null
+  mobile?: string | null
+}
+
+function parseNum(v: unknown): number {
+  const n = typeof v === 'string' ? parseInt(v.replace(/,/g, ''), 10) : Number(v)
+  return isNaN(n) ? 0 : n
+}
+
+function parseCsv<T extends Row>(text: string): T[] {
+  const wb = XLSX.read(text, { type: 'string', raw: true })
+  const ws = wb.Sheets[wb.SheetNames[0]]
+  return XLSX.utils.sheet_to_json<T>(ws, { defval: 0 })
+}
+
+function normalize(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]/g, '').trim()
+}
+
+let agenciesList: AgencyEntry[] = []
+
+function buildAgencyDatabase() {
+  const map = new Map<string, AgencyEntry>()
+
+  function addAgency(name: string, data: Partial<AgencyEntry>) {
+    if (!name) return
+    const key = normalize(name)
+    if (!key) return
+    const existing = map.get(key)
+    if (existing) {
+      if (data.permissionNo && !existing.permissionNo) existing.permissionNo = data.permissionNo
+      if (data.district && !existing.district) existing.district = data.district
+      if (data.address && !existing.address) existing.address = data.address
+      if (data.telephone && !existing.telephone) existing.telephone = data.telephone
+      if (data.isBlacklisted) existing.isBlacklisted = true
+      const statusRank: Record<string, number> = { 'Active': 0, 'Suspended': 1, 'Blocked': 2, 'Deactivated': 3, 'Unknown': 4 }
+      if ((statusRank[data.status || 'Unknown'] || 0) < (statusRank[existing.status] || 4)) {
+        existing.status = data.status || 'Unknown'
+      }
+    } else {
+      map.set(key, {
+        name,
+        status: 'Unknown',
+        isBlacklisted: false,
+        ...data,
+      })
+    }
+  }
+
+  const active: ActiveRow[] = activeJson as ActiveRow[]
+  for (const a of active) {
+    const sn = a.statusName?.toLowerCase() || ''
+    let status: AgencyEntry['status'] = 'Active'
+    if (sn.includes('block')) status = 'Blocked'
+    else if (sn.includes('suspend')) status = 'Suspended'
+    else if (sn.includes('deact') || sn.includes('expired')) status = 'Deactivated'
+    addAgency(a.name, {
+      status,
+      permissionNo: a.permissionNo,
+      district: a.district,
+      address: a.address,
+      telephone: a.telephone,
+    })
+  }
+
+  let inactive: InactiveRow[] = []
+  try {
+    const fixed = '[' + inactiveRaw + ']'
+    const cleaned = fixed.replace(/\}\s*\{/g, '},{')
+    inactive = JSON.parse(cleaned) as InactiveRow[]
+  } catch {
+    try {
+      inactive = JSON.parse(inactiveRaw) as InactiveRow[]
+    } catch {
+      inactive = []
+    }
+  }
+  for (const a of inactive) {
+    const sn = a.statusName?.toLowerCase() || ''
+    let status: AgencyEntry['status'] = 'Inactive' as AgencyEntry['status']
+    if (sn.includes('block')) status = 'Blocked'
+    else if (sn.includes('suspend')) status = 'Suspended'
+    else if (sn.includes('deact') || sn.includes('expired')) status = 'Deactivated'
+    addAgency(a.name.trim(), {
+      status,
+      permissionNo: a.permissionNo,
+      district: a.district,
+      address: a.address,
+      telephone: a.telephone,
+    })
+  }
+
+  const suspended: SuspendedRow[] = suspendedJson as SuspendedRow[]
+  for (const a of suspended) {
+    const sn = a.statusName?.toLowerCase() || ''
+    let status: AgencyEntry['status'] = 'Suspended'
+    if (sn.includes('block')) status = 'Blocked'
+    addAgency(a.name, { status, permissionNo: a.permissionNo, district: a.district, address: a.address })
+  }
+
+  const blocked: BlockedRow[] = blockedDadtaJson as BlockedRow[]
+  for (const a of blocked) {
+    addAgency(a.name, {
+      status: 'Blocked',
+      permissionNo: a.permissionNo,
+      district: a.district,
+      address: a.address,
+      telephone: a.telephone,
+    })
+  }
+
+  const blacklisted = parseCsv<Row>(blacklistedCsv)
+  for (const r of blacklisted) {
+    const name = (r.agency_name as string || '').trim()
+    addAgency(name, { isBlacklisted: true })
+  }
+
+  for (const name of brokerNames) {
+    addAgency(name, {})
+  }
+
+  agenciesList = Array.from(map.values())
+}
+
+buildAgencyDatabase()
+
+export function getAgencies(): AgencyEntry[] {
+  return agenciesList
+}
+
+export function findAgency(query: string): AgencyEntry | null {
+  const q = normalize(query)
+  if (!q || q.length < 2) return null
+  for (const a of agenciesList) {
+    if (normalize(a.name) === q) return a
+  }
+  for (const a of agenciesList) {
+    if (normalize(a.name).includes(q)) return a
+  }
+  return null
+}
+
+export function suggestAgencies(query: string, limit = 20): AgencyEntry[] {
+  const q = normalize(query)
+  if (!q || q.length < 2) return []
+  const results: AgencyEntry[] = []
+  for (const a of agenciesList) {
+    if (normalize(a.name).includes(q)) {
+      results.push(a)
+      if (results.length >= limit) break
+    }
+  }
+  return results
+}
+
+export function getAgencyStats(): { total: number } {
+  return { total: agenciesList.length }
+}
+
+let countryApprovals: CountryApproval[] = []
+let deaths: DeathRecord[] = []
+let returnees: ReturneeRecord[] = []
+
+function initRemaining() {
+  countryApprovals = parseCsv<Row>(countryApprovalsCsv).map(r => ({
+    destination_country: r.destination_country as string || '',
+    female_2022_23: parseNum(r.female_2022_23),
+    male_2022_23: parseNum(r.male_2022_23),
+    total_2022_23: parseNum(r.total_2022_23),
+    female_2023_24: parseNum(r.female_2023_24),
+    male_2023_24: parseNum(r.male_2023_24),
+    total_2023_24: parseNum(r.total_2023_24),
+  }))
+
+  deaths = parseCsv<Row>(deathsCsv).map(r => ({
+    fiscal_year: r.fiscal_year as string || '',
+    destination_country: r.destination_country as string || '',
+    cause_of_death: r.cause_of_death as string || '',
+    deaths: parseNum(r.deaths),
+  }))
+
+  returnees = parseCsv<Row>(returneesCsv).map(r => ({
+    destination_country: r.destination_country as string || '',
+    total_2022_23: parseNum(r.total_2022_23),
+    total_2023_24: parseNum(r.total_2023_24),
+  }))
+}
+
+initRemaining()
+
+export function getAllDestinations(): DestinationSafety[] {
+  const deathTotals: Record<string, number> = {}
+  for (const d of deaths) {
+    deathTotals[d.destination_country] = (deathTotals[d.destination_country] || 0) + d.deaths
+  }
+
+  const returneeTotals: Record<string, { latest: number }> = {}
+  for (const r of returnees) {
+    returneeTotals[r.destination_country] = { latest: r.total_2023_24 || r.total_2022_23 }
+  }
+
+  const countryCodes: Record<string, string> = {
+    'Qatar': 'QA', 'UAE': 'AE', 'United Arab Emirates': 'AE',
+    'Malaysia': 'MY', 'Saudi Arabia': 'SA', 'Kuwait': 'KW',
+    'Iran': 'IR', 'Bahrain': 'BH', 'Oman': 'OM', 'South Korea': 'KR',
+    'Japan': 'JP', 'Jordan': 'JO', 'Maldives': 'MV',
+    'Lebanon': 'LB', 'Iraq': 'IQ', 'Afghanistan': 'AF',
+    'Romania': 'RO', 'Turkey': 'TR', 'Cyprus': 'CY',
+    'Albania': 'AL', 'Algeria': 'DZ',
+  }
+
+  const results: DestinationSafety[] = []
+
+  for (const c of countryApprovals) {
+    const name = c.destination_country
+    const totalApprovals = c.total_2023_24 || c.total_2022_23 || 1
+    const deathCount = deathTotals[name] || 0
+    const returneeCount = returneeTotals[name]?.latest || 0
+
+    let score = 60
+
+    if (totalApprovals > 200) score += 20
+    else if (totalApprovals > 50) score += 10
+    else if (totalApprovals > 10) score += 5
+
+    if (c.female_2023_24 > 10 || c.female_2022_23 > 10) score += 5
+
+    if (deathCount > 100) score -= 25
+    else if (deathCount > 50) score -= 15
+    else if (deathCount > 10) score -= 5
+
+    if (returneeCount > totalApprovals * 0.5) score -= 10
+
+    const safeCodes = ['QA', 'AE', 'MY', 'KR', 'JP', 'BH', 'OM', 'RO']
+    const code = countryCodes[name] || ''
+    if (safeCodes.includes(code)) score += 5
+
+    score = Math.max(10, Math.min(100, score))
+
+    results.push({
+      name,
+      score,
+      safe: score >= 55,
+      flag: code || name.slice(0, 2).toUpperCase(),
+    })
+  }
+
+  results.sort((a, b) => b.score - a.score)
+  return results
+}
+
+export interface CountryMetric {
+  name: string
+  code: string
+  deaths: number
+  approvals: number
+  returnees: number
+  score: number
+  lat: number
+  lng: number
+}
+
+const countryCoords: Record<string, [number, number]> = {
+  'Qatar': [51.1839, 25.3548], 'UAE': [54.0, 23.5], 'United Arab Emirates': [54.0, 23.5],
+  'Saudi Arabia': [45.0, 24.0], 'Malaysia': [101.9758, 4.2105], 'Kuwait': [47.5, 29.5],
+  'Bahrain': [50.5, 26.0], 'Oman': [57.0, 22.0], 'South Korea': [127.5, 36.5],
+  'Japan': [138.0, 37.0], 'Jordan': [36.5, 31.0], 'Maldives': [73.5, 3.5],
+  'Lebanon': [35.5, 33.5], 'Iraq': [44.0, 33.0], 'Afghanistan': [66.0, 33.0],
+  'Romania': [25.0, 46.0], 'Turkey': [35.0, 39.0], 'Cyprus': [33.0, 35.0],
+  'Albania': [20.0, 41.0], 'Algeria': [3.0, 28.0], 'Iran': [54.0, 32.0],
+  'India': [78.0, 20.0],
+}
+
+export function getCountryMetrics(): CountryMetric[] {
+  const deathTotals: Record<string, number> = {}
+  for (const d of deaths) {
+    deathTotals[d.destination_country] = (deathTotals[d.destination_country] || 0) + d.deaths
+  }
+
+  const approvalTotals: Record<string, number> = {}
+  for (const c of countryApprovals) {
+    approvalTotals[c.destination_country] = c.total_2023_24 || c.total_2022_23 || 0
+  }
+
+  const returneeTotals: Record<string, number> = {}
+  for (const r of returnees) {
+    returneeTotals[r.destination_country] = r.total_2023_24 || r.total_2022_23 || 0
+  }
+
+  const countryCodes: Record<string, string> = {
+    'Qatar': 'QA', 'UAE': 'AE', 'United Arab Emirates': 'AE',
+    'Malaysia': 'MY', 'Saudi Arabia': 'SA', 'Kuwait': 'KW',
+    'Iran': 'IR', 'Bahrain': 'BH', 'Oman': 'OM', 'South Korea': 'KR',
+    'Japan': 'JP', 'Jordan': 'JO', 'Maldives': 'MV',
+    'Lebanon': 'LB', 'Iraq': 'IQ', 'Afghanistan': 'AF',
+    'Romania': 'RO', 'Turkey': 'TR', 'Cyprus': 'CY',
+    'Albania': 'AL', 'Algeria': 'DZ', 'India': 'IN',
+  }
+
+  const allNames = new Set([...Object.keys(deathTotals), ...Object.keys(approvalTotals), ...Object.keys(returneeTotals)])
+
+  const results: CountryMetric[] = []
+
+  for (const name of allNames) {
+    const deaths_count = deathTotals[name] || 0
+    const approvals = approvalTotals[name] || 0
+    const ret = returneeTotals[name] || 0
+
+    let score = 60
+    if (approvals > 200) score += 20
+    else if (approvals > 50) score += 10
+    else if (approvals > 10) score += 5
+    if (deaths_count > 100) score -= 25
+    else if (deaths_count > 50) score -= 15
+    else if (deaths_count > 10) score -= 5
+    if (ret > approvals * 0.5) score -= 10
+    const safeCodes = ['QA', 'AE', 'MY', 'KR', 'JP', 'BH', 'OM', 'RO']
+    const code = countryCodes[name] || name.slice(0, 2).toUpperCase()
+    if (safeCodes.includes(code)) score += 5
+    score = Math.max(10, Math.min(100, score))
+
+    const coords = countryCoords[name] || [60, 30]
+
+    results.push({ name, code, deaths: deaths_count, approvals, returnees: ret, score, lat: coords[1], lng: coords[0] })
+  }
+
+  return results
+}
