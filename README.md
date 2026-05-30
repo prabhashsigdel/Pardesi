@@ -149,8 +149,7 @@ src/
 ├── InsightsPage.tsx/.css     # Charts + data insights page
 ├── AppHeader.tsx/.css        # Navbar + mobile hamburger menu + theme/lang toggles
 ├── LangToggle.tsx            # Language switcher button
-├── risk_analysis_engine.py     # Data pipeline: fuzzy-matching risk engines for brokers,
-│   #                         destinations, wages & remittance (Colab export)
+├── risk_analysis_engine.py     # Data pipeline with fuzzy-matching risk engines (Colab export)
 ├── data/
 │   ├── loadData.ts           # Data loading, parsing, fuzzy matching, scoring functions
 │   ├── cost_of_living_index_2026.json  # Numbeo cost of living data
