@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import AppHeader from './AppHeader'
 import { useLanguage } from './i18n/LanguageContext'
-import { findAgency, suggestAgencies, getAllDestinations, getDeathsByCountry, getCountryAvgSalary, realityCheck, type AgencyEntry, type RealityCheckResult } from './data/loadData'
+import { findAgency, suggestAgencies, getAllDestinations, getDeathsByCountry, getCountryAvgSalary, getCountryMetrics, realityCheck, type AgencyEntry, type RealityCheckResult } from './data/loadData'
 import './CheckPage.css'
 
 type Step = 0 | 1 | 2 | 3 | 4
@@ -100,6 +100,8 @@ export default function CheckPage() {
     : []
 
   const deathsByCause = dest ? getDeathsByCountry(dest) : []
+  const allCountryMetrics = getCountryMetrics()
+  const destMetrics = dest ? allCountryMetrics.find(m => m.name === dest) : null
   const chartColors = ['#EF5350','#FF7043','#42A5F5','#FFA726','#AB47BC','#66BB6A','#78909C','#90A4AE']
 
   const goNext = () => {
@@ -453,6 +455,14 @@ export default function CheckPage() {
                         : destSafe
                           ? (lang === 'ne' ? `${destObj.name} सँग द्विपक्षीय श्रम सम्झौता र स्थिर बैंकिङ प्रणाली छ। सुरक्षा स्कोर: ${destObj.score}/100` : `${destObj.name} has a bilateral labor agreement and stable banking. Safety score: ${destObj.score}/100`)
                           : (lang === 'ne' ? `${destObj.name} कमजोर श्रम संरक्षण र बैंकिङ प्रतिबन्ध छ। सुरक्षा स्कोर: ${destObj.score}/100 (०=जोखिमपूर्ण, १००=सुरक्षित)` : `${destObj.name} has weak labor protections and banking sanctions. Safety score: ${destObj.score}/100 (0=risky, 100=safe)`)}
+                      {destMetrics?.costOfLivingIndex && (
+                        <div className="cp-wage-ref" style={{ marginTop: 8 }}>
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ verticalAlign: 'middle', marginRight: 4 }}><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                          {lang === 'ne'
+                            ? `जीवनयापन सूचकांक: ${destMetrics.costOfLivingIndex} (विश्व औसत १००) · भाडा सहित: ${destMetrics.costOfLivingPlusRent}`
+                            : `Cost of living index: ${destMetrics.costOfLivingIndex} (world avg 100) · With rent: ${destMetrics.costOfLivingPlusRent}`}
+                        </div>
+                      )}
                       {deathsByCause.length > 0 && (
                         <div className="cp-death-section">
                           <div className="cp-death-title">{lang === 'ne' ? 'मृत्यु कारण (२०२१/२२)' : 'Deaths by cause (2021/22)'}</div>

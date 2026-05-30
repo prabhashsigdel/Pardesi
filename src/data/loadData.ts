@@ -13,6 +13,7 @@ import blockedDadtaJson from './blocked_dadta.json'
 import brokerNames from './listofbroker.json'
 
 import inactiveRaw from './inactive.json?raw'
+import costOfLivingData from './cost_of_living_index_2026.json'
 
 export interface AgencyEntry {
   name: string
@@ -623,6 +624,8 @@ export interface CountryMetric {
   score: number
   lat: number
   lng: number
+  costOfLivingIndex: number | null
+  costOfLivingPlusRent: number | null
 }
 
 const countryCoords: Record<string, [number, number]> = {
@@ -678,6 +681,16 @@ export function getCountryMetrics(): CountryMetric[] {
     }
   }
 
+  // Build cost of living lookup
+  const colMap: Record<string, { cost_of_living_index: number; cost_of_living_plus_rent_index: number }> = {}
+  for (const entry of costOfLivingData) {
+    const key = entry.country.toLowerCase().trim()
+    colMap[key] = {
+      cost_of_living_index: entry.cost_of_living_index,
+      cost_of_living_plus_rent_index: entry.cost_of_living_plus_rent_index,
+    }
+  }
+
   for (const name of allNames) {
     if (!isCountry(name)) continue
     const deaths_count = deathTotals[name] || 0
@@ -698,8 +711,13 @@ export function getCountryMetrics(): CountryMetric[] {
     score = Math.max(10, Math.min(100, score))
 
     const coords = countryCoords[name] || [60, 30]
+    const col = colMap[name.toLowerCase().trim()] || null
 
-    results.push({ name, code, deaths: deaths_count, approvals, returnees: ret, score, lat: coords[1], lng: coords[0] })
+    results.push({
+      name, code, deaths: deaths_count, approvals, returnees: ret, score, lat: coords[1], lng: coords[0],
+      costOfLivingIndex: col?.cost_of_living_index ?? null,
+      costOfLivingPlusRent: col?.cost_of_living_plus_rent_index ?? null,
+    })
   }
 
   return results

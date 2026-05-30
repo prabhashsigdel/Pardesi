@@ -21,11 +21,12 @@ const VB_W = 1000
 const VB_H = 500
 
 const METRICS: { key: keyof CountryMetric | 'all'; labelEn: string }[] = [
-  { key: 'all',       labelEn: 'All Metrics' },
-  { key: 'deaths',    labelEn: 'Worker Deaths' },
-  { key: 'approvals', labelEn: 'Worker Approvals' },
-  { key: 'returnees', labelEn: 'Returnees' },
-  { key: 'score',     labelEn: 'Safety Score' },
+  { key: 'all',           labelEn: 'All Metrics' },
+  { key: 'deaths',        labelEn: 'Worker Deaths' },
+  { key: 'approvals',     labelEn: 'Worker Approvals' },
+  { key: 'returnees',     labelEn: 'Returnees' },
+  { key: 'score',         labelEn: 'Safety Score' },
+  { key: 'costOfLivingIndex', labelEn: 'Cost of Living' },
 ]
 
 const METRIC_COLORS: Record<string, string> = {
@@ -33,6 +34,7 @@ const METRIC_COLORS: Record<string, string> = {
   approvals: '#4A90D9',
   returnees: '#D4A04A',
   score:     '#5A9E3E',
+  costOfLivingIndex: '#9B59B6',
   all:       '#4A90D9',
 }
 
