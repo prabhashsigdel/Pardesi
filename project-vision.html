@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Bridge — Project Vision</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f6fa;
+      color: #1a1a2e;
+      padding: 40px 24px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: #fff;
+      border-radius: 16px;
+      padding: 48px 40px;
+      margin-bottom: 32px;
+    }
+    .hero h1 {
+      font-size: 36px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .hero .tagline {
+      font-size: 18px;
+      opacity: 0.8;
+      margin-bottom: 16px;
+    }
+    .hero .event {
+      display: inline-block;
+      background: rgba(255,255,255,0.12);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Cards */
+    .card {
+      background: #fff;
+      border: 1px solid #e6e8ed;
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+    }
+    .card h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card h2 .emoji { font-size: 26px; }
+    .card p, .card li {
+      font-size: 15px;
+      line-height: 1.7;
+      color: #3a3f4b;
+    }
+    .card p { margin-bottom: 12px; }
+    .card p:last-child { margin-bottom: 0; }
+
+    ul.features {
+      list-style: none;
+    }
+    ul.features li {
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f1f5;
+      display: flex;
+      gap: 14px;
+    }
+    ul.features li:last-child { border-bottom: none; }
+    ul.features li .badge {
+      flex-shrink: 0;
+      background: #eef1f7;
+      color: #1a1a2e;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      height: fit-content;
+      margin-top: 2px;
+    }
+    ul.features li .badge.red { background: #fee2e2; color: #b91c1c; }
+    ul.features li .badge.green { background: #dcfce7; color: #15803d; }
+    ul.features li .badge.amber { background: #fef3c7; color: #a16207; }
+    ul.features li .badge.blue { background: #dbeafe; color: #1d4ed8; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    /* Persona */
+    .persona-box {
+      background: #fef9e7;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 16px 0;
+    }
+    .persona-box h4 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 8px;
+    }
+    .persona-box p {
+      font-size: 14px;
+      color: #78350f;
+      line-height: 1.6;
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+    .stat-box {
+      flex: 1;
+      min-width: 140px;
+      background: #f8f9fc;
+      border-radius: 10px;
+      padding: 16px 18px;
+      text-align: center;
+    }
+    .stat-box .num {
+      font-size: 28px;
+      font-weight: 800;
+      color: #1a1a2e;
+    }
+    .stat-box .num.light { color: #9ca0ad; }
+    .stat-box .label {
+      font-size: 12px;
+      color: #8a8f9c;
+      margin-top: 2px;
+    }
+    .stat-box .label strong { color: #3a3f4b; }
+
+    .tech-tag {
+      display: inline-block;
+      background: #eef1f7;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin: 3px 4px 3px 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #9ca0ad;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>The Bridge</h1>
+      <p class="tagline">Migrant Worker Safety &amp; Truth Engine</p>
+      <span class="event">🏆 DataForGood Nepal Hackathon 2026 &mdash; Track 9</span>
+    </div>
+
+    <!-- What We Are Building -->
+    <div class="card">
+      <h2><span class="emoji">🎯</span> What We Are Building</h2>
+      <p>
+        A <strong>Safe Migration Dashboard</strong> — a web application that gives Nepali migrant workers
+        like <strong>Ram Bahadur Thapa</strong> the honest, verified information they need before making
+        life-altering migration decisions.
+      </p>
+      <p>
+        Ram is a 27-year-old from Sindhupalchok who was promised NPR 45,000/month for construction work
+        in Iran by a village broker. He borrowed NPR 80,000 to pay recruitment fees, signed paperwork
+        he couldn't fully read, and leaves in three weeks.
+      </p>
+      <p><strong>We help Ram answer one question:</strong></p>
+      <p style="font-size: 18px; font-weight: 700; color: #1a1a2e; text-align: center; padding: 8px 0;">
+        "Is this destination and this agency actually safe and fair — and if not, where should I go instead?"
+      </p>
+    </div>
+
+    <!-- The Reality Gap -->
+    <div class="card">
+      <h2><span class="emoji">⚠️</span> The Reality Gap</h2>
+      <p>The data that could protect workers already exists — but it's buried in confusing government portals that no first-time migrant can navigate.</p>
+
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="num light">NPR 80,000</div>
+          <div class="label">charged by broker vs. legal cap of <strong>NPR 10,000</strong></div>
+        </div>
+        <div class="stat-box">
+          <div class="num">580</div>
+          <div class="label">agencies <strong>suspended for fraud</strong> in 2024 alone</div>
+        </div>
+        <div class="stat-box">
+          <div class="num light">60%</div>
+          <div class="label"><strong>wage deception</strong> — broker promised NPR 45k, real median is NPR 28k</div>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="num">741,000</div>
+          <div class="label">Nepalis migrated abroad in the past year</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" style="color: #b91c1c;">1,346</div>
+          <div class="label"><strong>did not come home</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Core Features -->
+    <div class="card">
+      <h2><span class="emoji">🧩</span> Core Features — The Three Phases</h2>
+
+      <h3 style="font-size: 16px; font-weight: 700; margin: 20px 0 8px;">🔍 Before Leaving: Pre-Check (The Truth Engine)</h3>
+      <ul class="features">
+        <li><span class="badge red">Check</span> <strong>Recruiter Legitimacy</strong> — Checks agency names against the DoFE registry, flags complaints, suspensions, and fee violations.</li>
+        <li><span class="badge amber">Score</span> <strong>Destination Safety Scorer</strong> — Aggregates conflict data, travel advisories, and worker death statistics into a 0–100 safety score.</li>
+        <li><span class="badge blue">Compare</span> <strong>Wage Reality Gap</strong> — Visual comparison between promised wages and ILO median wages.</li>
+        <li><span class="badge green">Suggest</span> <strong>Alternative Route Advisor</strong> — Recommends safer destinations like Qatar, UAE, or Malaysia ranked by safety and remittance access.</li>
+      </ul>
+
+      <h3 style="font-size: 16px; font-weight: 700; margin: 20px 0 8px;">💸 While Abroad: Send Money Smart</h3>
+      <ul class="features">
+        <li><span class="badge blue">SMS</span> <strong>SMS Parser</strong> — Detects remittance messages automatically from mobile.</li>
+        <li><span class="badge green">Track</span> <strong>Shared Family Dashboard</strong> — Real-time remittance tracking for families in Nepal.</li>
+        <li><span class="badge amber">Route</span> <strong>Cheapest Corridor Router</strong> — Finds lowest-cost legal remittance providers using World Bank data.</li>
+      </ul>
+
+      <h3 style="font-size: 16px; font-weight: 700; margin: 20px 0 8px;">🏠 Coming Home: The Skill Bridge</h3>
+      <ul class="features">
+        <li><span class="badge blue">Map</span> <strong>Experience Mapper</strong> — Converts job experience into structured input.</li>
+        <li><span class="badge green">Translate</span> <strong>NOC Code Translator</strong> — Maps experience to Nepal National Occupational Classification codes.</li>
+        <li><span class="badge purple">Match</span> <strong>Skill Profile Generator</strong> — Creates digital CVs and matches returnees with domestic opportunities.</li>
+      </ul>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="card">
+      <h2><span class="emoji">⚙️</span> Tech Stack</h2>
+
+      <div class="grid-2">
+        <div>
+          <p><strong>Frontend</strong></p>
+          <p>
+            <span class="tech-tag">React 19</span>
+            <span class="tech-tag">TypeScript</span>
+            <span class="tech-tag">Vite</span>
+            <span class="tech-tag">Tailwind CSS (planned)</span>
+          </p>
+        </div>
+        <div>
+          <p><strong>Data Sources</strong></p>
+          <p>
+            <span class="tech-tag">Nepal DoFE Registry</span>
+            <span class="tech-tag">ACLED Conflict Data</span>
+            <span class="tech-tag">ILO Wage Datasets</span>
+            <span class="tech-tag">World Bank Remittance Data</span>
+          </p>
+        </div>
+        <div>
+          <p><strong>Core Logic</strong></p>
+          <p>
+            <span class="tech-tag">Fraud Classification Engine</span>
+            <span class="tech-tag">Safety Scoring Model</span>
+            <span class="tech-tag">Wage Comparison Engine</span>
+          </p>
+        </div>
+        <div>
+          <p><strong>Design</strong></p>
+          <p>
+            <span class="tech-tag">Mobile-First</span>
+            <span class="tech-tag">Red/Yellow/Green Signals</span>
+            <span class="tech-tag">Low-Literacy Optimized</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Flow -->
+    <div class="card">
+      <h2><span class="emoji">🔄</span> How It Works — The 30-Second Judge's Summary</h2>
+      <div class="persona-box" style="background: #eef2ff; border-color: #a5b4fc;">
+        <p style="color: #1e3a8a;">
+          <strong>Inputs:</strong> DoFE agency registry + ACLED conflict events + ILO wages + World Bank remittance prices
+        </p>
+        <p style="color: #1e3a8a; margin-top: 8px;">
+          <strong>Outputs:</strong> Recruiter risk scores + destination safety scores + wage reality gaps + cheapest remittance routes
+        </p>
+        <p style="color: #1e3a8a; margin-top: 8px;">
+          <strong>Baseline:</strong> Trusting the broker completely — what Ram is doing right now.
+        </p>
+        <p style="color: #1e3a8a; margin-top: 8px; font-weight: 700;">
+          We beat that baseline every single time someone looks up Iran.
+        </p>
+      </div>
+    </div>
+
+    <!-- Current Status -->
+    <div class="card">
+      <h2><span class="emoji">📋</span> Current Status</h2>
+      <p>
+        ✅ Project scaffolded with Vite + React 19 + TypeScript<br />
+        ✅ Desktop dashboard layout built with responsive design<br />
+        ✅ All data set to <code>null</code> — ready for real API integration<br />
+        ✅ Skeleton loaders and empty states in place<br />
+        🔄 Next: Connect real data sources and build the Truth Engine
+      </p>
+    </div>
+
+    <footer>
+      Built for DataForGood Nepal Hackathon 2026 &mdash; Track 9: Migrant Workers and Remittance Economy
+    </footer>
+  </div>
+</body>
+</html>
