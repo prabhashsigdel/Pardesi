@@ -1,3 +1,14 @@
+<div align="center">
+
+  ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white&style=flat-square)
+  ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white&style=flat-square)
+  ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white&style=flat-square)
+  ![D3](https://img.shields.io/badge/D3-7-F9A03C?logo=d3.js&logoColor=white&style=flat-square)
+  ![React Router](https://img.shields.io/badge/Router-7-CA4245?logo=reactrouter&logoColor=white&style=flat-square)
+  ![License](https://img.shields.io/badge/License-MIT-22AA55?style=flat-square)
+
+</div>
+
 # Pardesi — Migrant Worker Safety & Truth Engine
 
 > **Track 9: Migrant Workers & Remittance Economy** — DataForGood Nepal Hackathon 2026
