@@ -235,6 +235,14 @@
 .cp-dest-score.safe  { color: var(--green); }
 .cp-dest-score.risky { color: var(--red); }
 
+.cp-dest-score-label {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-align: center;
+  margin-top: 10px;
+  line-height: 1.4;
+}
+
 /* ── Job grid ── */
 
 .cp-job-grid {
@@ -577,6 +585,87 @@
 .cp-bar-fill-sm {
   height: 100%;
   border-radius: 99px;
+}
+
+/* ── Agency Detail ── */
+
+.cp-agency-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.cp-agency-field {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-mid);
+  line-height: 1.4;
+}
+
+.cp-field-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  min-width: 80px;
+  flex-shrink: 0;
+}
+
+.cp-field-url {
+  color: var(--accent);
+  word-break: break-all;
+}
+
+.cp-field-blacklist {
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* ── Death Cause Breakdown ── */
+
+.cp-death-section {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.cp-death-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+
+.cp-death-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cp-death-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--red-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.cp-death-cause {
+  color: var(--text-mid);
+}
+
+.cp-death-count {
+  font-weight: 700;
+  color: var(--red);
 }
 
 /* ── Alternative Routes ── */

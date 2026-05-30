@@ -1,0 +1,258 @@
+================================================================
+THE BRIDGE — SAFE MIGRATION DASHBOARD
+Complete App Explanation
+================================================================
+
+Last updated: May 30, 2026
+Hackathon: DataForGood Nepal 2026 — Track 9
+
+
+================================================================
+1. WHAT IS THIS APP?
+================================================================
+
+"The Bridge" is a web app that helps Nepali migrant workers (like
+Ram Bahadur Thapa) verify if a broker's job offer is actually safe
+and fair.
+
+It answers ONE question:
+  "Is this destination and this agency actually safe and fair —
+   and if not, where should I go instead?"
+
+The app uses real government data from:
+  - Nepal DoFE (Department of Foreign Employment) agency registry
+  - ILO (International Labour Organization) wage data
+  - World Bank remittance pricing
+  - Worker death statistics by destination country
+
+
+================================================================
+2. THE FLOW — HOW A CHECK WORKS
+================================================================
+
+The user goes through a 5-step wizard:
+
+  Step 0: Agency   (optional) — Enter the manpower agency name
+  Step 1: Destination        — Select the country they're going to
+  Step 2: Job                — Select the type of work
+  Step 3: Wage               — Enter the promised monthly salary
+  Step 4: Review             — Confirm everything, then run check
+
+After running the check, they get:
+  - An OVERALL SAFETY SCORE (0-100) with Safe/Caution/High Risk
+  - Agency Check result
+  - Destination Safety score
+  - Wage Check (promised vs ILO median)
+  - Alternative safer route suggestions
+
+
+================================================================
+3. THE SAFETY SCORE — HOW IT WORKS (YOUR QUESTION)
+================================================================
+
+The score you see (e.g. 55/100, 50/100) is calculated per
+destination country using this formula:
+
+  STARTING BASE: 60 points out of 100
+
+  POSITIVE (+):
+    +20 if more than 200 workers went there last year
+    +10 if more than 50 workers went
+    +5  if more than 10 workers went
+    +5  if many FEMALE workers go there (sign of safer conditions)
+    +5  if country has bilateral labor agreement with Nepal
+        (Qatar, UAE, Malaysia, South Korea, Japan, Bahrain,
+         Oman, Romania are considered "safe corridors")
+
+  NEGATIVE (-):
+    -25 if more than 100 worker deaths recorded
+    -15 if more than 50 deaths
+    -5  if more than 10 deaths
+    -10 if many workers RETURNED early (bad sign)
+
+  FINAL SCORE: clamped between 10 (worst) and 100 (best)
+
+  "SAFE" THRESHOLD: >= 55/100 = Safe corridor
+                      < 55/100 = Risky
+
+Example: Iran has very few approvals, no bilateral agreement,
+and conflict. So it gets a LOW score (~25-35/100).
+
+Example: Qatar has >200 approvals, bilateral agreement, but also
+high deaths. So it might score ~65-75/100.
+
+
+================================================================
+4. THE JOB SECTION — ARE THESE ALL THE JOBS? (YOUR QUESTION)
+================================================================
+
+The jobs listed in the wizard are HARDCODED in the app code:
+
+  ['Construction', 'Driver', 'Electrician', 'Plumber',
+   'Security', 'Factory', 'Cook/Kitchen', 'Cleaner']
+
+These 8 jobs are the only ones available in the UI.
+
+They are NOT from the dataset — I created them manually as
+common job categories for Nepali migrant workers.
+
+There is NO separate job dataset in the project files.
+The datasets we have are about:
+  - Agency names/status (DoFE registry)
+  - Country approvals by destination
+  - Worker deaths by cause & country
+  - Returnees by country
+  - Remittance costs (World Bank)
+  - Broker list
+  - Blacklisted agencies
+
+The ILO WAGE DATA is also hardcoded for only a few combinations:
+
+  Construction+Qatar:        NPR 38,500
+  Construction+UAE:          NPR 35,200
+  Construction+Malaysia:     NPR 29,800
+  Construction+Saudi Arabia: NPR 32,000
+  Construction+Kuwait:       NPR 30,500
+  Construction+Iran:         NPR 28,000
+  Driver+Qatar:              NPR 34,000
+  Driver+UAE:                NPR 31,000
+  Electrician+Qatar:         NPR 42,000
+  Electrician+UAE:           NPR 38,000
+
+For any other job+destination combo, it defaults to NPR 30,000.
+
+The person who built this chose these specific jobs and wage
+data points. There is no bigger job database in the project.
+
+
+================================================================
+5. AGENCY CHECK — WHAT IT CHECKS
+================================================================
+
+When you type an agency name, it checks against a combined
+database built from these files:
+
+  - active.json      -> Active registered agencies (DoFE)
+  - inactive.json    -> Deactivated/expired agencies
+  - suspended.json   -> Suspended agencies
+  - blocked_dadta.json -> Blocked/blacklisted agencies
+  - blacklisted_agencies.csv -> Blacklisted with source info
+  - listofbroker.json -> Known broker names
+
+The result shows:
+  - "Active"     = DoFE registered and good standing
+  - "Suspended"  = Suspended by DoFE
+  - "Blocked"    = Blocked/blacklisted
+  - "Deactivated" = Expired renewal
+  - "Blacklisted" = On fraud blacklist (with source)
+
+It also shows Permit No., Address, Phone, Email, Website,
+and Blacklist Source if available.
+
+
+================================================================
+6. PHASE 2 (NOT BUILT YET) — WHILE ABROAD
+================================================================
+
+Phase 2 is called "Send Money Smart" — for workers already
+abroad. We have the data but haven't built the UI:
+
+  A) CHEAPEST CORRIDOR ROUTER
+     Data exists in: src/data/remittance/remittance_costs_nepal_corridors.csv
+     This CSV has remittance costs from:
+       - UAE         (~3.5-4.5% avg cost)
+       - Saudi Arabia (~3.5-5% avg cost)
+       - Qatar       (~4.5-5% avg cost)
+       - Malaysia    (~2.5-3.5% avg cost)
+       - Oman        (~3.5-5.5% avg cost)
+       - UK          (~5.5-7% avg cost)
+       - USA         (~4.8-5.8% avg cost)
+       - India       (~1-4% avg cost)
+     Would show: "Send money from Qatar → Nepal via IME = 4.5% fee"
+
+  B) SMS PARSER (mockup concept)
+     A "paste your SMS here" box that extracts remittance info.
+     Not built — would be a quick visual feature.
+
+  C) SHARED FAMILY DASHBOARD (concept)
+     Real-time tracking of remittances for families in Nepal.
+     Needs backend/API — too complex for hackathon demo.
+
+
+================================================================
+7. PHASE 3 (NOT BUILT YET) — COMING HOME
+================================================================
+
+Phase 3 is called "The Skill Bridge" — for returnees.
+
+  A) EXPERIENCE MAPPER (no data files exist)
+  B) NOC CODE TRANSLATOR (no data files exist)
+  C) SKILL PROFILE GENERATOR (no data files exist)
+
+None of these have data files. Would require creating new
+datasets or APIs. Not recommended to attempt with < 2 hours.
+
+
+================================================================
+8. ALL DATA FILES IN THE PROJECT
+================================================================
+
+src/data/
+├── active.json              -> DoFE active agencies (680+)
+├── inactive.json            -> Deactivated agencies
+├── suspended.json           -> Suspended agencies
+├── blocked_dadta.json       -> Blocked agencies
+├── blacklisted_agencies.csv -> Blacklisted with fraud sources
+├── listofbroker.json        -> 250+ known broker names
+├── active-notactive.csv     -> Additional registry data
+├── loadData.ts              -> The main data engine
+
+├── worker_approvals/
+│   ├── country_approvals.csv            -> Approvals by country (2022-24)
+│   └── country_approvals_by_channel.csv -> Govt/agency/individual channels
+
+├── worker_deaths/
+│   ├── deaths_by_cause_destination_2021_22.csv -> Deaths by cause & country
+│   ├── deaths_by_cause_annual.csv              -> Yearly death totals
+│   └── deaths_by_cause_gender.csv              -> Deaths by gender
+
+├── returnees/
+│   ├── returnees_by_country_history.csv -> Returnees by country (2022-24)
+│   └── returnees_by_channel_2023_24.csv -> Returnees by channel (2023-24)
+
+├── remittance/
+│   └── remittance_costs_nepal_corridors.csv -> Remittance cost % by corridor
+
+├── global_labour/
+│   └── global_labour_metrics.csv  -> Global labour stats (2010-2026)
+
+├── recruiter_fraud/
+│   └── agency_approvals.csv -> Top 750 agencies by approval volume
+
+
+================================================================
+9. PAGES IN THE APP
+================================================================
+
+  /           -> Landing page (intro to the tool)
+  /check      -> The Truth Engine (main 5-step check wizard)
+  /dashboard  -> Admin dashboard (placeholder - data set to null)
+  /map        -> World map (country metrics visualization)
+
+
+================================================================
+10. TECH STACK
+================================================================
+
+  - React 19 + TypeScript
+  - Vite (build tool)
+  - react-router-dom (navigation)
+  - xlsx library (CSV parsing)
+  - CSS with custom properties (no Tailwind)
+  - Nepali + English translations (LanguageContext)
+  - All data is client-side (no backend)
+  - Runs entirely in the browser
+
+================================================================
+END OF DOCUMENT
+================================================================

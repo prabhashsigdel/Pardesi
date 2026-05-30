@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Bridge — Check Your Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --amber:    #EF9F27;
+  --amber-bg: #FAEEDA;
+  --red:      #E24B4A;
+  --red-bg:   #FCEBEB;
+  --green:    #639922;
+  --green-bg: #EAF3DE;
+  --blue:     #185FA5;
+  --blue-bg:  #E6F1FB;
+  --text:     #1E1E1C;
+  --text-mid: #5F5E5A;
+  --text-light:#9C9A92;
+  --surface:  #FFFFFF;
+  --page:     #F5F4EF;
+  --border:   rgba(30,30,28,0.11);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--page);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 40px 16px 64px;
+}
+
+/* TOP */
+.top-bar {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 40px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.brand-dot {
+  width: 10px; height: 10px;
+  background: var(--amber);
+  border-radius: 50%;
+}
+.back-link {
+  font-size: 13px;
+  color: var(--text-light);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+}
+.back-link:hover { color: var(--text); }
+
+/* PROGRESS */
+.progress-wrap {
+  width: 100%;
+  max-width: 520px;
+  margin-bottom: 36px;
+}
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.progress-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: color 0.2s;
+}
+.progress-label.active { color: var(--text); }
+.progress-label.done   { color: var(--green); }
+.progress-track {
+  height: 3px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--amber);
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+/* CARD */
+.card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 36px 36px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.step-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--amber);
+}
+.step-question {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+.step-question-np {
+  font-family: 'Tiro Devanagari Hindi', serif;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-mid);
+  margin-top: 4px;
+}
+
+/* INPUTS */
+.big-input {
+  width: 100%;
+  background: var(--page);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+  -webkit-appearance: none;
+}
+.big-input::placeholder { color: var(--text-light); }
+.big-input:focus { border-color: var(--amber); background: #fff; }
+.big-input.filled { border-color: var(--green); background: var(--green-bg); }
+.big-input.warn   { border-color: var(--red);   background: var(--red-bg); }
+
+.hint {
+  font-size: 12px;
+  color: var(--text-light);
+  line-height: 1.6;
+  min-height: 18px;
+  transition: color 0.2s;
+}
+.hint.warn  { color: var(--red);   font-weight: 500; }
+.hint.good  { color: var(--green); font-weight: 500; }
+
+/* DESTINATION GRID */
+.dest-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.dest-opt {
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 6px;
+  text-align: center;
+  cursor: pointer;
+  background: var(--page);
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.dest-opt:hover { border-color: var(--amber); }
+.dest-opt.selected { border-color: var(--amber); background: var(--amber-bg); }
+.dest-opt.risky.selected { border-color: var(--red); background: var(--red-bg); }
+.dest-flag { font-size: 24px; }
+.dest-name { font-size: 12px; font-weight: 600; }
+.dest-score { font-size: 10px; font-weight: 600; }
+.dest-score.safe  { color: var(--green); }
+.dest-score.ok    { color: var(--amber); }
+.dest-score.risky { color: var(--red);   }
+
+/* JOB GRID */
+.job-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.job-opt {
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  background: var(--page);
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.job-opt:hover { border-color: var(--amber); }
+.job-opt.selected { border-color: var(--amber); background: var(--amber-bg); }
+.job-icon { font-size: 18px; }
+
+/* WAGE STEP */
+.wage-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--page);
+  transition: border-color 0.15s;
+}
+.wage-wrap:focus-within { border-color: var(--amber); background: #fff; }
+.wage-wrap.warn  { border-color: var(--red); background: var(--red-bg); }
+.wage-wrap.good  { border-color: var(--green); background: var(--green-bg); }
+.wage-prefix {
+  padding: 14px 14px 14px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-mid);
+  background: transparent;
+  white-space: nowrap;
+  border-right: 1.5px solid var(--border);
+}
+.wage-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 14px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--text);
+  outline: none;
+  letter-spacing: -0.5px;
+  width: 100%;
+}
+.wage-input::placeholder { color: var(--text-light); font-size: 16px; font-weight: 400; }
+
+/* ILO COMPARE */
+.ilo-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: var(--page);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.ilo-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ilo-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.ilo-label { color: var(--text-light); }
+.ilo-val   { font-weight: 600; }
+.ilo-val.red   { color: var(--red); }
+.ilo-val.green { color: var(--green); }
+.bar-track { height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.bar-fill  { height: 100%; border-radius: 99px; }
+
+/* BUTTONS */
+.btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+.btn-next {
+  flex: 1;
+  background: var(--text);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+  letter-spacing: -0.2px;
+}
+.btn-next:hover   { opacity: 0.85; }
+.btn-next:active  { transform: scale(0.99); }
+.btn-next:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn-back {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  color: var(--text-mid);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.btn-back:hover { border-color: var(--text); color: var(--text); }
+
+/* SUMMARY (final step) */
+.summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.summary-row:last-child { border-bottom: none; }
+.summary-key { color: var(--text-mid); font-size: 13px; }
+.summary-val { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.summary-val .edit { font-size: 11px; color: var(--text-light); font-weight: 400; cursor: pointer; }
+.summary-val .edit:hover { color: var(--blue); }
+.flag-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+.flag-pill.bad  { background: var(--red-bg);   color: var(--red); }
+.flag-pill.good { background: var(--green-bg); color: var(--green); }
+.flag-pill.warn { background: var(--amber-bg); color: #7A4D00; }
+
+.check-btn {
+  background: var(--amber);
+  color: var(--text);
+  border: none;
+  border-radius: 10px;
+  padding: 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  letter-spacing: -0.3px;
+  transition: opacity 0.15s, transform 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.check-btn:hover  { opacity: 0.9; }
+.check-btn:active { transform: scale(0.99); }
+.check-btn .np {
+  font-family: 'Tiro Devanagari Hindi', serif;
+  font-weight: 400;
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.card { animation: fadeUp 0.3s ease both; }
+
+@media (max-width: 480px) {
+  .card { padding: 24px 20px 20px; }
+  .step-question { font-size: 20px; }
+  .dest-grid { grid-template-columns: repeat(3,1fr); }
+  .job-grid  { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    The Bridge
+  </div>
+  <a class="back-link" href="#">← Back to home</a>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress-labels">
+    <span class="progress-label active" id="lbl-0">Agency</span>
+    <span class="progress-label" id="lbl-1">Destination</span>
+    <span class="progress-label" id="lbl-2">Job</span>
+    <span class="progress-label" id="lbl-3">Wage</span>
+    <span class="progress-label" id="lbl-4">Review</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill" style="width:10%"></div>
+  </div>
+</div>
+
+<!-- CARD -->
+<div class="card" id="card"></div>
+
+<script>
+const state = { agency:'', dest:'', destScore:0, destRisky:false, job:'', wage:'' };
+let step = 0;
+const STEPS = 5;
+
+const destinations = [
+  { name:'Qatar',        flag:'🇶🇦', score:74, cls:'safe' },
+  { name:'UAE',          flag:'🇦🇪', score:68, cls:'safe' },
+  { name:'Malaysia',     flag:'🇲🇾', score:61, cls:'ok'   },
+  { name:'Saudi Arabia', flag:'🇸🇦', score:55, cls:'ok'   },
+  { name:'Kuwait',       flag:'🇰🇼', score:52, cls:'ok'   },
+  { name:'Iran',         flag:'🇮🇷', score:22, cls:'risky' },
+];
+
+const jobs = [
+  { label:'Construction', icon:'🏗️' },
+  { label:'Driver',       icon:'🚗' },
+  { label:'Electrician',  icon:'⚡' },
+  { label:'Plumber',      icon:'🔧' },
+  { label:'Security',     icon:'🛡️' },
+  { label:'Factory',      icon:'🏭' },
+  { label:'Cook / Kitchen',icon:'🍳'},
+  { label:'Cleaner',      icon:'🧹' },
+];
+
+// ILO median wages by job+dest (sample data)
+const iloWages = {
+  'Construction+Qatar':38500, 'Construction+UAE':35200, 'Construction+Malaysia':29800,
+  'Construction+Saudi Arabia':32000, 'Construction+Kuwait':30500, 'Construction+Iran':28000,
+  'Driver+Qatar':34000, 'Driver+UAE':31000,
+  'Electrician+Qatar':42000, 'Electrician+UAE':38000,
+};
+function getIlo() {
+  const key = `${state.job}+${state.dest}`;
+  return iloWages[key] || 30000;
+}
+
+function updateProgress() {
+  const pct = [10, 30, 52, 72, 92][step] || 10;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  for (let i = 0; i < STEPS; i++) {
+    const lbl = document.getElementById('lbl-'+i);
+    lbl.className = 'progress-label' + (i < step ? ' done' : i === step ? ' active' : '');
+  }
+}
+
+function render() {
+  updateProgress();
+  const card = document.getElementById('card');
+  // Re-trigger animation
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = '';
+
+  if (step === 0) renderAgency(card);
+  else if (step === 1) renderDest(card);
+  else if (step === 2) renderJob(card);
+  else if (step === 3) renderWage(card);
+  else if (step === 4) renderReview(card);
+}
+
+function renderAgency(card) {
+  card.innerHTML = `
+    <div>
+      <div class="step-eyebrow">Step 1 of 4</div>
+      <div class="step-question">Who is sending you abroad?</div>
+      <div class="step-question-np">कुन एजेन्सीले पठाउँदैछ?</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <input class="big-input" id="agency-input" type="text" placeholder="e.g. Global Manpower Pvt. Ltd." value="${state.agency}" oninput="handleAgencyInput(this)">
+      <div class="hint" id="agency-hint">Type the name from your contract or receipt.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-next" id="next-btn" onclick="goNext()" ${!state.agency ? 'disabled' : ''}>Continue →</button>
+    </div>
+    <div style="font-size:11px;color:var(--text-light);text-align:center">
+      Checked against Nepal DoFE registry · Updated 2024
+    </div>
+  `;
+  document.getElementById('agency-input').focus();
+}
+
+function handleAgencyInput(el) {
+  state.agency = el.value.trim();
+  const hint = document.getElementById('agency-hint');
+  const btn  = document.getElementById('next-btn');
+  btn.disabled = !state.agency;
+  if (state.agency.length > 3) {
+    if (state.agency.toLowerCase().includes('global')) {
+      el.className = 'big-input warn';
+      hint.className = 'hint warn';
+      hint.textContent = '⚠ Possible match in DoFE suspension list — full check will confirm.';
+    } else {
+      el.className = 'big-input filled';
+      hint.className = 'hint good';
+      hint.textContent = '✓ We\'ll verify this against the DoFE registry.';
+    }
+  } else {
+    el.className = 'big-input';
+    hint.className = 'hint';
+    hint.textContent = 'Type the name from your contract or receipt.';
+  }
+}
+
+function renderDest(card) {
+  const opts = destinations.map(d => `
+    <div class="dest-opt ${d.cls === 'risky' ? 'risky' : ''} ${state.dest === d.name ? 'selected' : ''}"
+         onclick="selectDest('${d.name}',${d.score},'${d.cls}')">
+      <span class="dest-flag">${d.flag}</span>
+      <span class="dest-name">${d.name}</span>
+      <span class="dest-score ${d.cls}">${d.score}/100</span>
+    </div>
+  `).join('');
+
+  card.innerHTML = `
+    <div>
+      <div class="step-eyebrow">Step 2 of 4</div>
+      <div class="step-question">Where are you going?</div>
+      <div class="step-question-np">कहाँ जाँदै हुनुहुन्छ?</div>
+    </div>
+    <div class="dest-grid">${opts}</div>
+    <div class="hint" id="dest-hint" style="min-height:18px">
+      ${state.dest ? (state.destRisky ? '⚠ Iran has no bilateral agreement and banking sanctions block remittance.' : `✓ ${state.dest} has a bilateral labor agreement with Nepal.`) : 'Select your destination country.'}
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goBack()">←</button>
+      <button class="btn-next" id="next-btn" onclick="goNext()" ${!state.dest ? 'disabled' : ''}>Continue →</button>
+    </div>
+  `;
+}
+
+function selectDest(name, score, cls) {
+  state.dest = name;
+  state.destScore = score;
+  state.destRisky = cls === 'risky';
+  document.querySelectorAll('.dest-opt').forEach(el => el.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  const hint = document.getElementById('dest-hint');
+  if (state.destRisky) {
+    hint.className = 'hint warn';
+    hint.textContent = '⚠ Iran has no bilateral agreement and banking sanctions block remittance.';
+  } else {
+    hint.className = 'hint good';
+    hint.textContent = `✓ ${name} has a bilateral labor agreement with Nepal.`;
+  }
+  document.getElementById('next-btn').disabled = false;
+}
+
+function renderJob(card) {
+  const opts = jobs.map(j => `
+    <div class="job-opt ${state.job === j.label ? 'selected' : ''}" onclick="selectJob('${j.label}', this)">
+      <span class="job-icon">${j.icon}</span>
+      ${j.label}
+    </div>
+  `).join('');
+
+  card.innerHTML = `
+    <div>
+      <div class="step-eyebrow">Step 3 of 4</div>
+      <div class="step-question">What will you be doing?</div>
+      <div class="step-question-np">के काम गर्नुहुन्छ?</div>
+    </div>
+    <div class="job-grid">${opts}</div>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn-back" onclick="goBack()">←</button>
+      <button class="btn-next" id="next-btn" onclick="goNext()" ${!state.job ? 'disabled' : ''}>Continue →</button>
+    </div>
+  `;
+}
+
+function selectJob(label, el) {
+  state.job = label;
+  document.querySelectorAll('.job-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('next-btn').disabled = false;
+}
+
+function renderWage(card) {
+  const ilo = getIlo();
+  const wageNum = parseInt(state.wage.replace(/[^0-9]/g,'')) || 0;
+  const promised = wageNum || 0;
+  const pctPromised = Math.min(100, Math.round((promised / 55000) * 100));
+  const pctIlo = Math.round((ilo / 55000) * 100);
+  const gap = promised > 0 ? Math.round(((promised - ilo) / ilo) * 100) : 0;
+
+  card.innerHTML = `
+    <div>
+      <div class="step-eyebrow">Step 4 of 4</div>
+      <div class="step-question">What did the broker promise?</div>
+      <div class="step-question-np">दलालले कति तलब भन्यो?</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="wage-wrap" id="wage-wrap">
+        <div class="wage-prefix">NPR / mo</div>
+        <input class="wage-input" id="wage-input" type="number" placeholder="45,000" value="${state.wage}" oninput="handleWageInput(this)">
+      </div>
+      <div class="hint" id="wage-hint">Write the monthly amount your broker or contract says.</div>
+    </div>
+    <div class="ilo-bar" id="ilo-compare" style="${!promised ? 'opacity:0.4' : ''}">
+      <div class="ilo-row">
+        <div class="ilo-meta">
+          <span class="ilo-label">You were promised</span>
+          <span class="ilo-val ${gap > 30 ? 'red' : 'green'}">NPR ${promised > 0 ? promised.toLocaleString() : '—'}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pctPromised}%;background:${gap>30?'var(--red)':'var(--green)'}"></div></div>
+      </div>
+      <div class="ilo-row">
+        <div class="ilo-meta">
+          <span class="ilo-label">ILO median (${state.job || 'your job'}, ${state.dest || 'this country'})</span>
+          <span class="ilo-val green">NPR ${ilo.toLocaleString()}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pctIlo}%;background:var(--green)"></div></div>
+      </div>
+      <div id="gap-text" style="font-size:12px;margin-top:4px;${gap>30?'color:var(--red);font-weight:500':'color:var(--text-light)'}">
+        ${promised > 0 ? (gap > 30 ? `⚠ ${gap}% above ILO median — this wage may be inflated.` : gap < -10 ? `⚠ ${Math.abs(gap)}% below ILO median — you may be underpaid.` : `✓ Within normal range of ILO median wages.`) : 'Enter a wage to compare against ILO data.'}
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goBack()">←</button>
+      <button class="btn-next" id="next-btn" onclick="goNext()" ${!state.wage ? 'disabled' : ''}>Review →</button>
+    </div>
+  `;
+}
+
+function handleWageInput(el) {
+  state.wage = el.value;
+  const num = parseInt(el.value) || 0;
+  const wrap = document.getElementById('wage-wrap');
+  const hint = document.getElementById('wage-hint');
+  const btn  = document.getElementById('next-btn');
+  btn.disabled = !el.value;
+  const ilo = getIlo();
+  const gap = Math.round(((num - ilo) / ilo) * 100);
+
+  if (num > 0) {
+    if (gap > 30) {
+      wrap.className = 'wage-wrap warn';
+      hint.className = 'hint warn';
+      hint.textContent = `⚠ ${gap}% above ILO median for ${state.job} in ${state.dest}.`;
+    } else {
+      wrap.className = 'wage-wrap good';
+      hint.className = 'hint good';
+      hint.textContent = `✓ Within normal range for ${state.job} in ${state.dest}.`;
+    }
+    // Update bars live
+    const pctP = Math.min(100, Math.round((num / 55000) * 100));
+    const pctI = Math.round((ilo / 55000) * 100);
+    document.getElementById('ilo-compare').style.opacity = '1';
+    document.getElementById('ilo-compare').innerHTML = `
+      <div class="ilo-row">
+        <div class="ilo-meta">
+          <span class="ilo-label">You were promised</span>
+          <span class="ilo-val ${gap > 30 ? 'red' : 'green'}">NPR ${num.toLocaleString()}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pctP}%;background:${gap>30?'var(--red)':'var(--green)'}"></div></div>
+      </div>
+      <div class="ilo-row">
+        <div class="ilo-meta">
+          <span class="ilo-label">ILO median (${state.job}, ${state.dest})</span>
+          <span class="ilo-val green">NPR ${ilo.toLocaleString()}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pctI}%;background:var(--green)"></div></div>
+      </div>
+      <div style="font-size:12px;margin-top:4px;${gap>30?'color:var(--red);font-weight:500':gap<-10?'color:var(--red);font-weight:500':'color:var(--text-light)'}">
+        ${gap > 30 ? `⚠ ${gap}% above ILO median — this wage may be inflated.` : gap < -10 ? `⚠ ${Math.abs(gap)}% below ILO median — you may be underpaid.` : `✓ Within normal range of ILO median wages.`}
+      </div>
+    `;
+  } else {
+    wrap.className = 'wage-wrap';
+    hint.className = 'hint';
+    hint.textContent = 'Write the monthly amount your broker or contract says.';
+  }
+}
+
+function renderReview(card) {
+  const ilo = getIlo();
+  const wageNum = parseInt(state.wage) || 0;
+  const gap = wageNum > 0 ? Math.round(((wageNum - ilo) / ilo) * 100) : 0;
+  const agencyRisky = state.agency.toLowerCase().includes('global');
+  const destInfo = destinations.find(d => d.name === state.dest) || {};
+
+  card.innerHTML = `
+    <div>
+      <div class="step-eyebrow">Ready to check</div>
+      <div class="step-question">Does this look right?</div>
+      <div class="step-question-np">यो सही छ?</div>
+    </div>
+    <div class="summary-list">
+      <div class="summary-row">
+        <span class="summary-key">Agency</span>
+        <span class="summary-val">
+          ${state.agency}
+          <span class="flag-pill ${agencyRisky ? 'bad' : 'warn'}">${agencyRisky ? 'Flagged' : 'Unverified'}</span>
+          <span class="edit" onclick="step=0;render()">edit</span>
+        </span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">Destination</span>
+        <span class="summary-val">
+          ${destInfo.flag} ${state.dest}
+          <span class="flag-pill ${state.destRisky ? 'bad' : 'good'}">${state.destRisky ? 'High risk' : 'Safe corridor'}</span>
+          <span class="edit" onclick="step=1;render()">edit</span>
+        </span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">Job</span>
+        <span class="summary-val">
+          ${state.job}
+          <span class="edit" onclick="step=2;render()">edit</span>
+        </span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">Promised wage</span>
+        <span class="summary-val">
+          NPR ${wageNum.toLocaleString()}/mo
+          <span class="flag-pill ${gap > 30 ? 'bad' : gap < -10 ? 'warn' : 'good'}">${gap > 30 ? `+${gap}% inflated` : gap < -10 ? `${gap}% low` : 'Normal'}</span>
+          <span class="edit" onclick="step=3;render()">edit</span>
+        </span>
+      </div>
+    </div>
+    <button class="check-btn" onclick="runCheck()">
+      Run Safety Check
+      <span class="np">· जाँच गर्नुस्</span>
+    </button>
+    <div style="font-size:11px;color:var(--text-light);text-align:center;line-height:1.6">
+      No account needed · Free · Data from DoFE, ILO, ACLED, World Bank
+    </div>
+  `;
+}
+
+function goNext() {
+  if (step < STEPS - 1) { step++; render(); }
+}
+function goBack() {
+  if (step > 0) { step--; render(); }
+}
+
+function runCheck() {
+  const btn = document.querySelector('.check-btn');
+  btn.textContent = 'Checking…';
+  btn.style.opacity = '0.7';
+  setTimeout(() => {
+    btn.textContent = '✓ Opening results…';
+    setTimeout(() => {
+      // → /results in real app
+      alert(`Navigating to /results with:\n\nAgency: ${state.agency}\nDestination: ${state.dest}\nJob: ${state.job}\nWage: NPR ${parseInt(state.wage).toLocaleString()}/mo`);
+      btn.innerHTML = 'Run Safety Check <span class="np">· जाँच गर्नुस्</span>';
+      btn.style.opacity = '1';
+    }, 800);
+  }, 1500);
+}
+
+// Keyboard enter to continue
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const btn = document.getElementById('next-btn');
+    if (btn && !btn.disabled) btn.click();
+  }
+});
+
+render();
+</script>
+</body>
+</html>

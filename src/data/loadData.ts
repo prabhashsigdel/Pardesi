@@ -16,10 +16,13 @@ export interface AgencyEntry {
   name: string
   status: 'Active' | 'Blocked' | 'Suspended' | 'Deactivated' | 'Unknown'
   isBlacklisted: boolean
+  blacklistSource?: string
   permissionNo?: string
   district?: string
   address?: string
   telephone?: string
+  email?: string
+  website?: string
 }
 
 export interface CountryApproval {
@@ -127,6 +130,14 @@ function normalize(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]/g, '').trim()
 }
 
+const nonCountries = new Set([
+  'koshi', 'madhesh', 'bagmati', 'gandaki', 'lumbini', 'karnali', 'sudurpaschim', 'total',
+])
+
+function isCountry(name: string): boolean {
+  return !nonCountries.has(name.toLowerCase().trim())
+}
+
 let agenciesList: AgencyEntry[] = []
 
 function buildAgencyDatabase() {
@@ -142,6 +153,9 @@ function buildAgencyDatabase() {
       if (data.district && !existing.district) existing.district = data.district
       if (data.address && !existing.address) existing.address = data.address
       if (data.telephone && !existing.telephone) existing.telephone = data.telephone
+      if (data.email && !existing.email) existing.email = data.email
+      if (data.website && !existing.website) existing.website = data.website
+      if (data.blacklistSource && !existing.blacklistSource) existing.blacklistSource = data.blacklistSource
       if (data.isBlacklisted) existing.isBlacklisted = true
       const statusRank: Record<string, number> = { 'Active': 0, 'Suspended': 1, 'Blocked': 2, 'Deactivated': 3, 'Unknown': 4 }
       if ((statusRank[data.status || 'Unknown'] || 0) < (statusRank[existing.status] || 4)) {
@@ -170,6 +184,8 @@ function buildAgencyDatabase() {
       district: a.district,
       address: a.address,
       telephone: a.telephone,
+      email: a.email,
+      website: a.website,
     })
   }
 
@@ -222,7 +238,8 @@ function buildAgencyDatabase() {
   const blacklisted = parseCsv<Row>(blacklistedCsv)
   for (const r of blacklisted) {
     const name = (r.agency_name as string || '').trim()
-    addAgency(name, { isBlacklisted: true })
+    const source = r.source as string || ''
+    addAgency(name, { isBlacklisted: true, blacklistSource: source })
   }
 
   for (const name of brokerNames) {
@@ -265,6 +282,26 @@ export function suggestAgencies(query: string, limit = 20): AgencyEntry[] {
 
 export function getAgencyStats(): { total: number } {
   return { total: agenciesList.length }
+}
+
+export function getDeathsByCountry(country: string): { cause: string; count: number }[] {
+  const causeMap: Record<string, number> = {}
+  for (const d of deaths) {
+    if (d.destination_country.toLowerCase() === country.toLowerCase()) {
+      causeMap[d.cause_of_death] = (causeMap[d.cause_of_death] || 0) + d.deaths
+    }
+  }
+  return Object.entries(causeMap)
+    .sort((a, b) => b[1] - a[1])
+    .map(([cause, count]) => ({ cause, count }))
+}
+
+export function getBlacklistSource(): string[] {
+  const sources = new Set<string>()
+  for (const a of agenciesList) {
+    if (a.blacklistSource) sources.add(a.blacklistSource)
+  }
+  return Array.from(sources)
 }
 
 let countryApprovals: CountryApproval[] = []
@@ -323,6 +360,7 @@ export function getAllDestinations(): DestinationSafety[] {
 
   for (const c of countryApprovals) {
     const name = c.destination_country
+    if (!isCountry(name)) continue
     const totalApprovals = c.total_2023_24 || c.total_2022_23 || 1
     const deathCount = deathTotals[name] || 0
     const returneeCount = returneeTotals[name]?.latest || 0
@@ -389,6 +427,7 @@ export function getCountryMetrics(): CountryMetric[] {
 
   const approvalTotals: Record<string, number> = {}
   for (const c of countryApprovals) {
+    if (!isCountry(c.destination_country)) continue
     approvalTotals[c.destination_country] = c.total_2023_24 || c.total_2022_23 || 0
   }
 
@@ -412,6 +451,7 @@ export function getCountryMetrics(): CountryMetric[] {
   const results: CountryMetric[] = []
 
   for (const name of allNames) {
+    if (!isCountry(name)) continue
     const deaths_count = deathTotals[name] || 0
     const approvals = approvalTotals[name] || 0
     const ret = returneeTotals[name] || 0

@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Bridge — Know the truth before you go</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --amber:     #EF9F27;
+  --amber-bg:  #FAEEDA;
+  --amber-dark:#7A4D00;
+  --red:       #E24B4A;
+  --red-bg:    #FCEBEB;
+  --green:     #639922;
+  --green-bg:  #EAF3DE;
+  --green-dark:#27500A;
+  --blue:      #185FA5;
+  --blue-bg:   #E6F1FB;
+  --teal:      #0F6E56;
+  --teal-bg:   #E1F5EE;
+  --text:      #1A1A18;
+  --text-mid:  #5F5E5A;
+  --text-light:#9C9A92;
+  --surface:   #FFFFFF;
+  --page:      #F5F4EF;
+  --border:    rgba(26,26,24,0.1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--page);
+  color: var(--text);
+  overflow-x: hidden;
+}
+a { text-decoration: none; color: inherit; }
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  background: rgba(245,244,239,0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  transition: background 0.3s;
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+.logo-mark {
+  width: 32px; height: 32px;
+  background: var(--text);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+.logo-mark svg { width: 18px; height: 18px; }
+.nav-np {
+  font-family: 'Tiro Devanagari Hindi', serif;
+  font-size: 13px;
+  color: var(--text-light);
+  font-weight: 400;
+}
+.nav-center {
+  display: flex;
+  gap: 28px;
+}
+.nav-link {
+  font-size: 13px;
+  color: var(--text-mid);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.nav-link:hover { color: var(--text); }
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.lang-toggle {
+  display: flex;
+  background: rgba(26,26,24,0.07);
+  border-radius: 20px;
+  padding: 3px;
+  gap: 2px;
+}
+.lang-btn {
+  padding: 3px 11px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text-mid);
+  transition: all 0.15s;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+}
+.lang-btn.active { background: var(--text); color: #fff; }
+.nav-cta {
+  background: var(--amber);
+  color: var(--text);
+  border: none;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: -0.2px;
+  transition: opacity 0.15s;
+}
+.nav-cta:hover { opacity: 0.88; }
+
+/* ── HERO ── */
+.hero {
+  padding-top: 58px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding-left: 24px;
+  padding-right: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+/* Subtle radial warmth */
+.hero-bg::before {
+  content: '';
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 700px;
+  height: 500px;
+  background: radial-gradient(ellipse, rgba(239,159,39,0.08) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-mid);
+  letter-spacing: 0.3px;
+}
+.eyebrow-pip {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+  animation: glow 2s ease-in-out infinite;
+}
+@keyframes glow {
+  0%,100% { box-shadow: 0 0 0 0 rgba(239,159,39,0.5); }
+  50%      { box-shadow: 0 0 0 4px rgba(239,159,39,0); }
+}
+.hero-title {
+  font-size: clamp(44px, 7vw, 72px);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -3px;
+  color: var(--text);
+}
+.hero-title strong {
+  font-weight: 600;
+}
+.hero-title .highlight {
+  color: var(--amber);
+  font-style: italic;
+  font-weight: 300;
+}
+.hero-np {
+  font-family: 'Tiro Devanagari Hindi', serif;
+  font-size: clamp(18px, 3vw, 26px);
+  color: var(--text-mid);
+  font-weight: 400;
+  letter-spacing: 0;
+  margin-top: -12px;
+}
+.hero-sub {
+  font-size: 17px;
+  color: var(--text-mid);
+  line-height: 1.7;
+  max-width: 520px;
+  font-weight: 400;
+}
+.hero-sub strong { color: var(--text); font-weight: 500; }
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.btn-primary {
+  background: var(--text);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 28px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: -0.3px;
+  transition: opacity 0.15s, transform 0.1s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-primary:hover  { opacity: 0.85; }
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary .np {
+  font-family: 'Tiro Devanagari Hindi', serif;
+  font-weight: 400;
+  font-size: 13px;
+  opacity: 0.6;
+}
+.btn-ghost {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 22px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-mid);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.btn-ghost:hover { border-color: var(--text); color: var(--text); }
+
+/* ── STAT STRIP ── */
+.stat-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  width: 100%;
+  max-width: 640px;
+}
+.stat-cell {
+  flex: 1;
+  background: var(--surface);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+.stat-cell:first-child { border-radius: 13px 0 0 13px; }
+.stat-cell:last-child  { border-radius: 0 13px 13px 0; }
+.stat-n {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -1.5px;
+  line-height: 1;
+}
+.stat-n.red   { color: var(--red); }
+.stat-n.amber { color: var(--amber); }
+.stat-n.green { color: var(--green); }
+.stat-l {
+  font-size: 12px;
+  color: var(--text-light);
+  line-height: 1.4;
+}
+
+/* ── SCROLL INDICATOR ── */
+.scroll-cue {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-light);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  z-index: 1;
+  animation: bobble 2s ease-in-out infinite;
+}
+@keyframes bobble {
+  0%,100% { transform: translateX(-50%) translateY(0); }
+  50%      { transform: translateX(-50%) translateY(5px); }
+}
+.scroll-cue svg { width:16px;height:16px;opacity:0.4; }
+
+/* ── TICKER ── */
+.ticker-wrap {
+  background: var(--text);
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 11px 0;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.ticker-inner {
+  display: inline-block;
+  animation: scroll-left 40s linear infinite;
+}
+@keyframes scroll-left {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: rgba(255,255,255,0.45);
+  padding: 0 28px;
+  border-right: 1px solid rgba(255,255,255,0.1);
+}
+.ticker-item:last-child { border-right: none; }
+.ticker-item .t-flag { color: rgba(255,255,255,0.75); font-weight: 500; }
+.ticker-item .t-safe { color: #7DC77A; font-weight: 600; }
+.ticker-item .t-risk { color: #E87B7A; font-weight: 600; }
+.ticker-item .t-warn { color: var(--amber); font-weight: 600; }
+
+/* ── HOW SECTION ── */
+.section {
+  padding: 96px 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text-light);
+  margin-bottom: 16px;
+}
+.section-title {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 300;
+  letter-spacing: -1.5px;
+  line-height: 1.15;
+  margin-bottom: 56px;
+}
+.section-title strong { font-weight: 600; }
+
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.how-item {
+  background: var(--surface);
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.how-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text-light);
+  letter-spacing: 1px;
+}
+.how-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+.how-item-title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  line-height: 1.2;
+}
+.how-item-np {
+  font-family: 'Tiro Devanagari Hindi', serif;
+  font-size: 13px;
+  color: var(--text-mid);
+  margin-top: -6px;
+}
+.how-item-desc {
+  font-size: 13px;
+  color: var(--text-mid);
+  line-height: 1.7;
+}
+
+/* ── PROBLEM SECTION ── */
+.problem-section {
+  background: var(--text);
+  padding: 96px 40px;
+}
+.problem-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+.problem-left .section-label { color: rgba(255,255,255,0.35); }
+.problem-left .section-title { color: #fff; margin-bottom: 24px; }
+.problem-left p {
+  font-size: 15px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.8;
+  margin-bottom: 12px;
+}
+.problem-left p strong { color: rgba(255,255,255,0.9); font-weight: 500; }
+.problem-right {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.problem-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 22px;
+  background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.problem-row:last-child { border-bottom: none; }
+.problem-icon {
+  font-size: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.problem-row-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.85);
+  margin-bottom: 3px;
+}
+.problem-row-desc {
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.6;
+}
+.problem-row-val {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-weight: 500;
+  align-self: center;
+}
+.val-red   { background: rgba(226,75,74,0.2);  color: #E87B7A; }
+.val-amber { background: rgba(239,159,39,0.2); color: var(--amber); }
+
+/* ── FEATURES ── */
+.features-section {
+  padding: 96px 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 0.2s;
+}
+.feature-card:hover { border-color: rgba(26,26,24,0.25); }
+.feature-card.wide {
+  grid-column: span 2;
+  flex-direction: row;
+  align-items: center;
+  gap: 32px;
+}
+.feature-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.feature-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  width: fit-content;
+}
+.feature-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+.feature-title-np {
+  font-family: 'Tiro Devanagari Hindi', serif;
+  font-size: 13px;
+  color: var(--text-mid);
+  font-weight: 400;
+  margin-top: -4px;
+}
+.feature-desc {
+  font-size: 13px;
+  color: var(--text-mid);
+  line-height: 1.7;
+}
+.feature-card.wide .feature-desc { max-width: 480px; }
+
+/* ── DATA SOURCES ── */
+.sources-section {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 64px 40px;
+}
+.sources-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.sources-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-top: 40px;
+}
+.source-cell {
+  background: var(--page);
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.source-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+.source-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.source-full {
+  font-size: 11px;
+  color: var(--text-light);
+  line-height: 1.5;
+}
+.source-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+/* ── CTA SECTION ── */
+.cta-section {
+  padding: 96px 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+.cta-section .section-title {
+  margin-bottom: 0;
+  max-width: 600px;
+}
+.cta-section p {
+  font-size: 15px;
+  color: var(--text-mid);
+  max-width: 440px;
+  line-height: 1.7;
+}
+.cta-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+/* ── FOOTER ── */
+footer {
+  background: var(--text);
+  padding: 32px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.75);
+}
+.footer-logo {
+  width: 26px; height: 26px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+}
+.footer-links {
+  display: flex;
+  gap: 24px;
+}
+.footer-links a {
+  font-size: 12px;
+  color: rgba(255,255,255,0.35);
+  transition: color 0.15s;
+}
+.footer-links a:hover { color: rgba(255,255,255,0.7); }
+.footer-note {
+  font-size: 11px;
+  color: rgba(255,255,255,0.25);
+}
+
+/* ── ANIMATIONS ── */
+.fade-up {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.fade-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.fade-up:nth-child(2) { transition-delay: 0.08s; }
+.fade-up:nth-child(3) { transition-delay: 0.16s; }
+.fade-up:nth-child(4) { transition-delay: 0.24s; }
+
+/* Hero entrance */
+.hero-inner > * {
+  animation: hero-in 0.6s ease both;
+}
+.hero-inner > *:nth-child(1) { animation-delay: 0.05s; }
+.hero-inner > *:nth-child(2) { animation-delay: 0.15s; }
+.hero-inner > *:nth-child(3) { animation-delay: 0.22s; }
+.hero-inner > *:nth-child(4) { animation-delay: 0.29s; }
+.hero-inner > *:nth-child(5) { animation-delay: 0.36s; }
+.hero-inner > *:nth-child(6) { animation-delay: 0.43s; }
+@keyframes hero-in {
+  from { opacity:0; transform: translateY(18px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 820px) {
+  nav { padding: 0 20px; }
+  .nav-center { display: none; }
+  .hero { padding-left: 20px; padding-right: 20px; }
+  .stat-strip { flex-direction: column; gap: 0; }
+  .stat-cell { border-radius: 0 !important; border-bottom: 1px solid var(--border); }
+  .stat-cell:last-child { border-bottom: none; }
+  .section { padding: 64px 20px; }
+  .how-grid { grid-template-columns: 1fr; }
+  .problem-section { padding: 64px 20px; }
+  .problem-inner { grid-template-columns: 1fr; gap: 40px; }
+  .features-section { padding: 64px 20px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .feature-card.wide { grid-column: span 1; flex-direction: column; }
+  .sources-section { padding: 48px 20px; }
+  .sources-grid { grid-template-columns: repeat(2, 1fr); }
+  .cta-section { padding: 64px 20px; }
+  footer { padding: 24px 20px; flex-direction: column; align-items: flex-start; gap: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="logo-mark">
+      <svg viewBox="0 0 20 20" fill="none">
+        <path d="M2 15 Q6 5 10 10 Q14 15 18 5" stroke="#EF9F27" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="2" cy="15" r="1.5" fill="rgba(255,255,255,0.4)"/>
+        <circle cx="18" cy="5"  r="1.5" fill="rgba(255,255,255,0.4)"/>
+      </svg>
+    </div>
+    The Bridge
+    <span class="nav-np">· पुल</span>
+  </div>
+  <div class="nav-center">
+    <a class="nav-link" href="#how">How it works</a>
+    <a class="nav-link" href="#features">Features</a>
+    <a class="nav-link" href="#data">Data sources</a>
+  </div>
+  <div class="nav-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active">EN</button>
+      <button class="lang-btn">नेपाली</button>
+    </div>
+    <button class="nav-cta" onclick="window.location.href='#check'">Check your plan →</button>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-inner">
+
+    <div class="hero-eyebrow">
+      <div class="eyebrow-pip"></div>
+      DataForGood Nepal · Track 9 · Migrant Worker Safety
+    </div>
+
+    <div>
+      <h1 class="hero-title">
+        Know the <span class="highlight">truth</span><br>before you go.
+      </h1>
+      <div class="hero-np">जानुअघि सत्य जान्नुस्</div>
+    </div>
+
+    <p class="hero-sub">
+      Your broker wants you to trust him. We give you the
+      <strong>data he doesn't want you to see</strong> — agency fraud records,
+      real wages, destination safety scores, and the cheapest way to
+      send money home.
+    </p>
+
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="window.location.href='/check'">
+        Check your plan
+        <span class="np">· जाँच गर्नुस्</span>
+      </button>
+      <button class="btn-ghost" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">See how it works</button>
+    </div>
+
+    <div class="stat-strip">
+      <div class="stat-cell">
+        <div class="stat-n red">1,346</div>
+        <div class="stat-l">Nepalis didn't come<br>home last year</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-n amber">580</div>
+        <div class="stat-l">agencies suspended<br>by DoFE in 2024</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-n amber">NPR 80K</div>
+        <div class="stat-l">average illegal fee<br>charged by brokers</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-n green">Free</div>
+        <div class="stat-l">No login. No fee.<br>Just the truth.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="scroll-cue">
+    <svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Scroll
+  </div>
+</section>
+
+<!-- ── TICKER ── -->
+<div class="ticker-wrap" aria-hidden="true">
+  <div class="ticker-inner">
+    <span class="ticker-item"><span class="t-flag">🇶🇦 Qatar</span> <span class="t-safe">74/100</span> · Bilateral agreement · IME remittance available</span>
+    <span class="ticker-item"><span class="t-flag">🇮🇷 Iran</span> <span class="t-risk">22/100</span> · No bilateral agreement · Sanctions block formal remittance</span>
+    <span class="ticker-item"><span class="t-warn">⚠ Legal fee cap</span> NPR 10,000 · Charged more? Your agency is breaking the law.</span>
+    <span class="ticker-item"><span class="t-flag">🇦🇪 UAE</span> <span class="t-safe">68/100</span> · Active embassy · Full remittance access</span>
+    <span class="ticker-item"><span class="t-safe">ILO median</span> Construction in Qatar: NPR 38,500/mo · Know before you sign</span>
+    <span class="ticker-item"><span class="t-flag">🇲🇾 Malaysia</span> <span class="t-safe">61/100</span> · Growing demand for construction workers</span>
+    <span class="ticker-item"><span class="t-risk">580 agencies</span> suspended by DoFE in 2024 — always check before signing</span>
+    <span class="ticker-item"><span class="t-flag">🇸🇦 Saudi Arabia</span> <span class="t-safe">55/100</span> · Bilateral MOU signed 2019</span>
+    <!-- duplicate for seamless loop -->
+    <span class="ticker-item"><span class="t-flag">🇶🇦 Qatar</span> <span class="t-safe">74/100</span> · Bilateral agreement · IME remittance available</span>
+    <span class="ticker-item"><span class="t-flag">🇮🇷 Iran</span> <span class="t-risk">22/100</span> · No bilateral agreement · Sanctions block formal remittance</span>
+    <span class="ticker-item"><span class="t-warn">⚠ Legal fee cap</span> NPR 10,000 · Charged more? Your agency is breaking the law.</span>
+    <span class="ticker-item"><span class="t-flag">🇦🇪 UAE</span> <span class="t-safe">68/100</span> · Active embassy · Full remittance access</span>
+    <span class="ticker-item"><span class="t-safe">ILO median</span> Construction in Qatar: NPR 38,500/mo · Know before you sign</span>
+    <span class="ticker-item"><span class="t-flag">🇲🇾 Malaysia</span> <span class="t-safe">61/100</span> · Growing demand for construction workers</span>
+    <span class="ticker-item"><span class="t-risk">580 agencies</span> suspended by DoFE in 2024 — always check before signing</span>
+    <span class="ticker-item"><span class="t-flag">🇸🇦 Saudi Arabia</span> <span class="t-safe">55/100</span> · Bilateral MOU signed 2019</span>
+  </div>
+</div>
+
+<!-- ── HOW IT WORKS ── -->
+<div id="how">
+  <div class="section">
+    <div class="section-label fade-up">How it works</div>
+    <div class="section-title fade-up">Three steps. <strong>One clear answer.</strong></div>
+    <div class="how-grid">
+      <div class="how-item fade-up">
+        <div class="how-num">01</div>
+        <div class="how-icon" style="background:var(--amber-bg)">🔍</div>
+        <div class="how-item-title">You fill in your plan</div>
+        <div class="how-item-np">आफ्नो योजना भर्नुस्</div>
+        <div class="how-item-desc">Agency name, destination, job type, and what the broker promised you. No account needed. Takes 60 seconds.</div>
+      </div>
+      <div class="how-item fade-up">
+        <div class="how-num">02</div>
+        <div class="how-icon" style="background:var(--blue-bg)">📊</div>
+        <div class="how-item-title">We check four databases</div>
+        <div class="how-item-np">चार डेटाबेस जाँच्छौं</div>
+        <div class="how-item-desc">Nepal DoFE agency registry, ILO wage data, ACLED conflict events, and World Bank remittance prices — compared in seconds.</div>
+      </div>
+      <div class="how-item fade-up">
+        <div class="how-num">03</div>
+        <div class="how-icon" style="background:var(--green-bg)">✓</div>
+        <div class="how-item-title">You get the truth</div>
+        <div class="how-item-np">सत्य जान्नुहुन्छ</div>
+        <div class="how-item-desc">Safety score, fraud flags, real wage vs. what you were promised, safer alternatives if needed. Share results on WhatsApp.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── THE PROBLEM ── -->
+<div class="problem-section">
+  <div class="problem-inner">
+    <div class="problem-left">
+      <div class="section-label">The reality gap</div>
+      <h2 class="section-title">Ram was about to make a <strong>blind choice.</strong></h2>
+      <p>Ram is 27, from Sindhupalchok. He borrowed <strong>NPR 80,000</strong> from three relatives and signed paperwork he couldn't fully read — because a broker told him he'd earn NPR 45,000 a month in Iran.</p>
+      <p>The data to protect him existed. It was scattered across government portals no first-time migrant can navigate. <strong>Nobody built the bridge.</strong></p>
+      <p style="margin-top:8px">741,000 Nepalis made Ram's decision last year. 1,346 didn't come home.</p>
+    </div>
+    <div class="problem-right">
+      <div class="problem-row">
+        <div class="problem-icon">💸</div>
+        <div>
+          <div class="problem-row-title">Illegal recruitment fee</div>
+          <div class="problem-row-desc">Legal government cap is NPR 10,000. Ram was charged 8 times that amount.</div>
+        </div>
+        <div class="problem-row-val val-red">8× cap</div>
+      </div>
+      <div class="problem-row">
+        <div class="problem-icon">🚫</div>
+        <div>
+          <div class="problem-row-title">Fraudulent agency</div>
+          <div class="problem-row-desc">Ram's agency is on the DoFE blacklist — buried in a portal he can't navigate.</div>
+        </div>
+        <div class="problem-row-val val-red">Suspended</div>
+      </div>
+      <div class="problem-row">
+        <div class="problem-icon">📉</div>
+        <div>
+          <div class="problem-row-title">Wage deception</div>
+          <div class="problem-row-desc">ILO median for his job in Iran is NPR 28,000 — not the NPR 45,000 promised.</div>
+        </div>
+        <div class="problem-row-val val-amber">−38%</div>
+      </div>
+      <div class="problem-row">
+        <div class="problem-icon">⚠️</div>
+        <div>
+          <div class="problem-row-title">Dangerous destination</div>
+          <div class="problem-row-desc">Iran: active conflict zones, limited embassy, no bilateral labor agreement.</div>
+        </div>
+        <div class="problem-row-val val-red">22/100</div>
+      </div>
+      <div class="problem-row">
+        <div class="problem-icon">🏦</div>
+        <div>
+          <div class="problem-row-title">Blocked remittances</div>
+          <div class="problem-row-desc">Sanctions mean Ram can't use IME. His wife will be financially blind at home.</div>
+        </div>
+        <div class="problem-row-val val-red">Hundi only</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FEATURES ── -->
+<div id="features">
+  <div class="features-section">
+    <div class="section-label fade-up">What The Bridge gives you</div>
+    <div class="section-title fade-up">Everything your broker <strong>doesn't want you to know.</strong></div>
+    <div class="features-grid">
+
+      <div class="feature-card fade-up">
+        <div class="feature-icon" style="background:var(--red-bg)">🏢</div>
+        <div class="feature-tag" style="background:var(--red-bg);color:var(--red)">Before you leave</div>
+        <div class="feature-title">Agency fraud check</div>
+        <div class="feature-title-np">एजेन्सी जाँच</div>
+        <div class="feature-desc">Checks your agency against the DoFE registry, flags complaints, suspensions, and fee violations. Know if they're legal before you sign.</div>
+      </div>
+
+      <div class="feature-card fade-up">
+        <div class="feature-icon" style="background:var(--amber-bg)">🛡️</div>
+        <div class="feature-tag" style="background:var(--amber-bg);color:var(--amber-dark)">Before you leave</div>
+        <div class="feature-title">Destination safety score</div>
+        <div class="feature-title-np">गन्तव्य सुरक्षा स्कोर</div>
+        <div class="feature-desc">Aggregates conflict data, travel advisories, worker death statistics and embassy coverage into a 0–100 safety score per country.</div>
+      </div>
+
+      <div class="feature-card fade-up">
+        <div class="feature-icon" style="background:var(--green-bg)">📊</div>
+        <div class="feature-tag" style="background:var(--green-bg);color:var(--green-dark)">Before you leave</div>
+        <div class="feature-title">Wage reality check</div>
+        <div class="feature-title-np">तलब तुलना</div>
+        <div class="feature-desc">Compares what your broker promised against ILO median wages for your exact job and destination. Shows the gap visually.</div>
+      </div>
+
+      <div class="feature-card fade-up">
+        <div class="feature-icon" style="background:var(--teal-bg)">💸</div>
+        <div class="feature-tag" style="background:var(--teal-bg);color:var(--teal)">While you're abroad</div>
+        <div class="feature-title">Cheapest remittance route</div>
+        <div class="feature-title-np">सस्तो पैसा पठाउने तरिका</div>
+        <div class="feature-desc">Finds the lowest-cost legal providers for your corridor using World Bank data. Every rupee saved is a rupee your family gets.</div>
+      </div>
+
+      <div class="feature-card wide fade-up">
+        <div class="feature-icon" style="background:var(--blue-bg);width:52px;height:52px;font-size:22px">🏠</div>
+        <div>
+          <div class="feature-tag" style="background:var(--blue-bg);color:var(--blue);margin-bottom:8px">Coming home</div>
+          <div class="feature-title">Skill bridge for returnees</div>
+          <div class="feature-title-np">सीप रूपान्तरण</div>
+          <div class="feature-desc">Maps your foreign work experience to Nepal NOC codes, generates a digital CV, and matches you with domestic job opportunities — so your time abroad becomes a career, not just a paycheck.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── DATA SOURCES ── -->
+<div id="data" class="sources-section">
+  <div class="sources-inner">
+    <div class="section-label fade-up">Our data sources</div>
+    <div class="section-title fade-up" style="margin-bottom:0">Built on <strong>public data.</strong> No guesswork.</div>
+    <div class="sources-grid">
+      <div class="source-cell fade-up">
+        <div class="source-dot" style="background:var(--blue)"></div>
+        <div class="source-name">Nepal DoFE</div>
+        <div class="source-full">Department of Foreign Employment agency registry and suspension records</div>
+        <div class="source-count" style="color:var(--blue)">4,200+ agencies</div>
+      </div>
+      <div class="source-cell fade-up">
+        <div class="source-dot" style="background:var(--green)"></div>
+        <div class="source-name">ILO Wages</div>
+        <div class="source-full">International Labour Organization median wage dataset by job type and country</div>
+        <div class="source-count" style="color:var(--green)">180+ countries</div>
+      </div>
+      <div class="source-cell fade-up">
+        <div class="source-dot" style="background:var(--red)"></div>
+        <div class="source-name">ACLED</div>
+        <div class="source-full">Armed Conflict Location & Event Data — conflict events, fatalities, zones</div>
+        <div class="source-count" style="color:var(--red)">Updated weekly</div>
+      </div>
+      <div class="source-cell fade-up">
+        <div class="source-dot" style="background:var(--amber)"></div>
+        <div class="source-name">World Bank</div>
+        <div class="source-full">Remittance Prices Worldwide — fees, exchange rates, provider rankings</div>
+        <div class="source-count" style="color:var(--amber)">Quarterly data</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FINAL CTA ── -->
+<div id="check" class="cta-section">
+  <div class="section-label fade-up">Ready?</div>
+  <h2 class="section-title fade-up">Your broker has already done his research. <strong>Now do yours.</strong></h2>
+  <p class="fade-up">Free, no login, takes 60 seconds. We check your agency, your destination, and your promised wage — and tell you the truth.</p>
+  <div class="cta-actions fade-up">
+    <button class="btn-primary" onclick="window.location.href='/check'" style="font-size:16px;padding:16px 32px">
+      Check your plan now
+      <span class="np">· जाँच गर्नुस्</span>
+    </button>
+  </div>
+  <div class="fade-up" style="font-size:12px;color:var(--text-light);margin-top:-8px">
+    Data from Nepal DoFE · ILO · ACLED · World Bank · No account needed
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-brand">
+    <div class="footer-logo">
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
+        <path d="M2 15 Q6 5 10 10 Q14 15 18 5" stroke="#EF9F27" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    The Bridge · DataForGood Nepal 2026
+  </div>
+  <div class="footer-links">
+    <a href="#">DoFE Registry</a>
+    <a href="#">ILO Data</a>
+    <a href="#">ACLED</a>
+    <a href="#">About</a>
+    <a href="#">Helpline: 1100</a>
+  </div>
+  <div class="footer-note">All data from public sources. No personal data collected.</div>
+</footer>
+
+<script>
+// Lang toggle
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+// Scroll fade-up
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

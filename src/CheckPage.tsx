@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import AppHeader from './AppHeader'
 import { useLanguage } from './i18n/LanguageContext'
-import { findAgency, suggestAgencies, getAllDestinations, type AgencyEntry } from './data/loadData'
+import { findAgency, suggestAgencies, getAllDestinations, getDeathsByCountry, type AgencyEntry } from './data/loadData'
 import './CheckPage.css'
 
 type Step = 0 | 1 | 2 | 3 | 4
@@ -85,6 +85,8 @@ export default function CheckPage() {
         .sort((a, b) => b.score - a.score)
         .slice(0, 3)
     : []
+
+  const deathsByCause = dest ? getDeathsByCountry(dest) : []
 
   const goNext = () => setStep(s => Math.min(4, s + 1) as Step)
   const goBack = () => setStep(s => Math.max(0, s - 1) as Step)
@@ -199,6 +201,7 @@ export default function CheckPage() {
                       </div>
                     ))}
                   </div>
+                  <div className="cp-dest-score-label">{lang === 'ne' ? 'स्कोर ०–१०० (उच्च = सुरक्षित) · स्वीकृति, मृत्यु र फर्किनेका आधारमा' : 'Score 0–100 (higher = safer) · based on approvals, deaths & returnees'}</div>
                   <div className={`cp-hint${dest ? (destSafe ? ' good' : ' warn') : ''}`}>
                     {!dest && (lang === 'ne' ? 'गन्तव्य देश चयन गर्नुहोस्।' : 'Select your destination country.')}
                     {dest && !destSafe && (lang === 'ne' ? `⚠ ${destObj?.name} सँग द्विपक्षीय सम्झौता छैन र बैंकिङ प्रतिबन्धले रेमिट्यान्स रोक्छ।` : `⚠ ${destObj?.name} has no bilateral agreement and banking sanctions block remittance.`)}
@@ -344,7 +347,22 @@ export default function CheckPage() {
                         {!agency ? (lang === 'ne' ? 'छाडिएको' : 'Skipped') : !agencyMatch ? (lang === 'ne' ? 'फेला परेन' : 'Not Found') : agencyMatch.status === 'good' ? (lang === 'ne' ? 'प्रमाणित' : 'Verified') : (lang === 'ne' ? 'जोखिम' : 'Risk')}
                       </span>
                     </div>
-                    <div className="cp-result-body">{!agency ? (lang === 'ne' ? 'एजेन्सी जाँच छाडियो।' : 'Agency check was skipped.') : agencyMatch ? (lang === 'ne' ? agencyMatch.msgNp : agencyMatch.msgEn) : (lang === 'ne' ? 'यो एजेन्सी DoFE डाटाबेसमा फेला परेन।' : 'This agency was not found in the DoFE database.')}</div>
+                    <div className="cp-result-body">
+                      {!agency ? (lang === 'ne' ? 'एजेन्सी जाँच छाडियो।' : 'Agency check was skipped.')
+                      : !agencyMatch ? (lang === 'ne' ? 'यो एजेन्सी कुनै पनि रजिस्ट्रीमा फेला परेन।' : 'This agency was not found in any registry.')
+                      : agencyMatch.entry ? (
+                        <div className="cp-agency-detail">
+                          <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'अनुमति नं.' : 'Permit No.'}</span><span>{agencyMatch.entry.permissionNo || '—'}</span></div>
+                          <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'ठेगाना' : 'Address'}</span><span>{agencyMatch.entry.district || agencyMatch.entry.address || '—'}</span></div>
+                          <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'फोन' : 'Phone'}</span><span>{agencyMatch.entry.telephone || '—'}</span></div>
+                          {agencyMatch.entry.email && <div className="cp-agency-field"><span className="cp-field-label">Email</span><span>{agencyMatch.entry.email}</span></div>}
+                          {agencyMatch.entry.website && <div className="cp-agency-field"><span className="cp-field-label">Web</span><span className="cp-field-url">{agencyMatch.entry.website}</span></div>}
+                          {agencyMatch.entry.isBlacklisted && agencyMatch.entry.blacklistSource && (
+                            <div className="cp-agency-field cp-field-blacklist"><span className="cp-field-label">{lang === 'ne' ? 'ब्ल्याकलिस्ट स्रोत' : 'Blacklist Source'}</span><span>{agencyMatch.entry.blacklistSource}</span></div>
+                          )}
+                        </div>
+                      ) : (lang === 'ne' ? agencyMatch.msgNp : agencyMatch.msgEn)}
+                    </div>
                   </div>
 
                   <div className={`cp-result-card ${destSafe ? 'safe' : 'risk'}`}>
@@ -356,7 +374,20 @@ export default function CheckPage() {
                     <div className="cp-result-body">
                       {destSafe
                         ? (lang === 'ne' ? `${destObj?.name} सँग द्विपक्षीय श्रम सम्झौता र स्थिर बैंकिङ प्रणाली छ। सुरक्षा स्कोर: ${destObj?.score}/100` : `${destObj?.name} has a bilateral labor agreement and stable banking. Safety score: ${destObj?.score}/100`)
-                        : (lang === 'ne' ? `${destObj?.name} कमजोर श्रम संरक्षण र बैंकिङ प्रतिबन्ध छ। सुरक्षा स्कोर: ${destObj?.score}/100` : `${destObj?.name} has weak labor protections and banking sanctions. Safety score: ${destObj?.score}/100`)}
+                        : (lang === 'ne' ? `${destObj?.name} कमजोर श्रम संरक्षण र बैंकिङ प्रतिबन्ध छ। सुरक्षा स्कोर: ${destObj?.score}/100 (०=जोखिमपूर्ण, १००=सुरक्षित)` : `${destObj?.name} has weak labor protections and banking sanctions. Safety score: ${destObj?.score}/100 (0=risky, 100=safe)`)}
+                      {deathsByCause.length > 0 && (
+                        <div className="cp-death-section">
+                          <div className="cp-death-title">{lang === 'ne' ? 'मृत्यु कारण (२०२१/२२)' : 'Deaths by cause (2021/22)'}</div>
+                          <div className="cp-death-list">
+                            {deathsByCause.map(d => (
+                              <div key={d.cause} className="cp-death-item">
+                                <span className="cp-death-cause">{d.cause}</span>
+                                <span className="cp-death-count">{d.count}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
 
