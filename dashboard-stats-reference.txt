@@ -1,0 +1,66 @@
+=== DASHBOARD STATS REFERENCE ===
+
+All values are currently null — waiting for data source connection.
+
+============================================================
+STAT CARDS (top row)
+============================================================
+
+1. MIGRANTS ASSISTED (blue icon — people icon)
+   What it shows: running count of how many times the Truth
+   Engine has been used (searches, checks, lookups).
+   How it's collected: no login needed. Every recruiter check,
+   destination lookup, or wage comparison increments this
+   counter (localStorage or API counter).
+
+2. ACTIVE CASES (green icon — checkmark)
+   What it shows: originally planned as "migrants being
+   tracked." Without auth, this could be repurposed as
+   "Destinations Checked Today" or "Searches Today."
+   Could also track workers that were flagged as high-risk
+   and need follow-up (if we add that feature).
+
+3. PENDING ALERTS (amber icon — warning circle)
+   What it shows: count of active red-flag items from our
+   data. Examples:
+     - Recruiters suspended by DoFE
+     - Destinations with conflict zones (low safety score)
+     - Brokers charging above legal NPR 10,000 cap
+     - Large wage gaps (promised vs real ILO median)
+   These are auto-generated from the data engine.
+
+4. RESOURCES (purple icon — document)
+   What it shows: number of guides, helplines, or info
+   sheets available for workers. Could include:
+     - DoFE helpline numbers
+     - Embassy contacts by destination
+     - Remittance provider comparisons
+     - Know-your-rights guides
+
+============================================================
+BOTTOM PANELS
+============================================================
+
+5. QUICK RESOURCES (left card)
+   A list of useful links/resources for migrant workers.
+   Example items:
+     - "DoFE Agency Verification Portal"
+     - "Nepali Embassy — Qatar"
+     - "ILO Wage Guide — UAE"
+     - "Cheapest Remittance to Nepal"
+
+6. RECENT UPDATES (right card)
+   A live feed of latest news, alerts, data updates.
+   Example items:
+     - "3 agencies suspended in Qatar corridor"
+     - "New wage data published for Malaysia"
+     - "Safety score updated for Saudi Arabia"
+     - "NPR 10,000 legal fee cap reminder"
+
+============================================================
+DATA SOURCES
+============================================================
+- Nepal DoFE registry → recruiter legitimacy, suspensions
+- ACLED conflict data → destination safety scores
+- ILO wage datasets → wage comparison
+- World Bank remittance prices → cheapest route finder

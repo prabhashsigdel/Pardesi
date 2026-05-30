@@ -1,0 +1,261 @@
+.check-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: #0d0d1a;
+}
+
+.check-main {
+  flex: 1;
+  padding: 40px 24px;
+}
+
+.check-inner {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.check-hero {
+  margin-bottom: 36px;
+}
+
+.check-hero h1 {
+  font-size: 32px;
+  font-weight: 800;
+  color: #e8e8f0;
+}
+
+.check-hero p {
+  font-size: 15px;
+  color: #a0a0b8;
+  margin-top: 6px;
+}
+
+.check-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* ── Form card ── */
+
+.check-form-card {
+  background: #1a1a30;
+  border: 1px solid #2a2a48;
+  border-radius: 14px;
+  padding: 28px;
+}
+
+.check-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.check-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.check-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #a0a0b8;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.check-field input,
+.check-field select {
+  background: #12122a;
+  border: 1px solid #2a2a48;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: #e8e8f0;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.check-field input::placeholder {
+  color: #606078;
+}
+
+.check-field input:focus,
+.check-field select:focus {
+  border-color: #C41E3A;
+}
+
+.check-field select option {
+  background: #12122a;
+  color: #e8e8f0;
+}
+
+.check-btn {
+  margin-top: 4px;
+  padding: 14px;
+  background: #C41E3A;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  font-family: inherit;
+}
+
+.check-btn:hover:not(:disabled) {
+  background: #a01830;
+}
+
+.check-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Results card ── */
+
+.check-results-card {
+  background: #1a1a30;
+  border: 1px solid #2a2a48;
+  border-radius: 14px;
+  padding: 28px;
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.check-results-empty {
+  text-align: center;
+  color: #707088;
+}
+
+.check-results-empty svg {
+  margin-bottom: 12px;
+  opacity: 0.4;
+}
+
+.check-results-empty p {
+  font-size: 14px;
+  font-weight: 600;
+  color: #a0a0b8;
+  margin-bottom: 4px;
+}
+
+.check-results-empty span {
+  font-size: 13px;
+  color: #707088;
+}
+
+/* ── Results content ── */
+
+.check-results {
+  width: 100%;
+}
+
+.check-results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.check-results-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #e8e8f0;
+}
+
+.check-reset-btn {
+  background: transparent;
+  border: 1px solid #3a3a58;
+  color: #a0a0b8;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.check-reset-btn:hover {
+  border-color: #707088;
+  color: #e8e8f0;
+}
+
+.check-results-desc {
+  font-size: 13px;
+  color: #707088;
+  margin-bottom: 20px;
+}
+
+.check-result-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.check-result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: #12122a;
+  border-radius: 10px;
+}
+
+.check-result-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #a0a0b8;
+}
+
+.check-result-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.check-badge--suspended {
+  background: rgba(196, 30, 58, 0.2);
+  color: #e8506a;
+}
+
+.check-badge--dangerous {
+  background: rgba(217, 119, 6, 0.2);
+  color: #f5a623;
+}
+
+.check-badge--wage {
+  background: rgba(59, 95, 224, 0.15);
+  color: #6b8cff;
+}
+
+.check-result-alt {
+  font-size: 12px;
+  font-weight: 600;
+  color: #34d674;
+  text-align: right;
+  max-width: 180px;
+}
+
+/* ── Responsive ── */
+
+@media (max-width: 800px) {
+  .check-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .check-hero h1 {
+    font-size: 26px;
+  }
+}
