@@ -1,0 +1,19 @@
+/* ── Map Page (full-screen dark) ── */
+
+.map-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #0d0d1a;
+}
+
+.map-full {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+
+.map-full .wmd-container {
+  border-radius: 0;
+  height: 100%;
+}
