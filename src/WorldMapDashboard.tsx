@@ -357,14 +357,28 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
         {/* All-metric legend */}
         {activeMetric === 'all' && (
           <g transform="translate(16, 454)">
-            <rect x={0} y={0} width={240} height={30} rx={8}
+            <rect x={0} y={0} width={280} height={30} rx={8}
               fill="rgba(14,15,17,0.88)" stroke="rgba(255,255,255,0.07)" strokeWidth={1} />
-            {ALL_KEYS.map((k, i) => (
-              <g key={k} transform={`translate(${14 + i * 56}, 8)`}>
-                <rect width={50} height={14} rx={4} fill={`${METRIC_COLORS[k]}22`} stroke={METRIC_COLORS[k]} strokeWidth={0.75} />
-                <text x={25} y={11} textAnchor="middle" fill={METRIC_COLORS[k]} fontSize={7} fontWeight={700}>{metricLabel(k).toUpperCase()}</text>
-              </g>
-            ))}
+            {(() => {
+              const badgeMeta: Record<string, { label: string; w: number }> = {
+                deaths:    { label: 'DEATHS',    w: 55 },
+                approvals: { label: 'APPROVALS', w: 68 },
+                returnees: { label: 'RETURNEES', w: 72 },
+                score:     { label: 'SCORE',     w: 50 },
+              }
+              let xOff = 10
+              return ALL_KEYS.map(k => {
+                const meta = badgeMeta[k]
+                const el = (
+                  <g key={k} transform={`translate(${xOff}, 8)`}>
+                    <rect width={meta.w} height={14} rx={4} fill={`${METRIC_COLORS[k]}22`} stroke={METRIC_COLORS[k]} strokeWidth={0.75} />
+                    <text x={meta.w / 2} y={11} textAnchor="middle" fill={METRIC_COLORS[k]} fontSize={7} fontWeight={700}>{meta.label}</text>
+                  </g>
+                )
+                xOff += meta.w + 6
+                return el
+              })
+            })()}
           </g>
         )}
       </svg>

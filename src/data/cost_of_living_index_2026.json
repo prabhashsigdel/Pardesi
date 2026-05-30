@@ -1,0 +1,1552 @@
+[
+    {
+        "rank": 1,
+        "country": "Bermuda",
+        "cost_of_living_index": 135.8,
+        "rent_index": 108.2,
+        "cost_of_living_plus_rent_index": 123.5,
+        "groceries_index": 143.4,
+        "restaurant_price_index": 147.5,
+        "local_purchasing_power_index": 101.3
+    },
+    {
+        "rank": 2,
+        "country": "Cayman Islands",
+        "cost_of_living_index": 115.6,
+        "rent_index": 76.1,
+        "cost_of_living_plus_rent_index": 97.9,
+        "groceries_index": 124.0,
+        "restaurant_price_index": 101.5,
+        "local_purchasing_power_index": 149.6
+    },
+    {
+        "rank": 3,
+        "country": "Us Virgin Islands",
+        "cost_of_living_index": 111.3,
+        "rent_index": 46.8,
+        "cost_of_living_plus_rent_index": 82.5,
+        "groceries_index": 127.4,
+        "restaurant_price_index": 94.8,
+        "local_purchasing_power_index": 89.8
+    },
+    {
+        "rank": 4,
+        "country": "Switzerland",
+        "cost_of_living_index": 110.7,
+        "rent_index": 51.5,
+        "cost_of_living_plus_rent_index": 84.3,
+        "groceries_index": 109.7,
+        "restaurant_price_index": 111.3,
+        "local_purchasing_power_index": 170.6
+    },
+    {
+        "rank": 5,
+        "country": "Solomon Islands",
+        "cost_of_living_index": 102.3,
+        "rent_index": 19.5,
+        "cost_of_living_plus_rent_index": 65.4,
+        "groceries_index": 64.8,
+        "restaurant_price_index": 46.0,
+        "local_purchasing_power_index": 12.6
+    },
+    {
+        "rank": 6,
+        "country": "Bahamas",
+        "cost_of_living_index": 98.8,
+        "rent_index": 50.2,
+        "cost_of_living_plus_rent_index": 77.1,
+        "groceries_index": 100.9,
+        "restaurant_price_index": 109.0,
+        "local_purchasing_power_index": 57.1
+    },
+    {
+        "rank": 7,
+        "country": "Iceland",
+        "cost_of_living_index": 97.2,
+        "rent_index": 49.5,
+        "cost_of_living_plus_rent_index": 75.9,
+        "groceries_index": 104.5,
+        "restaurant_price_index": 104.9,
+        "local_purchasing_power_index": 113.7
+    },
+    {
+        "rank": 8,
+        "country": "Jersey",
+        "cost_of_living_index": 88.7,
+        "rent_index": 52.4,
+        "cost_of_living_plus_rent_index": 72.5,
+        "groceries_index": 79.0,
+        "restaurant_price_index": 102.3,
+        "local_purchasing_power_index": 103.4
+    },
+    {
+        "rank": 9,
+        "country": "Singapore",
+        "cost_of_living_index": 87.7,
+        "rent_index": 73.1,
+        "cost_of_living_plus_rent_index": 81.2,
+        "groceries_index": 77.3,
+        "restaurant_price_index": 55.5,
+        "local_purchasing_power_index": 105.5
+    },
+    {
+        "rank": 10,
+        "country": "Norway",
+        "cost_of_living_index": 83.7,
+        "rent_index": 29.2,
+        "cost_of_living_plus_rent_index": 59.4,
+        "groceries_index": 85.4,
+        "restaurant_price_index": 88.6,
+        "local_purchasing_power_index": 124.7
+    },
+    {
+        "rank": 11,
+        "country": "Israel",
+        "cost_of_living_index": 79.7,
+        "rent_index": 31.2,
+        "cost_of_living_plus_rent_index": 58.0,
+        "groceries_index": 74.0,
+        "restaurant_price_index": 89.9,
+        "local_purchasing_power_index": 119.6
+    },
+    {
+        "rank": 12,
+        "country": "Denmark",
+        "cost_of_living_index": 78.9,
+        "rent_index": 28.9,
+        "cost_of_living_plus_rent_index": 56.6,
+        "groceries_index": 72.7,
+        "restaurant_price_index": 93.7,
+        "local_purchasing_power_index": 146.6
+    },
+    {
+        "rank": 13,
+        "country": "Luxembourg",
+        "cost_of_living_index": 78.0,
+        "rent_index": 49.3,
+        "cost_of_living_plus_rent_index": 65.2,
+        "groceries_index": 77.7,
+        "restaurant_price_index": 83.3,
+        "local_purchasing_power_index": 160.5
+    },
+    {
+        "rank": 14,
+        "country": "Grenada",
+        "cost_of_living_index": 76.4,
+        "rent_index": 15.8,
+        "cost_of_living_plus_rent_index": 49.4,
+        "groceries_index": 68.9,
+        "restaurant_price_index": 53.5,
+        "local_purchasing_power_index": 34.6
+    },
+    {
+        "rank": 15,
+        "country": "Hong Kong (China)",
+        "cost_of_living_index": 75.2,
+        "rent_index": 63.1,
+        "cost_of_living_plus_rent_index": 69.8,
+        "groceries_index": 75.1,
+        "restaurant_price_index": 51.1,
+        "local_purchasing_power_index": 91.6
+    },
+    {
+        "rank": 16,
+        "country": "Isle Of Man",
+        "cost_of_living_index": 74.7,
+        "rent_index": 32.0,
+        "cost_of_living_plus_rent_index": 55.7,
+        "groceries_index": 65.3,
+        "restaurant_price_index": 91.8,
+        "local_purchasing_power_index": 116.6
+    },
+    {
+        "rank": 17,
+        "country": "Guernsey",
+        "cost_of_living_index": 73.4,
+        "rent_index": 55.3,
+        "cost_of_living_plus_rent_index": 65.3,
+        "groceries_index": 77.9,
+        "restaurant_price_index": 71.2,
+        "local_purchasing_power_index": 132.8
+    },
+    {
+        "rank": 18,
+        "country": "Netherlands",
+        "cost_of_living_index": 73.4,
+        "rent_index": 38.7,
+        "cost_of_living_plus_rent_index": 57.9,
+        "groceries_index": 66.9,
+        "restaurant_price_index": 81.6,
+        "local_purchasing_power_index": 131.9
+    },
+    {
+        "rank": 19,
+        "country": "Austria",
+        "cost_of_living_index": 71.3,
+        "rent_index": 25.1,
+        "cost_of_living_plus_rent_index": 50.7,
+        "groceries_index": 72.6,
+        "restaurant_price_index": 71.5,
+        "local_purchasing_power_index": 120.0
+    },
+    {
+        "rank": 20,
+        "country": "Ireland",
+        "cost_of_living_index": 70.6,
+        "rent_index": 43.8,
+        "cost_of_living_plus_rent_index": 58.7,
+        "groceries_index": 68.8,
+        "restaurant_price_index": 76.6,
+        "local_purchasing_power_index": 114.4
+    },
+    {
+        "rank": 21,
+        "country": "Gibraltar",
+        "cost_of_living_index": 70.3,
+        "rent_index": 56.0,
+        "cost_of_living_plus_rent_index": 63.9,
+        "groceries_index": 60.8,
+        "restaurant_price_index": 78.7,
+        "local_purchasing_power_index": 86.1
+    },
+    {
+        "rank": 22,
+        "country": "Finland",
+        "cost_of_living_index": 69.0,
+        "rent_index": 21.9,
+        "cost_of_living_plus_rent_index": 48.0,
+        "groceries_index": 68.7,
+        "restaurant_price_index": 74.1,
+        "local_purchasing_power_index": 129.4
+    },
+    {
+        "rank": 23,
+        "country": "United States",
+        "cost_of_living_index": 68.8,
+        "rent_index": 40.7,
+        "cost_of_living_plus_rent_index": 56.3,
+        "groceries_index": 74.0,
+        "restaurant_price_index": 72.8,
+        "local_purchasing_power_index": 146.0
+    },
+    {
+        "rank": 24,
+        "country": "Germany",
+        "cost_of_living_index": 68.7,
+        "rent_index": 24.6,
+        "cost_of_living_plus_rent_index": 49.0,
+        "groceries_index": 64.9,
+        "restaurant_price_index": 66.9,
+        "local_purchasing_power_index": 138.3
+    },
+    {
+        "rank": 25,
+        "country": "Belgium",
+        "cost_of_living_index": 68.6,
+        "rent_index": 23.8,
+        "cost_of_living_plus_rent_index": 48.6,
+        "groceries_index": 66.4,
+        "restaurant_price_index": 80.7,
+        "local_purchasing_power_index": 124.2
+    },
+    {
+        "rank": 26,
+        "country": "Sweden",
+        "cost_of_living_index": 68.0,
+        "rent_index": 22.6,
+        "cost_of_living_plus_rent_index": 47.8,
+        "groceries_index": 68.4,
+        "restaurant_price_index": 70.8,
+        "local_purchasing_power_index": 133.5
+    },
+    {
+        "rank": 27,
+        "country": "Australia",
+        "cost_of_living_index": 67.9,
+        "rent_index": 33.7,
+        "cost_of_living_plus_rent_index": 52.7,
+        "groceries_index": 76.5,
+        "restaurant_price_index": 65.6,
+        "local_purchasing_power_index": 137.3
+    },
+    {
+        "rank": 28,
+        "country": "United Kingdom",
+        "cost_of_living_index": 67.8,
+        "rent_index": 32.1,
+        "cost_of_living_plus_rent_index": 51.9,
+        "groceries_index": 62.8,
+        "restaurant_price_index": 72.9,
+        "local_purchasing_power_index": 122.6
+    },
+    {
+        "rank": 29,
+        "country": "France",
+        "cost_of_living_index": 67.7,
+        "rent_index": 22.3,
+        "cost_of_living_plus_rent_index": 47.5,
+        "groceries_index": 73.2,
+        "restaurant_price_index": 66.2,
+        "local_purchasing_power_index": 118.5
+    },
+    {
+        "rank": 30,
+        "country": "Seychelles",
+        "cost_of_living_index": 64.5,
+        "rent_index": 27.6,
+        "cost_of_living_plus_rent_index": 48.0,
+        "groceries_index": 74.8,
+        "restaurant_price_index": 66.2,
+        "local_purchasing_power_index": 34.3
+    },
+    {
+        "rank": 31,
+        "country": "Canada",
+        "cost_of_living_index": 63.0,
+        "rent_index": 31.5,
+        "cost_of_living_plus_rent_index": 48.9,
+        "groceries_index": 69.6,
+        "restaurant_price_index": 64.1,
+        "local_purchasing_power_index": 119.4
+    },
+    {
+        "rank": 32,
+        "country": "Puerto Rico",
+        "cost_of_living_index": 62.6,
+        "rent_index": 21.7,
+        "cost_of_living_plus_rent_index": 44.3,
+        "groceries_index": 67.3,
+        "restaurant_price_index": 56.4,
+        "local_purchasing_power_index": 115.9
+    },
+    {
+        "rank": 33,
+        "country": "South Korea",
+        "cost_of_living_index": 61.6,
+        "rent_index": 16.1,
+        "cost_of_living_plus_rent_index": 41.3,
+        "groceries_index": 77.5,
+        "restaurant_price_index": 35.8,
+        "local_purchasing_power_index": 111.5
+    },
+    {
+        "rank": 34,
+        "country": "Italy",
+        "cost_of_living_index": 61.4,
+        "rent_index": 20.5,
+        "cost_of_living_plus_rent_index": 43.1,
+        "groceries_index": 62.7,
+        "restaurant_price_index": 64.7,
+        "local_purchasing_power_index": 89.2
+    },
+    {
+        "rank": 35,
+        "country": "Macao (China)",
+        "cost_of_living_index": 60.5,
+        "rent_index": 28.5,
+        "cost_of_living_plus_rent_index": 46.3,
+        "groceries_index": 67.5,
+        "restaurant_price_index": 44.3,
+        "local_purchasing_power_index": 85.4
+    },
+    {
+        "rank": 36,
+        "country": "New Zealand",
+        "cost_of_living_index": 60.3,
+        "rent_index": 26.2,
+        "cost_of_living_plus_rent_index": 45.0,
+        "groceries_index": 65.4,
+        "restaurant_price_index": 59.3,
+        "local_purchasing_power_index": 123.8
+    },
+    {
+        "rank": 37,
+        "country": "Estonia",
+        "cost_of_living_index": 59.7,
+        "rent_index": 16.7,
+        "cost_of_living_plus_rent_index": 40.5,
+        "groceries_index": 54.1,
+        "restaurant_price_index": 64.9,
+        "local_purchasing_power_index": 88.3
+    },
+    {
+        "rank": 38,
+        "country": "Cyprus",
+        "cost_of_living_index": 58.8,
+        "rent_index": 26.9,
+        "cost_of_living_plus_rent_index": 44.6,
+        "groceries_index": 54.5,
+        "restaurant_price_index": 60.9,
+        "local_purchasing_power_index": 87.7
+    },
+    {
+        "rank": 39,
+        "country": "Malta",
+        "cost_of_living_index": 56.8,
+        "rent_index": 28.2,
+        "cost_of_living_plus_rent_index": 44.1,
+        "groceries_index": 55.9,
+        "restaurant_price_index": 64.1,
+        "local_purchasing_power_index": 81.1
+    },
+    {
+        "rank": 40,
+        "country": "Uruguay",
+        "cost_of_living_index": 55.6,
+        "rent_index": 14.7,
+        "cost_of_living_plus_rent_index": 37.3,
+        "groceries_index": 55.1,
+        "restaurant_price_index": 59.6,
+        "local_purchasing_power_index": 55.1
+    },
+    {
+        "rank": 41,
+        "country": "United Arab Emirates",
+        "cost_of_living_index": 55.2,
+        "rent_index": 39.6,
+        "cost_of_living_plus_rent_index": 48.2,
+        "groceries_index": 44.4,
+        "restaurant_price_index": 56.5,
+        "local_purchasing_power_index": 126.4
+    },
+    {
+        "rank": 42,
+        "country": "Andorra",
+        "cost_of_living_index": 55.1,
+        "rent_index": 32.8,
+        "cost_of_living_plus_rent_index": 45.2,
+        "groceries_index": 51.4,
+        "restaurant_price_index": 56.1,
+        "local_purchasing_power_index": 126.1
+    },
+    {
+        "rank": 43,
+        "country": "Jamaica",
+        "cost_of_living_index": 54.5,
+        "rent_index": 19.2,
+        "cost_of_living_plus_rent_index": 38.7,
+        "groceries_index": 63.5,
+        "restaurant_price_index": 46.8,
+        "local_purchasing_power_index": 35.4
+    },
+    {
+        "rank": 44,
+        "country": "Slovenia",
+        "cost_of_living_index": 54.1,
+        "rent_index": 20.6,
+        "cost_of_living_plus_rent_index": 39.1,
+        "groceries_index": 52.4,
+        "restaurant_price_index": 51.3,
+        "local_purchasing_power_index": 87.5
+    },
+    {
+        "rank": 45,
+        "country": "Greece",
+        "cost_of_living_index": 54.0,
+        "rent_index": 13.7,
+        "cost_of_living_plus_rent_index": 36.0,
+        "groceries_index": 51.0,
+        "restaurant_price_index": 59.2,
+        "local_purchasing_power_index": 64.1
+    },
+    {
+        "rank": 46,
+        "country": "Yemen",
+        "cost_of_living_index": 53.1,
+        "rent_index": 5.9,
+        "cost_of_living_plus_rent_index": 32.0,
+        "groceries_index": 64.7,
+        "restaurant_price_index": 38.2,
+        "local_purchasing_power_index": 18.2
+    },
+    {
+        "rank": 47,
+        "country": "Czech Republic",
+        "cost_of_living_index": 53.0,
+        "rent_index": 20.7,
+        "cost_of_living_plus_rent_index": 38.6,
+        "groceries_index": 50.5,
+        "restaurant_price_index": 43.1,
+        "local_purchasing_power_index": 91.4
+    },
+    {
+        "rank": 48,
+        "country": "Costa Rica",
+        "cost_of_living_index": 52.9,
+        "rent_index": 20.3,
+        "cost_of_living_plus_rent_index": 38.3,
+        "groceries_index": 59.2,
+        "restaurant_price_index": 47.5,
+        "local_purchasing_power_index": 49.5
+    },
+    {
+        "rank": 49,
+        "country": "Croatia",
+        "cost_of_living_index": 52.4,
+        "rent_index": 18.0,
+        "cost_of_living_plus_rent_index": 37.1,
+        "groceries_index": 48.9,
+        "restaurant_price_index": 55.3,
+        "local_purchasing_power_index": 86.5
+    },
+    {
+        "rank": 50,
+        "country": "Latvia",
+        "cost_of_living_index": 52.3,
+        "rent_index": 11.9,
+        "cost_of_living_plus_rent_index": 34.3,
+        "groceries_index": 47.5,
+        "restaurant_price_index": 54.6,
+        "local_purchasing_power_index": 77.7
+    },
+    {
+        "rank": 51,
+        "country": "Trinidad And Tobago",
+        "cost_of_living_index": 52.0,
+        "rent_index": 14.4,
+        "cost_of_living_plus_rent_index": 35.2,
+        "groceries_index": 55.3,
+        "restaurant_price_index": 47.4,
+        "local_purchasing_power_index": 48.6
+    },
+    {
+        "rank": 52,
+        "country": "Spain",
+        "cost_of_living_index": 51.6,
+        "rent_index": 23.2,
+        "cost_of_living_plus_rent_index": 39.0,
+        "groceries_index": 50.6,
+        "restaurant_price_index": 55.1,
+        "local_purchasing_power_index": 104.4
+    },
+    {
+        "rank": 53,
+        "country": "Lithuania",
+        "cost_of_living_index": 51.2,
+        "rent_index": 15.6,
+        "cost_of_living_plus_rent_index": 35.3,
+        "groceries_index": 46.3,
+        "restaurant_price_index": 56.3,
+        "local_purchasing_power_index": 87.6
+    },
+    {
+        "rank": 54,
+        "country": "Guyana",
+        "cost_of_living_index": 50.4,
+        "rent_index": 24.8,
+        "cost_of_living_plus_rent_index": 39.0,
+        "groceries_index": 62.6,
+        "restaurant_price_index": 53.8,
+        "local_purchasing_power_index": 52.1
+    },
+    {
+        "rank": 55,
+        "country": "Qatar",
+        "cost_of_living_index": 50.4,
+        "rent_index": 40.0,
+        "cost_of_living_plus_rent_index": 45.8,
+        "groceries_index": 41.6,
+        "restaurant_price_index": 55.4,
+        "local_purchasing_power_index": 153.1
+    },
+    {
+        "rank": 56,
+        "country": "Democratic Republic of the Congo",
+        "cost_of_living_index": 50.2,
+        "rent_index": 32.8,
+        "cost_of_living_plus_rent_index": 42.4,
+        "groceries_index": 48.0,
+        "restaurant_price_index": 66.1,
+        "local_purchasing_power_index": 26.3
+    },
+    {
+        "rank": 57,
+        "country": "Taiwan",
+        "cost_of_living_index": 49.7,
+        "rent_index": 14.2,
+        "cost_of_living_plus_rent_index": 33.9,
+        "groceries_index": 64.6,
+        "restaurant_price_index": 27.4,
+        "local_purchasing_power_index": 98.9
+    },
+    {
+        "rank": 58,
+        "country": "Slovakia",
+        "cost_of_living_index": 49.6,
+        "rent_index": 17.3,
+        "cost_of_living_plus_rent_index": 35.2,
+        "groceries_index": 50.0,
+        "restaurant_price_index": 43.3,
+        "local_purchasing_power_index": 78.1
+    },
+    {
+        "rank": 59,
+        "country": "Maldives",
+        "cost_of_living_index": 48.9,
+        "rent_index": 24.6,
+        "cost_of_living_plus_rent_index": 38.1,
+        "groceries_index": 52.7,
+        "restaurant_price_index": 42.9,
+        "local_purchasing_power_index": 46.2
+    },
+    {
+        "rank": 60,
+        "country": "Portugal",
+        "cost_of_living_index": 48.8,
+        "rent_index": 25.2,
+        "cost_of_living_plus_rent_index": 38.3,
+        "groceries_index": 46.9,
+        "restaurant_price_index": 45.6,
+        "local_purchasing_power_index": 66.4
+    },
+    {
+        "rank": 61,
+        "country": "Senegal",
+        "cost_of_living_index": 48.5,
+        "rent_index": 19.3,
+        "cost_of_living_plus_rent_index": 35.5,
+        "groceries_index": 45.0,
+        "restaurant_price_index": 42.9,
+        "local_purchasing_power_index": 22.2
+    },
+    {
+        "rank": 62,
+        "country": "Brunei",
+        "cost_of_living_index": 48.2,
+        "rent_index": 15.5,
+        "cost_of_living_plus_rent_index": 33.6,
+        "groceries_index": 66.1,
+        "restaurant_price_index": 33.3,
+        "local_purchasing_power_index": 134.4
+    },
+    {
+        "rank": 63,
+        "country": "Palestine",
+        "cost_of_living_index": 48.1,
+        "rent_index": 9.6,
+        "cost_of_living_plus_rent_index": 30.9,
+        "groceries_index": 49.8,
+        "restaurant_price_index": 38.8,
+        "local_purchasing_power_index": 49.0
+    },
+    {
+        "rank": 64,
+        "country": "Bahrain",
+        "cost_of_living_index": 47.6,
+        "rent_index": 21.4,
+        "cost_of_living_plus_rent_index": 35.9,
+        "groceries_index": 45.2,
+        "restaurant_price_index": 47.0,
+        "local_purchasing_power_index": 119.3
+    },
+    {
+        "rank": 65,
+        "country": "Papua New Guinea",
+        "cost_of_living_index": 47.5,
+        "rent_index": 29.0,
+        "cost_of_living_plus_rent_index": 39.2,
+        "groceries_index": 54.1,
+        "restaurant_price_index": 34.9,
+        "local_purchasing_power_index": 20.2
+    },
+    {
+        "rank": 66,
+        "country": "Japan",
+        "cost_of_living_index": 47.5,
+        "rent_index": 14.7,
+        "cost_of_living_plus_rent_index": 32.8,
+        "groceries_index": 56.8,
+        "restaurant_price_index": 30.3,
+        "local_purchasing_power_index": 118.3
+    },
+    {
+        "rank": 67,
+        "country": "Poland",
+        "cost_of_living_index": 47.3,
+        "rent_index": 18.4,
+        "cost_of_living_plus_rent_index": 34.4,
+        "groceries_index": 41.1,
+        "restaurant_price_index": 48.1,
+        "local_purchasing_power_index": 97.1
+    },
+    {
+        "rank": 68,
+        "country": "Hungary",
+        "cost_of_living_index": 46.9,
+        "rent_index": 14.1,
+        "cost_of_living_plus_rent_index": 32.3,
+        "groceries_index": 45.4,
+        "restaurant_price_index": 44.7,
+        "local_purchasing_power_index": 78.4
+    },
+    {
+        "rank": 69,
+        "country": "Belize",
+        "cost_of_living_index": 46.9,
+        "rent_index": 13.6,
+        "cost_of_living_plus_rent_index": 32.0,
+        "groceries_index": 52.6,
+        "restaurant_price_index": 39.3,
+        "local_purchasing_power_index": 67.6
+    },
+    {
+        "rank": 70,
+        "country": "Cape Verde",
+        "cost_of_living_index": 46.3,
+        "rent_index": 8.8,
+        "cost_of_living_plus_rent_index": 29.6,
+        "groceries_index": 57.2,
+        "restaurant_price_index": 35.6,
+        "local_purchasing_power_index": 21.3
+    },
+    {
+        "rank": 71,
+        "country": "Albania",
+        "cost_of_living_index": 45.8,
+        "rent_index": 14.1,
+        "cost_of_living_plus_rent_index": 31.7,
+        "groceries_index": 46.2,
+        "restaurant_price_index": 43.5,
+        "local_purchasing_power_index": 45.6
+    },
+    {
+        "rank": 72,
+        "country": "Panama",
+        "cost_of_living_index": 45.5,
+        "rent_index": 23.2,
+        "cost_of_living_plus_rent_index": 35.6,
+        "groceries_index": 51.3,
+        "restaurant_price_index": 42.9,
+        "local_purchasing_power_index": 44.2
+    },
+    {
+        "rank": 73,
+        "country": "Ivory Coast",
+        "cost_of_living_index": 44.8,
+        "rent_index": 21.8,
+        "cost_of_living_plus_rent_index": 34.5,
+        "groceries_index": 41.3,
+        "restaurant_price_index": 39.1,
+        "local_purchasing_power_index": 12.7
+    },
+    {
+        "rank": 74,
+        "country": "Saudi Arabia",
+        "cost_of_living_index": 43.9,
+        "rent_index": 13.5,
+        "cost_of_living_plus_rent_index": 30.4,
+        "groceries_index": 41.2,
+        "restaurant_price_index": 34.5,
+        "local_purchasing_power_index": 132.8
+    },
+    {
+        "rank": 75,
+        "country": "Oman",
+        "cost_of_living_index": 43.6,
+        "rent_index": 13.2,
+        "cost_of_living_plus_rent_index": 30.0,
+        "groceries_index": 42.4,
+        "restaurant_price_index": 41.8,
+        "local_purchasing_power_index": 152.7
+    },
+    {
+        "rank": 76,
+        "country": "Montenegro",
+        "cost_of_living_index": 42.7,
+        "rent_index": 16.6,
+        "cost_of_living_plus_rent_index": 31.0,
+        "groceries_index": 40.5,
+        "restaurant_price_index": 44.8,
+        "local_purchasing_power_index": 65.1
+    },
+    {
+        "rank": 77,
+        "country": "Serbia",
+        "cost_of_living_index": 42.6,
+        "rent_index": 13.1,
+        "cost_of_living_plus_rent_index": 29.5,
+        "groceries_index": 39.1,
+        "restaurant_price_index": 42.2,
+        "local_purchasing_power_index": 63.2
+    },
+    {
+        "rank": 78,
+        "country": "Mexico",
+        "cost_of_living_index": 42.6,
+        "rent_index": 17.8,
+        "cost_of_living_plus_rent_index": 31.5,
+        "groceries_index": 46.6,
+        "restaurant_price_index": 43.6,
+        "local_purchasing_power_index": 48.4
+    },
+    {
+        "rank": 79,
+        "country": "Kuwait",
+        "cost_of_living_index": 42.5,
+        "rent_index": 22.0,
+        "cost_of_living_plus_rent_index": 33.3,
+        "groceries_index": 35.8,
+        "restaurant_price_index": 43.4,
+        "local_purchasing_power_index": 176.6
+    },
+    {
+        "rank": 80,
+        "country": "Angola",
+        "cost_of_living_index": 42.3,
+        "rent_index": 24.8,
+        "cost_of_living_plus_rent_index": 34.5,
+        "groceries_index": 39.2,
+        "restaurant_price_index": 35.0,
+        "local_purchasing_power_index": 200.8
+    },
+    {
+        "rank": 81,
+        "country": "Suriname",
+        "cost_of_living_index": 42.3,
+        "rent_index": 10.7,
+        "cost_of_living_plus_rent_index": 28.2,
+        "groceries_index": 51.5,
+        "restaurant_price_index": 39.9,
+        "local_purchasing_power_index": 19.3
+    },
+    {
+        "rank": 82,
+        "country": "Cuba",
+        "cost_of_living_index": 41.8,
+        "rent_index": 11.4,
+        "cost_of_living_plus_rent_index": 28.3,
+        "groceries_index": 41.2,
+        "restaurant_price_index": 26.3,
+        "local_purchasing_power_index": 2.4
+    },
+    {
+        "rank": 83,
+        "country": "Ethiopia",
+        "cost_of_living_index": 41.8,
+        "rent_index": 18.3,
+        "cost_of_living_plus_rent_index": 31.3,
+        "groceries_index": 44.5,
+        "restaurant_price_index": 22.9,
+        "local_purchasing_power_index": 12.5
+    },
+    {
+        "rank": 84,
+        "country": "Lebanon",
+        "cost_of_living_index": 41.7,
+        "rent_index": 14.3,
+        "cost_of_living_plus_rent_index": 29.5,
+        "groceries_index": 34.4,
+        "restaurant_price_index": 44.2,
+        "local_purchasing_power_index": 37.4
+    },
+    {
+        "rank": 85,
+        "country": "Bulgaria",
+        "cost_of_living_index": 41.6,
+        "rent_index": 11.1,
+        "cost_of_living_plus_rent_index": 28.0,
+        "groceries_index": 42.6,
+        "restaurant_price_index": 42.6,
+        "local_purchasing_power_index": 84.1
+    },
+    {
+        "rank": 86,
+        "country": "Argentina",
+        "cost_of_living_index": 41.3,
+        "rent_index": 12.1,
+        "cost_of_living_plus_rent_index": 28.3,
+        "groceries_index": 41.1,
+        "restaurant_price_index": 47.9,
+        "local_purchasing_power_index": 47.5
+    },
+    {
+        "rank": 87,
+        "country": "Armenia",
+        "cost_of_living_index": 40.9,
+        "rent_index": 15.2,
+        "cost_of_living_plus_rent_index": 29.5,
+        "groceries_index": 36.1,
+        "restaurant_price_index": 40.3,
+        "local_purchasing_power_index": 41.4
+    },
+    {
+        "rank": 88,
+        "country": "Cameroon",
+        "cost_of_living_index": 40.7,
+        "rent_index": 19.1,
+        "cost_of_living_plus_rent_index": 31.1,
+        "groceries_index": 37.8,
+        "restaurant_price_index": 45.5,
+        "local_purchasing_power_index": 10.5
+    },
+    {
+        "rank": 89,
+        "country": "Romania",
+        "cost_of_living_index": 40.6,
+        "rent_index": 12.0,
+        "cost_of_living_plus_rent_index": 27.8,
+        "groceries_index": 39.0,
+        "restaurant_price_index": 43.5,
+        "local_purchasing_power_index": 76.8
+    },
+    {
+        "rank": 90,
+        "country": "Guatemala",
+        "cost_of_living_index": 40.4,
+        "rent_index": 16.0,
+        "cost_of_living_plus_rent_index": 29.5,
+        "groceries_index": 45.1,
+        "restaurant_price_index": 38.8,
+        "local_purchasing_power_index": 37.8
+    },
+    {
+        "rank": 91,
+        "country": "El Salvador",
+        "cost_of_living_index": 39.6,
+        "rent_index": 16.6,
+        "cost_of_living_plus_rent_index": 29.4,
+        "groceries_index": 42.5,
+        "restaurant_price_index": 34.4,
+        "local_purchasing_power_index": 32.1
+    },
+    {
+        "rank": 92,
+        "country": "Jordan",
+        "cost_of_living_index": 39.4,
+        "rent_index": 7.9,
+        "cost_of_living_plus_rent_index": 25.3,
+        "groceries_index": 36.3,
+        "restaurant_price_index": 40.7,
+        "local_purchasing_power_index": 54.3
+    },
+    {
+        "rank": 93,
+        "country": "Turkey",
+        "cost_of_living_index": 39.2,
+        "rent_index": 13.3,
+        "cost_of_living_plus_rent_index": 27.6,
+        "groceries_index": 39.1,
+        "restaurant_price_index": 37.1,
+        "local_purchasing_power_index": 72.8
+    },
+    {
+        "rank": 94,
+        "country": "Chile",
+        "cost_of_living_index": 39.0,
+        "rent_index": 11.6,
+        "cost_of_living_plus_rent_index": 26.8,
+        "groceries_index": 42.1,
+        "restaurant_price_index": 39.7,
+        "local_purchasing_power_index": 52.8
+    },
+    {
+        "rank": 95,
+        "country": "Bosnia And Herzegovina",
+        "cost_of_living_index": 38.7,
+        "rent_index": 8.1,
+        "cost_of_living_plus_rent_index": 25.0,
+        "groceries_index": 39.0,
+        "restaurant_price_index": 32.1,
+        "local_purchasing_power_index": 66.9
+    },
+    {
+        "rank": 96,
+        "country": "Mauritius",
+        "cost_of_living_index": 38.3,
+        "rent_index": 10.9,
+        "cost_of_living_plus_rent_index": 26.1,
+        "groceries_index": 41.1,
+        "restaurant_price_index": 32.5,
+        "local_purchasing_power_index": 55.1
+    },
+    {
+        "rank": 97,
+        "country": "Dominican Republic",
+        "cost_of_living_index": 38.2,
+        "rent_index": 14.0,
+        "cost_of_living_plus_rent_index": 27.4,
+        "groceries_index": 38.9,
+        "restaurant_price_index": 35.9,
+        "local_purchasing_power_index": 38.6
+    },
+    {
+        "rank": 98,
+        "country": "Thailand",
+        "cost_of_living_index": 38.0,
+        "rent_index": 13.9,
+        "cost_of_living_plus_rent_index": 27.2,
+        "groceries_index": 44.4,
+        "restaurant_price_index": 25.0,
+        "local_purchasing_power_index": 45.5
+    },
+    {
+        "rank": 99,
+        "country": "Myanmar",
+        "cost_of_living_index": 38.0,
+        "rent_index": 11.1,
+        "cost_of_living_plus_rent_index": 26.0,
+        "groceries_index": 38.2,
+        "restaurant_price_index": 16.3,
+        "local_purchasing_power_index": 19.8
+    },
+    {
+        "rank": 100,
+        "country": "Venezuela",
+        "cost_of_living_index": 37.7,
+        "rent_index": 7.1,
+        "cost_of_living_plus_rent_index": 24.0,
+        "groceries_index": 42.2,
+        "restaurant_price_index": 40.7,
+        "local_purchasing_power_index": 17.4
+    },
+    {
+        "rank": 101,
+        "country": "South Africa",
+        "cost_of_living_index": 37.1,
+        "rent_index": 13.0,
+        "cost_of_living_plus_rent_index": 26.4,
+        "groceries_index": 32.6,
+        "restaurant_price_index": 35.6,
+        "local_purchasing_power_index": 109.2
+    },
+    {
+        "rank": 102,
+        "country": "Mozambique",
+        "cost_of_living_index": 36.9,
+        "rent_index": 12.2,
+        "cost_of_living_plus_rent_index": 25.9,
+        "groceries_index": 34.1,
+        "restaurant_price_index": 35.1,
+        "local_purchasing_power_index": 30.9
+    },
+    {
+        "rank": 103,
+        "country": "Honduras",
+        "cost_of_living_index": 36.6,
+        "rent_index": 12.1,
+        "cost_of_living_plus_rent_index": 25.7,
+        "groceries_index": 39.8,
+        "restaurant_price_index": 34.1,
+        "local_purchasing_power_index": 41.3
+    },
+    {
+        "rank": 104,
+        "country": "Russia",
+        "cost_of_living_index": 36.5,
+        "rent_index": 12.3,
+        "cost_of_living_plus_rent_index": 25.7,
+        "groceries_index": 35.7,
+        "restaurant_price_index": 35.4,
+        "local_purchasing_power_index": 61.6
+    },
+    {
+        "rank": 105,
+        "country": "Namibia",
+        "cost_of_living_index": 36.3,
+        "rent_index": 14.2,
+        "cost_of_living_plus_rent_index": 26.4,
+        "groceries_index": 37.8,
+        "restaurant_price_index": 29.6,
+        "local_purchasing_power_index": 73.4
+    },
+    {
+        "rank": 106,
+        "country": "Zimbabwe",
+        "cost_of_living_index": 35.9,
+        "rent_index": 9.6,
+        "cost_of_living_plus_rent_index": 24.2,
+        "groceries_index": 35.0,
+        "restaurant_price_index": 33.8,
+        "local_purchasing_power_index": 27.6
+    },
+    {
+        "rank": 107,
+        "country": "Moldova",
+        "cost_of_living_index": 35.8,
+        "rent_index": 14.7,
+        "cost_of_living_plus_rent_index": 26.4,
+        "groceries_index": 33.6,
+        "restaurant_price_index": 32.5,
+        "local_purchasing_power_index": 54.1
+    },
+    {
+        "rank": 108,
+        "country": "North Macedonia",
+        "cost_of_living_index": 35.5,
+        "rent_index": 7.9,
+        "cost_of_living_plus_rent_index": 23.2,
+        "groceries_index": 34.9,
+        "restaurant_price_index": 29.1,
+        "local_purchasing_power_index": 64.9
+    },
+    {
+        "rank": 109,
+        "country": "Cambodia",
+        "cost_of_living_index": 34.8,
+        "rent_index": 10.0,
+        "cost_of_living_plus_rent_index": 23.7,
+        "groceries_index": 41.6,
+        "restaurant_price_index": 25.4,
+        "local_purchasing_power_index": 22.7
+    },
+    {
+        "rank": 110,
+        "country": "Fiji",
+        "cost_of_living_index": 34.3,
+        "rent_index": 17.2,
+        "cost_of_living_plus_rent_index": 26.7,
+        "groceries_index": 43.3,
+        "restaurant_price_index": 32.5,
+        "local_purchasing_power_index": 59.9
+    },
+    {
+        "rank": 111,
+        "country": "Nicaragua",
+        "cost_of_living_index": 34.2,
+        "rent_index": 7.9,
+        "cost_of_living_plus_rent_index": 22.5,
+        "groceries_index": 41.6,
+        "restaurant_price_index": 26.0,
+        "local_purchasing_power_index": 26.2
+    },
+    {
+        "rank": 112,
+        "country": "Malaysia",
+        "cost_of_living_index": 34.0,
+        "rent_index": 9.2,
+        "cost_of_living_plus_rent_index": 22.9,
+        "groceries_index": 42.0,
+        "restaurant_price_index": 25.2,
+        "local_purchasing_power_index": 80.1
+    },
+    {
+        "rank": 113,
+        "country": "Ghana",
+        "cost_of_living_index": 33.9,
+        "rent_index": 10.9,
+        "cost_of_living_plus_rent_index": 23.7,
+        "groceries_index": 37.0,
+        "restaurant_price_index": 35.2,
+        "local_purchasing_power_index": 18.1
+    },
+    {
+        "rank": 114,
+        "country": "Sri Lanka",
+        "cost_of_living_index": 33.9,
+        "rent_index": 7.2,
+        "cost_of_living_plus_rent_index": 22.0,
+        "groceries_index": 48.1,
+        "restaurant_price_index": 24.3,
+        "local_purchasing_power_index": 19.0
+    },
+    {
+        "rank": 115,
+        "country": "Peru",
+        "cost_of_living_index": 33.5,
+        "rent_index": 11.3,
+        "cost_of_living_plus_rent_index": 23.6,
+        "groceries_index": 37.7,
+        "restaurant_price_index": 28.3,
+        "local_purchasing_power_index": 48.5
+    },
+    {
+        "rank": 116,
+        "country": "Georgia",
+        "cost_of_living_index": 33.1,
+        "rent_index": 12.7,
+        "cost_of_living_plus_rent_index": 24.0,
+        "groceries_index": 32.3,
+        "restaurant_price_index": 36.2,
+        "local_purchasing_power_index": 43.0
+    },
+    {
+        "rank": 117,
+        "country": "Botswana",
+        "cost_of_living_index": 32.6,
+        "rent_index": 6.6,
+        "cost_of_living_plus_rent_index": 21.0,
+        "groceries_index": 31.7,
+        "restaurant_price_index": 30.2,
+        "local_purchasing_power_index": 78.8
+    },
+    {
+        "rank": 118,
+        "country": "Colombia",
+        "cost_of_living_index": 31.7,
+        "rent_index": 10.9,
+        "cost_of_living_plus_rent_index": 22.4,
+        "groceries_index": 32.8,
+        "restaurant_price_index": 27.0,
+        "local_purchasing_power_index": 39.9
+    },
+    {
+        "rank": 119,
+        "country": "Morocco",
+        "cost_of_living_index": 31.4,
+        "rent_index": 8.3,
+        "cost_of_living_plus_rent_index": 21.1,
+        "groceries_index": 33.0,
+        "restaurant_price_index": 25.0,
+        "local_purchasing_power_index": 45.6
+    },
+    {
+        "rank": 120,
+        "country": "Mongolia",
+        "cost_of_living_index": 31.4,
+        "rent_index": 17.3,
+        "cost_of_living_plus_rent_index": 25.1,
+        "groceries_index": 35.5,
+        "restaurant_price_index": 24.7,
+        "local_purchasing_power_index": 43.0
+    },
+    {
+        "rank": 121,
+        "country": "Ecuador",
+        "cost_of_living_index": 30.9,
+        "rent_index": 8.7,
+        "cost_of_living_plus_rent_index": 21.0,
+        "groceries_index": 33.8,
+        "restaurant_price_index": 27.0,
+        "local_purchasing_power_index": 48.4
+    },
+    {
+        "rank": 122,
+        "country": "Azerbaijan",
+        "cost_of_living_index": 30.7,
+        "rent_index": 9.7,
+        "cost_of_living_plus_rent_index": 21.3,
+        "groceries_index": 29.2,
+        "restaurant_price_index": 35.3,
+        "local_purchasing_power_index": 40.3
+    },
+    {
+        "rank": 123,
+        "country": "Belarus",
+        "cost_of_living_index": 30.5,
+        "rent_index": 10.3,
+        "cost_of_living_plus_rent_index": 21.5,
+        "groceries_index": 30.8,
+        "restaurant_price_index": 33.3,
+        "local_purchasing_power_index": 63.9
+    },
+    {
+        "rank": 124,
+        "country": "China",
+        "cost_of_living_index": 30.5,
+        "rent_index": 10.4,
+        "cost_of_living_plus_rent_index": 21.5,
+        "groceries_index": 34.7,
+        "restaurant_price_index": 21.0,
+        "local_purchasing_power_index": 94.0
+    },
+    {
+        "rank": 125,
+        "country": "Brazil",
+        "cost_of_living_index": 30.1,
+        "rent_index": 8.5,
+        "cost_of_living_plus_rent_index": 20.5,
+        "groceries_index": 30.0,
+        "restaurant_price_index": 26.0,
+        "local_purchasing_power_index": 46.1
+    },
+    {
+        "rank": 126,
+        "country": "Philippines",
+        "cost_of_living_index": 30.1,
+        "rent_index": 7.8,
+        "cost_of_living_plus_rent_index": 20.2,
+        "groceries_index": 35.4,
+        "restaurant_price_index": 19.7,
+        "local_purchasing_power_index": 33.9
+    },
+    {
+        "rank": 127,
+        "country": "Zambia",
+        "cost_of_living_index": 29.9,
+        "rent_index": 12.2,
+        "cost_of_living_plus_rent_index": 22.0,
+        "groceries_index": 30.7,
+        "restaurant_price_index": 23.1,
+        "local_purchasing_power_index": 24.7
+    },
+    {
+        "rank": 128,
+        "country": "Kazakhstan",
+        "cost_of_living_index": 29.8,
+        "rent_index": 10.9,
+        "cost_of_living_plus_rent_index": 21.4,
+        "groceries_index": 30.0,
+        "restaurant_price_index": 31.2,
+        "local_purchasing_power_index": 55.3
+    },
+    {
+        "rank": 129,
+        "country": "Kosovo (Disputed Territory)",
+        "cost_of_living_index": 29.1,
+        "rent_index": 7.6,
+        "cost_of_living_plus_rent_index": 19.5,
+        "groceries_index": 30.8,
+        "restaurant_price_index": 24.2,
+        "local_purchasing_power_index": 60.5
+    },
+    {
+        "rank": 130,
+        "country": "Tunisia",
+        "cost_of_living_index": 29.1,
+        "rent_index": 5.3,
+        "cost_of_living_plus_rent_index": 18.5,
+        "groceries_index": 34.9,
+        "restaurant_price_index": 17.9,
+        "local_purchasing_power_index": 35.8
+    },
+    {
+        "rank": 131,
+        "country": "Kenya",
+        "cost_of_living_index": 28.9,
+        "rent_index": 7.8,
+        "cost_of_living_plus_rent_index": 19.5,
+        "groceries_index": 30.4,
+        "restaurant_price_index": 25.9,
+        "local_purchasing_power_index": 35.9
+    },
+    {
+        "rank": 132,
+        "country": "Paraguay",
+        "cost_of_living_index": 28.5,
+        "rent_index": 10.2,
+        "cost_of_living_plus_rent_index": 20.3,
+        "groceries_index": 27.9,
+        "restaurant_price_index": 26.4,
+        "local_purchasing_power_index": 49.3
+    },
+    {
+        "rank": 133,
+        "country": "Iraq",
+        "cost_of_living_index": 28.4,
+        "rent_index": 7.3,
+        "cost_of_living_plus_rent_index": 19.0,
+        "groceries_index": 28.1,
+        "restaurant_price_index": 25.5,
+        "local_purchasing_power_index": 58.0
+    },
+    {
+        "rank": 134,
+        "country": "Ukraine",
+        "cost_of_living_index": 28.2,
+        "rent_index": 8.2,
+        "cost_of_living_plus_rent_index": 19.2,
+        "groceries_index": 28.8,
+        "restaurant_price_index": 25.4,
+        "local_purchasing_power_index": 50.0
+    },
+    {
+        "rank": 135,
+        "country": "Algeria",
+        "cost_of_living_index": 28.0,
+        "rent_index": 3.5,
+        "cost_of_living_plus_rent_index": 17.1,
+        "groceries_index": 37.2,
+        "restaurant_price_index": 16.5,
+        "local_purchasing_power_index": 36.3
+    },
+    {
+        "rank": 136,
+        "country": "Tajikistan",
+        "cost_of_living_index": 27.9,
+        "rent_index": 9.7,
+        "cost_of_living_plus_rent_index": 19.8,
+        "groceries_index": 35.2,
+        "restaurant_price_index": 20.0,
+        "local_purchasing_power_index": 39.5
+    },
+    {
+        "rank": 137,
+        "country": "Nigeria",
+        "cost_of_living_index": 27.7,
+        "rent_index": 22.8,
+        "cost_of_living_plus_rent_index": 25.5,
+        "groceries_index": 31.4,
+        "restaurant_price_index": 21.0,
+        "local_purchasing_power_index": 8.3
+    },
+    {
+        "rank": 138,
+        "country": "Uzbekistan",
+        "cost_of_living_index": 27.3,
+        "rent_index": 12.2,
+        "cost_of_living_plus_rent_index": 20.6,
+        "groceries_index": 30.1,
+        "restaurant_price_index": 23.0,
+        "local_purchasing_power_index": 47.8
+    },
+    {
+        "rank": 139,
+        "country": "Bolivia",
+        "cost_of_living_index": 27.3,
+        "rent_index": 8.6,
+        "cost_of_living_plus_rent_index": 19.0,
+        "groceries_index": 28.4,
+        "restaurant_price_index": 22.2,
+        "local_purchasing_power_index": 43.6
+    },
+    {
+        "rank": 140,
+        "country": "Kyrgyzstan",
+        "cost_of_living_index": 27.3,
+        "rent_index": 12.0,
+        "cost_of_living_plus_rent_index": 20.4,
+        "groceries_index": 27.6,
+        "restaurant_price_index": 23.6,
+        "local_purchasing_power_index": 40.6
+    },
+    {
+        "rank": 141,
+        "country": "Uganda",
+        "cost_of_living_index": 27.0,
+        "rent_index": 10.5,
+        "cost_of_living_plus_rent_index": 19.6,
+        "groceries_index": 29.1,
+        "restaurant_price_index": 25.1,
+        "local_purchasing_power_index": 19.6
+    },
+    {
+        "rank": 142,
+        "country": "Tanzania",
+        "cost_of_living_index": 26.6,
+        "rent_index": 9.0,
+        "cost_of_living_plus_rent_index": 18.8,
+        "groceries_index": 26.6,
+        "restaurant_price_index": 21.3,
+        "local_purchasing_power_index": 26.8
+    },
+    {
+        "rank": 143,
+        "country": "Vietnam",
+        "cost_of_living_index": 26.4,
+        "rent_index": 9.9,
+        "cost_of_living_plus_rent_index": 19.1,
+        "groceries_index": 31.8,
+        "restaurant_price_index": 15.6,
+        "local_purchasing_power_index": 42.5
+    },
+    {
+        "rank": 144,
+        "country": "Indonesia",
+        "cost_of_living_index": 26.1,
+        "rent_index": 9.1,
+        "cost_of_living_plus_rent_index": 18.5,
+        "groceries_index": 33.6,
+        "restaurant_price_index": 15.3,
+        "local_purchasing_power_index": 29.3
+    },
+    {
+        "rank": 145,
+        "country": "Syria",
+        "cost_of_living_index": 25.0,
+        "rent_index": 5.1,
+        "cost_of_living_plus_rent_index": 16.1,
+        "groceries_index": 27.1,
+        "restaurant_price_index": 20.1,
+        "local_purchasing_power_index": 6.2
+    },
+    {
+        "rank": 146,
+        "country": "Rwanda",
+        "cost_of_living_index": 25.0,
+        "rent_index": 12.4,
+        "cost_of_living_plus_rent_index": 19.4,
+        "groceries_index": 23.5,
+        "restaurant_price_index": 21.9,
+        "local_purchasing_power_index": 26.7
+    },
+    {
+        "rank": 147,
+        "country": "Iran",
+        "cost_of_living_index": 22.8,
+        "rent_index": 8.0,
+        "cost_of_living_plus_rent_index": 16.2,
+        "groceries_index": 20.7,
+        "restaurant_price_index": 16.2,
+        "local_purchasing_power_index": 30.3
+    },
+    {
+        "rank": 148,
+        "country": "Bangladesh",
+        "cost_of_living_index": 22.8,
+        "rent_index": 2.6,
+        "cost_of_living_plus_rent_index": 13.8,
+        "groceries_index": 26.8,
+        "restaurant_price_index": 17.5,
+        "local_purchasing_power_index": 34.6
+    },
+    {
+        "rank": 149,
+        "country": "Nepal",
+        "cost_of_living_index": 22.6,
+        "rent_index": 2.9,
+        "cost_of_living_plus_rent_index": 13.8,
+        "groceries_index": 23.2,
+        "restaurant_price_index": 17.4,
+        "local_purchasing_power_index": 29.4
+    },
+    {
+        "rank": 150,
+        "country": "Madagascar",
+        "cost_of_living_index": 22.5,
+        "rent_index": 7.4,
+        "cost_of_living_plus_rent_index": 15.8,
+        "groceries_index": 23.8,
+        "restaurant_price_index": 15.4,
+        "local_purchasing_power_index": 13.7
+    },
+    {
+        "rank": 151,
+        "country": "Egypt",
+        "cost_of_living_index": 21.6,
+        "rent_index": 4.0,
+        "cost_of_living_plus_rent_index": 13.8,
+        "groceries_index": 22.2,
+        "restaurant_price_index": 20.1,
+        "local_purchasing_power_index": 21.8
+    },
+    {
+        "rank": 152,
+        "country": "Afghanistan",
+        "cost_of_living_index": 21.1,
+        "rent_index": 2.3,
+        "cost_of_living_plus_rent_index": 12.7,
+        "groceries_index": 18.2,
+        "restaurant_price_index": 15.1,
+        "local_purchasing_power_index": 40.6
+    },
+    {
+        "rank": 153,
+        "country": "Pakistan",
+        "cost_of_living_index": 19.6,
+        "rent_index": 3.4,
+        "cost_of_living_plus_rent_index": 12.4,
+        "groceries_index": 18.2,
+        "restaurant_price_index": 17.2,
+        "local_purchasing_power_index": 29.5
+    },
+    {
+        "rank": 154,
+        "country": "India",
+        "cost_of_living_index": 18.9,
+        "rent_index": 4.3,
+        "cost_of_living_plus_rent_index": 12.4,
+        "groceries_index": 21.6,
+        "restaurant_price_index": 15.6,
+        "local_purchasing_power_index": 76.4
+    },
+    {
+        "rank": 155,
+        "country": "Libya",
+        "cost_of_living_index": 18.3,
+        "rent_index": 4.9,
+        "cost_of_living_plus_rent_index": 12.3,
+        "groceries_index": 22.8,
+        "restaurant_price_index": 12.4,
+        "local_purchasing_power_index": 51.1
+    }
+]
