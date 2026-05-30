@@ -2,7 +2,7 @@ export type Lang = 'ne' | 'en'
 
 export const translations: Record<Lang, Record<string, string>> = {
   ne: {
-    'app.name': 'द ब्रिज',
+    'app.name': 'Pardesi',
     'app.tagline': 'आप्रवासी कामदारहरूको सुरक्षा र सत्यता इन्जिन',
 
     'nav.dashboard': 'ड्यासबोर्ड',
@@ -11,7 +11,7 @@ export const translations: Record<Lang, Record<string, string>> = {
 
     'hero.title': 'आप्रवासी कामदारले सबै कुरा पछाडि छोड्नु अघि,',
     'hero.title.em': 'उनीहरू सत्यको हकदार छन्।',
-    'hero.sub': 'द ब्रिज नेपाली आप्रवासी कामदारहरूको लागि सुरक्षा र सत्यता इन्जिन हो। यसले भर्नाकर्ता, गन्तव्य, तलब र रेमिट्यान्स मार्गहरूको बारेमा प्रमाणित डेटा प्रदान गर्दछ।',
+    'hero.sub': 'Pardesi नेपाली आप्रवासी कामदारहरूको लागि सुरक्षा र सत्यता इन्जिन हो। यसले भर्नाकर्ता, गन्तव्य, तलब र रेमिट्यान्स मार्गहरूको बारेमा प्रमाणित डेटा प्रदान गर्दछ।',
     'hero.view.dashboard': 'ड्यासबोर्ड हेर्नुहोस्',
     'hero.learn.more': 'थप जान्नुहोस्',
 
@@ -62,7 +62,7 @@ export const translations: Record<Lang, Record<string, string>> = {
   },
 
   en: {
-    'app.name': 'The Bridge',
+    'app.name': 'Pardesi',
     'app.tagline': 'Migrant Worker Safety & Truth Engine',
 
     'nav.dashboard': 'Dashboard',
@@ -71,7 +71,7 @@ export const translations: Record<Lang, Record<string, string>> = {
 
     'hero.title': 'Before a migrant worker leaves everything behind,',
     'hero.title.em': 'they deserve the truth.',
-    'hero.sub': 'The Bridge is a safety and truth engine for Nepali migrant workers. It surfaces verified data about recruiters, destinations, wages, and remittance routes.',
+    'hero.sub': 'Pardesi is a safety and truth engine for Nepali migrant workers. It surfaces verified data about recruiters, destinations, wages, and remittance routes.',
     'hero.view.dashboard': 'View Dashboard',
     'hero.learn.more': 'Learn more',
 
@@ -94,7 +94,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'check.recruiter.placeholder': 'e.g. Himalaya Manpower',
     'check.destination': 'Destination Country',
     'check.destination.placeholder': 'Select a country',
-    'check.wage': 'Promised Wage (NPR)',
+    'check.wage': 'Promised Wage (रु)',
     'check.wage.placeholder': 'e.g. 45000',
     'check.btn': 'Check Now',
     'check.btn.loading': 'Checking…',

@@ -66,8 +66,8 @@ export default function WorldMapDashboard({
       if (!d) continue
       const p = document.createElementNS('http://www.w3.org/2000/svg', 'path')
       p.setAttribute('d', d)
-      p.setAttribute('fill', '#1a1a30')
-      p.setAttribute('stroke', '#2a2a48')
+      p.setAttribute('fill', '#242220')
+      p.setAttribute('stroke', '#3a3732')
       p.setAttribute('stroke-width', '0.5')
       g.appendChild(p)
     }
@@ -90,8 +90,8 @@ export default function WorldMapDashboard({
 
         {/* Nepal origin marker */}
         <g transform={`translate(${nx},${ny})`}>
-          <circle cx={0} cy={0} r={5} fill="#C41E3A" />
-          <circle cx={0} cy={0} r={10} fill="none" stroke="#C41E3A" strokeWidth="1.5" opacity="0.35" />
+          <circle cx={0} cy={0} r={5} fill="#D4A04A" />
+          <circle cx={0} cy={0} r={10} fill="none" stroke="#D4A04A" strokeWidth="1.5" opacity="0.35" />
         </g>
       </svg>
 

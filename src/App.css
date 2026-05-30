@@ -1,3 +1,22 @@
+:root {
+  --bg-page:     #161512;
+  --bg-card:     #242220;
+  --bg-elevated: #2d2a26;
+  --border:      #3a3732;
+  --border-light:#4a4742;
+  --accent:      #D4A04A;
+  --accent-hover:#C08E38;
+  --red:         #D4534A;
+  --red-bg:      rgba(212, 83, 74, 0.12);
+  --green:       #5A9E3E;
+  --green-bg:    rgba(90, 158, 62, 0.12);
+  --amber:       #D4A04A;
+  --amber-bg:    rgba(212, 160, 74, 0.12);
+  --text:        #EDE8E0;
+  --text-mid:    #9C968E;
+  --text-dim:    #6B6760;
+}
+
 *,
 *::before,
 *::after {
@@ -16,8 +35,8 @@ body {
     Roboto, 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #0d0d1a;
-  color: #e8e8f0;
+  background: var(--bg-page);
+  color: var(--text);
 }
 
 /* ── Language Toggle ── */
@@ -26,22 +45,22 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid #3a3a58;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 6px 12px;
   cursor: pointer;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
-  color: #a0a0b8;
+  color: var(--text-mid);
   transition: border-color 0.15s ease, background 0.15s ease;
   flex-shrink: 0;
 }
 
 .lang-toggle:hover {
-  border-color: #707088;
-  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .lang-opt {
@@ -51,11 +70,11 @@ body {
 }
 
 .lang-opt--active {
-  color: #e8e8f0;
-  background: #C41E3A;
+  color: #1a1815;
+  background: var(--accent);
 }
 
 .lang-divider {
-  color: #555570;
+  color: var(--text-dim);
   font-size: 11px;
 }
