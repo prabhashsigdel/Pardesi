@@ -199,4 +199,4 @@ All AI-generated code was reviewed, tested, and validated to ensure accuracy and
 
 Built for **DataForGood Nepal Hackathon 2026** — Track 9: Migrant Workers & Remittance Economy
 
-Team: [Your team name here]
+Team: [PPK]
