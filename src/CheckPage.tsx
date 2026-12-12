@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import AppHeader from './AppHeader'
 import { useLanguage } from './i18n/LanguageContext'
 import { getAllDestinations, findDestination, getDeathsByCountry, getCountryAvgSalary, getCountryMetrics, realityCheck, type AgencyEntry, type RealityCheckResult } from './data/loadData'
@@ -450,7 +451,7 @@ export default function CheckPage() {
                             : `${destObj.name}: ${destObj.deathsPer1000} reported deaths per 1,000 Nepali workers sent (Foreign Employment Board data)${destObj.lowConfidence ? ', based on few cases' : ''}. Safety score: ${destObj.score}/100 (0=risky, 100=safer)`)}
                       {destObj && (
                         <div style={{ marginTop: 8 }}>
-                          <a className="cp-event-source" href={`/country/${destObj.flag}`}>{lang === 'ne' ? 'यो देशको वर्षौंको प्रवृत्ति हेर्नुहोस् →' : "See this country's trends over the years →"}</a>
+                          <Link className="cp-event-source" to={`/country/${destObj.flag}`}>{lang === 'ne' ? 'यो देशको वर्षौंको प्रवृत्ति हेर्नुहोस् →' : "See this country's trends over the years →"}</Link>
                         </div>
                       )}
                       {destMetrics?.costOfLivingIndex && (

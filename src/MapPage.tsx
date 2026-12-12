@@ -7,7 +7,7 @@ function MapPage() {
     <div className="map-page">
       <AppHeader current="map" />
       <div className="map-full">
-        <WorldMapDashboard />
+        <WorldMapDashboard interactive />
       </div>
     </div>
   )

@@ -7,12 +7,11 @@
 }
 
 .app-header-inner {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 40px;
   height: 64px;
 }
 
@@ -50,6 +49,9 @@
 }
 
 .app-nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -203,6 +205,11 @@
 }
 
 /* ── Responsive ── */
+
+@media (max-width: 1180px) {
+  .app-brand-sub { display: none; }
+  .app-header-inner { padding: 0 24px; }
+}
 
 @media (max-width: 900px) {
   .app-nav {

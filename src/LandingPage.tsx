@@ -57,7 +57,7 @@ function LandingPage() {
         <div className="lp-nav-right">
           <LangToggle />
           <ThemeToggle />
-          <Link to="/check" className="lp-nav-cta">{lang === 'ne' ? 'जाँच गर्नुहोस् →' : 'Check your plan →'}</Link>
+          <Link to="/dashboard" className="lp-nav-cta">{lang === 'ne' ? 'अन्वेषण गर्नुहोस् →' : 'Explore →'}</Link>
         </div>
       </nav>
 
@@ -65,10 +65,6 @@ function LandingPage() {
       <section className="lp-hero">
         <div className="lp-hero-bg" />
         <div className="lp-hero-inner">
-          <div className="lp-hero-eyebrow">
-            DataForGood Nepal · Track 9 · Migrant Worker Safety
-          </div>
-
           <div>
             <h1 className="lp-hero-title">
               {lang === 'ne' ? 'जानुअघि' : 'Know the'} <span className="lp-hero-highlight">{lang === 'ne' ? 'सत्य' : 'truth'}</span><br />
@@ -84,9 +80,8 @@ function LandingPage() {
           </p>
 
           <div className="lp-hero-actions">
-            <Link to="/check" className="lp-btn-primary">
-              {lang === 'ne' ? 'जाँच गर्नुहोस्' : 'Check your plan'}
-              <span className="lp-btn-np">· {lang === 'ne' ? 'जाँच गर्नुस्' : 'free'}</span>
+            <Link to="/dashboard" className="lp-btn-primary">
+              {lang === 'ne' ? 'अन्वेषण गर्नुहोस्' : 'Explore'}
             </Link>
             <a href="#how" className="lp-btn-ghost">{lang === 'ne' ? 'कसरी काम गर्छ हेर्नुहोस्' : 'See how it works'}</a>
           </div>
@@ -290,6 +285,7 @@ function LandingPage() {
           <div className="lp-section-label fade-up" style={{ textAlign: 'center' }}>{lang === 'ne' ? 'विश्वव्यापी पहुँच' : 'Global reach'}</div>
           <div className="lp-section-title fade-up" style={{ textAlign: 'center', marginBottom: 12 }}>{lang === 'ne' ? 'नेपाली आप्रवासीहरू ' : 'Nepali migrants go '}<strong>{lang === 'ne' ? 'जतासुकै जान्छन्।' : 'everywhere.'}</strong></div>
           <p className="lp-map-sub">{lang === 'ne' ? 'Pardesi ले उनीहरूलाई प्रमाणित डेटासँग जोड्दछ — जहाँसुकै गए पनि।' : 'Pardesi connects them with verified data — wherever they go.'}</p>
+          <Link to="/map" className="lp-map-open">{lang === 'ne' ? 'पूरा नक्सा खोल्नुहोस् →' : 'Open the full map →'}</Link>
           <div className="lp-map-wrapper">
             <WorldMapDashboard />
           </div>
@@ -332,9 +328,8 @@ function LandingPage() {
         <h2 className="lp-section-title fade-up" style={{ marginBottom: 0, maxWidth: 600 }}>{lang === 'ne' ? 'तपाईंको दलालले आफ्नो अनुसन्धान गरिसकेको छ। ' : 'Your broker has already done his research. '}<strong>{lang === 'ne' ? 'अब तपाईं गर्नुहोस्।' : 'Now do yours.'}</strong></h2>
         <p className="fade-up">{lang === 'ne' ? 'नि:शुल्क, लगइन छैन, ६० सेकेन्ड लाग्छ। हामी तपाईंको एजेन्सी, गन्तव्य र प्रतिज्ञा गरिएको तलब जाँच गर्छौं — र सत्य बताउँछौं।' : 'Free, no login, takes 60 seconds. We check your agency, your destination, and your promised wage — and tell you the truth.'}</p>
         <div className="lp-cta-actions fade-up">
-          <Link to="/check" className="lp-btn-primary" style={{ fontSize: 16, padding: '16px 32px' }}>
-            {lang === 'ne' ? 'अहिले जाँच गर्नुहोस्' : 'Check your plan now'}
-            <span className="lp-btn-np">· {lang === 'ne' ? 'जाँच गर्नुस्' : 'free'}</span>
+          <Link to="/dashboard" className="lp-btn-primary" style={{ fontSize: 16, padding: '16px 32px' }}>
+            {lang === 'ne' ? 'Pardesi अन्वेषण गर्नुहोस्' : 'Explore Pardesi'}
           </Link>
         </div>
         <div className="fade-up" style={{ fontSize: 12, color: '#9C9A92', marginTop: -8 }}>

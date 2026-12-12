@@ -42,7 +42,8 @@
 
 
 .lp a { text-decoration: none; color: inherit; }
-.lp * { box-sizing: border-box; margin: 0; padding: 0; }
+/* zero-specificity reset so shared components (map, toggles) keep their own spacing */
+:where(.lp) * { box-sizing: border-box; margin: 0; padding: 0; }
 
 /* ── NAV ── */
 
@@ -82,7 +83,11 @@
 
 
 .lp-nav-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
+  align-items: center;
   gap: 28px;
 }
 
@@ -162,19 +167,6 @@ a.lp-nav-cta:hover { opacity: 0.88; }
   gap: 28px;
 }
 
-.lp-hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 6px 14px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-mid);
-  letter-spacing: 0.3px;
-}
 
 
 @keyframes lpGlow {
@@ -246,11 +238,6 @@ a.lp-btn-primary {
 a.lp-btn-primary:hover  { opacity: 0.85; }
 a.lp-btn-primary:active { transform: scale(0.98); }
 
-.lp-btn-np {
-  font-weight: 400;
-  font-size: 13px;
-  opacity: 0.6;
-}
 
 a.lp-btn-ghost {
   background: transparent;
@@ -625,6 +612,14 @@ a.lp-btn-ghost:hover { border-color: var(--text); color: var(--text) !important;
   padding: 0 20px;
   text-align: center;
 }
+
+a.lp-map-open {
+  margin: -16px 0 28px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--amber) !important;
+}
+a.lp-map-open:hover { text-decoration: underline; }
 
 .lp-map-wrapper {
   width: 100%;
