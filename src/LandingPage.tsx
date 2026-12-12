@@ -41,14 +41,14 @@ function LandingPage() {
     <div className="lp">
       {/* ── NAV ── */}
       <nav className="lp-navbar">
-        <div className="lp-nav-brand">
+        <Link to="/" className="lp-nav-brand" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           <div className="lp-logo-mark">
             <svg viewBox="0 0 20 20" fill="none">
               <path d="M2 15 Q6 5 10 10 Q14 15 18 5" stroke="#D4A04A" strokeWidth="2.5" strokeLinecap="round"/>
             </svg>
           </div>
           {t('app.name')}
-        </div>
+        </Link>
         <div className="lp-nav-center">
           <a className="lp-nav-link" href="#how">{t('how.it.works')}</a>
           <a className="lp-nav-link" href="#features">{lang === 'ne' ? 'सुविधाहरू' : 'Features'}</a>
