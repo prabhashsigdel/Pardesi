@@ -12,6 +12,7 @@ from datetime import date
 
 import pandas as pd
 
+from pipeline.clean.agencies import NOT_RECRUITING, agency_tier
 from pipeline.paths import APP_DATA_DIR
 
 OUT_DIR = APP_DATA_DIR / "pipeline"
@@ -76,6 +77,45 @@ def build_national(national_approvals: pd.DataFrame, new_approvals: pd.DataFrame
     return {"approvals": sorted(approvals, key=lambda r: r["fiscal_year"]), "deaths": deaths}
 
 
+EVENT_FIELDS = ["source_id", "date", "action", "tier", "reason", "match"]
+SOURCE_FIELDS = ["date", "kind", "authority", "outlet", "title", "url"]
+AGENCY_FIELDS = ["permit_no", "name", "district", "address", "telephone", "website", "status"]
+
+
+def _events_payload(group: pd.DataFrame) -> list[dict]:
+    group = group.sort_values("date", ascending=False)
+    return [{f: row[f] for f in EVENT_FIELDS} for _, row in group.iterrows()]
+
+
+def build_agencies(registry: pd.DataFrame, events: pd.DataFrame, snapshot: str) -> dict:
+    """Every registered agency with its status, history and tier, plus unregistered names from reports."""
+    by_serial = {s: g for s, g in events[events.serial.notna()].groupby("serial")}
+    agencies = []
+    for _, row in registry.sort_values("name").iterrows():
+        history = by_serial.get(row.serial)
+        event_list = _events_payload(history) if history is not None else []
+        agencies.append({
+            **{f: row[f] for f in AGENCY_FIELDS},
+            "in_register": True,
+            "can_recruit": row.status not in NOT_RECRUITING,
+            "tier": agency_tier(row.status, [e["tier"] for e in event_list]),
+            "events": event_list,
+        })
+    unmatched = events[events.serial.isna()]
+    for name, group in unmatched.groupby("agency_name"):
+        event_list = _events_payload(group)
+        agencies.append({
+            "permit_no": "", "name": name, "district": "", "address": "", "telephone": "", "website": "",
+            "status": "Not in register", "in_register": False, "can_recruit": False,
+            "tier": agency_tier("", [e["tier"] for e in event_list]),
+            "events": event_list,
+        })
+    used = events.drop_duplicates("source_id").set_index("source_id")
+    sources = {sid: {f: row[f] for f in SOURCE_FIELDS} for sid, row in used.iterrows()}
+    return {"register_date": snapshot, "register_url": "https://foreignjob.dofe.gov.np/Home/RecruitmentAgency",
+            "recent_years": 5, "sources": sources, "agencies": agencies}
+
+
 def build_metadata(sources: list[str]) -> dict:
     return {"built": date.today().isoformat(), "sources": sorted(sources), "caveats": CAVEATS}
 
@@ -86,7 +126,7 @@ def write_json(name: str, payload) -> None:
     (OUT_DIR / name).write_text(text + "\n", encoding="utf-8")
 
 
-def build_all(tables: dict[str, pd.DataFrame], countries: pd.DataFrame) -> list[str]:
+def build_all(tables: dict[str, pd.DataFrame], countries: pd.DataFrame, agencies: dict | None = None) -> list[str]:
     """Write every app file; return the file names written."""
     sources = set()
     for key in ("approvals_raw", "deaths_raw", "returnees_raw", "national_approvals", "deaths_national"):
@@ -97,6 +137,8 @@ def build_all(tables: dict[str, pd.DataFrame], countries: pd.DataFrame) -> list[
         "national.json": build_national(tables["national_approvals"], tables["new_approvals"], tables["deaths_national"]),
         "metadata.json": build_metadata(list(sources)),
     }
+    if agencies is not None:
+        files["agencies.json"] = agencies
     for name, payload in files.items():
         write_json(name, payload)
     return list(files)

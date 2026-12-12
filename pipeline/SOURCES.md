@@ -92,5 +92,44 @@ Extracted by `pipeline/extract/returnees.py`, 2020/21 to 2023/24 by sex and coun
 
 - Labour approvals by country for 2024/25, 2025/26
 - World Bank Remittance Prices Worldwide, ILOSTAT, conflict data
-- Agency actions (DoFE notices, tribunal cases) and news articles
-- The agency registry snapshot from the hackathon repo (`src/data/active-notactive.csv`)
+- More agency actions: older DoFE notices (the 2083-04-19 notice is scanned and needs OCR), tribunal verdicts, more news reports
+
+## Recruitment agencies
+
+### Register (official status)
+- `raw/dofe/agency_registry_<date>.json`: DoFE's public register of licensed agencies, fetched by
+  `python -m pipeline.fetch.agency_registry` from the same endpoint the search page at
+  https://foreignjob.dofe.gov.np/Home/RecruitmentAgency uses (one request; the site has no robots.txt).
+  1,783 agencies on 2026-12-12: 1,122 Active, 583 Blocked, 47 Deactivated (renewal expired), 30 Inactive, 1 Suspended.
+- The licence serial (the number before the first "/") is unique, so it is the key for matching.
+- "Blocked": in July 2024 DoFE blocked 584 previously registered agencies from sending workers
+  ([Republica, 2024-07-11](https://myrepublica.nagariknetwork.com/news/dofe-halts-584-manpower-companies-for-false-promises-to-youth)).
+  The app says only what the register says: the licence is blocked and the agency may not send workers.
+- The hackathon's `blacklisted_agencies.csv` (580 names marked "BLACKLISTED", source "DOFE Nepal / sajhajobs.com")
+  is not used: 486 of its names are simply "Blocked" in the register, 92 match no register entry and one is Active.
+  Calling them a blacklist overstated what DoFE published.
+
+### Official actions and news (`reference/agency_action_sources.csv`, `reference/agency_actions_manual.csv`)
+| Source | Date | What | How it is read |
+|---|---|---|---|
+| DoFE notice 2083-03-26 BS ([link](https://dofe.gov.np/content/271/notice-of-action/), `raw/dofe/notices/notice_2083_03_26_action.pdf`) | 2026-07-10 | 156 agencies warned (flew workers out via India without approval), 433 warned (did not send flight records; heading says 434, table lists 433), 8 fined Rs 50,000 (second offence) | parts 1-2 by `extract/agency_notices.py`; the 8 fines transcribed, test checks each licence number is in the PDF |
+| Republica | 2023-08-10 | Licences of Deluxe HR Solution and D. Square Group Manpower revoked for not compensating 17 workers | manual |
+| Republica via CESLAM | 2014-02-17 | Licences of 8 agencies scrapped for breaching the Act | manual |
+| Republica | 2021-02-26 | Operator of Bheri Overseas Manpower arrested; DoFE said ~150 refund complaints | manual, "possible" match only |
+| The Himalayan Times | 2016-06-18 | 23 agencies named as having complaints lodged at DoFE | manual, news tier (complaints are not findings) |
+
+Not included, on purpose:
+- The 2026 Malaysia dispute (DoFE arrest warrants for operators of the 25 agencies Malaysia selected). It is an
+  open political dispute between two governments about the selection itself, not a finding that those agencies harmed workers.
+- `raw/dofe/notices/notice_2083_04_19_action_scanned.pdf` (2026-08-04): scanned, needs OCR first.
+
+### Matching and tiers (`clean/agencies.py`)
+- Match by licence number; else exact name if only one register entry has it and its licence was issued before
+  the event (a 2014 company can share a name with a later, unrelated one); else a reviewed entry in
+  `reference/agency_name_matches.csv` ("spelling_variant" or "possible"). Fuzzy matching is never automatic.
+- Severity: licence cancelled = serious; fine or operator arrested = moderate; official warning = minor; news = news.
+- Tier per event: serious in the last 5 years = high, older = caution; moderate recent = caution, older = note;
+  minor and news = note ("be careful"). A "possible" name match is never more than note.
+- Agency tier = worst event tier, and "high" if the register says Blocked or Suspended.
+- Wording check in `validate.py`: our event text may not contain fraud/scam/cheat/blacklist/criminal words.
+  News links in the app show outlet and date, not the outlet's headline.

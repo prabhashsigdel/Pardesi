@@ -81,8 +81,8 @@ function LandingPage() {
 
           <p className="lp-hero-sub">
             {lang === 'ne'
-              ? 'तपाईंको दलालले तपाईंलाई विश्वास गर्न चाहन्छ। हामी तपाईंलाई त्यो डेटा दिन्छौं जुन उसले तपाईंलाई देखाउन चाहँदैन — एजेन्सी धोखाधडी, वास्तविक तलब, गन्तव्य सुरक्षा स्कोर, र पैसा पठाउने सबैभन्दा सस्तो तरिका।'
-              : 'Your broker wants you to trust him. We give you the data he doesn\'t want you to see — agency fraud records, real wages, destination safety scores, and the cheapest way to send money home.'}
+              ? 'तपाईंको दलालले तपाईंलाई विश्वास गर्न चाहन्छ। हामी तपाईंलाई त्यो डेटा दिन्छौं जुन उसले तपाईंलाई देखाउन चाहँदैन — एजेन्सीको इजाजत र कारबाहीको रेकर्ड, वास्तविक तलब, गन्तव्य सुरक्षा स्कोर, र पैसा पठाउने सबैभन्दा सस्तो तरिका।'
+              : 'Your broker wants you to trust him. We give you the data he doesn\'t want you to see — agency licence and action records, real wages, destination safety scores, and the cheapest way to send money home.'}
           </p>
 
           <div className="lp-hero-actions">
@@ -99,8 +99,8 @@ function LandingPage() {
               <div className="lp-stat-l">{lang === 'ne' ? 'गत वर्ष नेपाली फर्किएनन्' : 'Nepalis didn\'t come home last year'}</div>
             </div>
             <div className="lp-stat-cell">
-              <div className="lp-stat-n amber">580</div>
-              <div className="lp-stat-l">{lang === 'ne' ? '२०२४ मा DoFE द्वारा निलम्बित एजेन्सी' : 'agencies suspended by DoFE in 2024'}</div>
+              <div className="lp-stat-n amber">{agencyStats.notRecruiting.toLocaleString()}</div>
+              <div className="lp-stat-l">{lang === 'ne' ? 'DoFE दर्ता अनुसार कामदार पठाउन नपाउने एजेन्सी' : 'agencies not allowed to send workers (DoFE register)'}</div>
             </div>
             <div className="lp-stat-cell">
               <div className="lp-stat-n amber">रु 80K</div>
@@ -178,7 +178,7 @@ function LandingPage() {
               </div>
               <div className="lp-how-item-title">{lang === 'ne' ? 'तपाईं सत्य जान्नुहुन्छ' : 'You get the truth'}</div>
               <div className="lp-how-item-np">{lang === 'ne' ? 'सत्य जान्नुस्' : 'Get the truth'}</div>
-              <div className="lp-how-item-desc">{lang === 'ne' ? 'सुरक्षा स्कोर, धोखाधडी फ्ल्याग, वास्तविक तलब बनाम प्रतिज्ञा गरिएको, आवश्यक भए सुरक्षित विकल्पहरू।' : 'Safety score, fraud flags, real wage vs what you were promised, safer alternatives if needed.'}</div>
+              <div className="lp-how-item-desc">{lang === 'ne' ? 'सुरक्षा स्कोर, चेतावनी संकेत, वास्तविक तलब बनाम प्रतिज्ञा गरिएको, आवश्यक भए सुरक्षित विकल्पहरू।' : 'Safety score, warning flags, real wage vs what you were promised, safer alternatives if needed.'}</div>
             </div>
           </div>
         </div>
@@ -206,8 +206,8 @@ function LandingPage() {
               <div className="lp-problem-icon">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
             </div>
-              <div><div className="lp-problem-row-title">{lang === 'ne' ? 'धोखाधडी एजेन्सी' : 'Fraudulent agency'}</div><div className="lp-problem-row-desc">{lang === 'ne' ? 'रामको एजेन्सी DoFE कालोसूचीमा छ।' : 'Ram\'s agency is on the DoFE blacklist.'}</div></div>
-              <div className="lp-val-red">{lang === 'ne' ? 'निलम्बित' : 'Suspended'}</div>
+              <div><div className="lp-problem-row-title">{lang === 'ne' ? 'इजाजतपत्र रोकिएको एजेन्सी' : 'Agency licence blocked'}</div><div className="lp-problem-row-desc">{lang === 'ne' ? 'रामको एजेन्सीको इजाजतपत्र DoFE ले रोकेको छ।' : 'DoFE has blocked the licence of Ram\'s agency.'}</div></div>
+              <div className="lp-val-red">{lang === 'ne' ? 'रोकिएको' : 'Blocked'}</div>
             </div>
             <div className="lp-problem-row">
               <div className="lp-problem-icon">
@@ -245,8 +245,8 @@ function LandingPage() {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E24B4A" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
               </div>
               <div className="lp-feature-tag" style={{ background: '#FCEBEB', color: '#E24B4A' }}>{lang === 'ne' ? 'जानुअघि' : 'Before you leave'}</div>
-              <div className="lp-feature-title">{lang === 'ne' ? 'एजेन्सी धोखाधडी जाँच' : 'Agency fraud check'}</div>
-              <div className="lp-feature-desc">{lang === 'ne' ? 'तपाईंको एजेन्सी DoFE रजिस्ट्री विरुद्ध जाँच गर्छ, उजुरी, निलम्बन र शुल्क उल्लङ्घन फ्ल्याग गर्छ।' : 'Checks your agency against the DoFE registry, flags complaints, suspensions, and fee violations.'}</div>
+              <div className="lp-feature-title">{lang === 'ne' ? 'एजेन्सी इजाजत र रेकर्ड जाँच' : 'Agency licence and record check'}</div>
+              <div className="lp-feature-desc">{lang === 'ne' ? 'तपाईंको एजेन्सीको इजाजत DoFE दर्तामा जाँच गर्छ, र मितिसहित DoFE का कारबाही र समाचार स्रोतसहित देखाउँछ।' : 'Checks your agency\'s licence in the DoFE register and lists dated DoFE actions and news reports, each with its source.'}</div>
             </div>
             <div className="lp-feature-card fade-up">
               <div className="lp-feature-icon" style={{ background: '#FAEEDA' }}>

@@ -1,4 +1,5 @@
 import { parseCsv as parseCsvText } from './csv'
+import { agencies, agencyScore, agencyStats, findAgency, statusText, suggestAgencies, type Agency } from './agencies'
 import {
   LATEST_YEAR,
   deathRate,
@@ -13,30 +14,10 @@ import {
 } from './pipelineData'
 
 import deathsCsv from './worker_deaths/deaths_by_cause_destination_2021_22.csv?raw'
-import blacklistedCsv from './blacklisted_agencies.csv?raw'
 import remittanceCsv from './remittance/remittance_costs_nepal_corridors.csv?raw'
 import wagesCsv from './wages_by_country_clean.csv?raw'
 
-import activeJson from './active.json'
-import suspendedJson from './suspended.json'
-import blockedDadtaJson from './blocked_dadta.json'
-import brokerNames from './listofbroker.json'
-
-import inactiveRaw from './inactive.json?raw'
 import costOfLivingData from './cost_of_living_index_2026.json'
-
-export interface AgencyEntry {
-  name: string
-  status: 'Active' | 'Blocked' | 'Suspended' | 'Deactivated' | 'Unknown'
-  isBlacklisted: boolean
-  blacklistSource?: string
-  permissionNo?: string
-  district?: string
-  address?: string
-  telephone?: string
-  email?: string
-  website?: string
-}
 
 export interface DestinationSafety {
   name: string
@@ -67,55 +48,6 @@ export interface RemittanceRecord {
 
 type Row = Record<string, unknown>
 
-interface InactiveRow {
-  id: number
-  name: string
-  permissionNo?: string
-  district?: string
-  address?: string
-  telephone?: string
-  statusName: string
-  mobileNo?: string
-  website?: string
-  email?: string
-  googlePlusCode?: string
-}
-
-interface ActiveRow {
-  id: number
-  name: string
-  permissionNo?: string
-  district?: string
-  address?: string
-  telephone?: string
-  statusName: string
-  mobileNo?: string
-  website?: string
-  email?: string
-  googlePlusCode?: string
-}
-
-interface SuspendedRow {
-  id: number
-  name: string
-  permissionNo?: string
-  district?: string
-  address?: string
-  statusName: string
-}
-
-interface BlockedRow {
-  id: number
-  name: string
-  permissionNo?: string
-  district?: string
-  address?: string
-  telephone?: string
-  email?: string | null
-  website?: string | null
-  mobile?: string | null
-}
-
 function parseNum(v: unknown): number {
   const n = typeof v === 'string' ? parseInt(v.replace(/,/g, ''), 10) : Number(v)
   return isNaN(n) ? 0 : n
@@ -125,50 +57,16 @@ function parseCsv<T extends Row>(text: string): T[] {
   return parseCsvText(text) as unknown as T[]
 }
 
-function normalize(s: string): string {
-  return s.toLowerCase().replace(/[^a-z0-9]/g, '').trim()
+export { findAgency, suggestAgencies }
+export type AgencyEntry = Agency
+
+export function getAgencies(): Agency[] {
+  return agencies
 }
 
-// Levenshtein distance for fuzzy matching
-function levenshtein(a: string, b: string): number {
-  const alen = a.length
-  const blen = b.length
-  const matrix: number[][] = []
-  for (let i = 0; i <= alen; i++) {
-    matrix[i] = [i]
-  }
-  for (let j = 0; j <= blen; j++) {
-    matrix[0][j] = j
-  }
-  for (let i = 1; i <= alen; i++) {
-    for (let j = 1; j <= blen; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1
-      matrix[i][j] = Math.min(
-        matrix[i - 1][j] + 1,
-        matrix[i][j - 1] + 1,
-        matrix[i - 1][j - 1] + cost
-      )
-    }
-  }
-  return matrix[alen][blen]
-}
-
-// Normalized similarity 0-1, handles typos and partial matches
-function nameSimilarity(query: string, name: string): number {
-  const q = normalize(query)
-  const n = normalize(name)
-  if (!q || !n) return 0
-  if (q === n) return 1
-  if (n.includes(q)) return 0.9
-  // Token overlap
-  const qTokens = q.split(/\s+/).filter(Boolean)
-  const nTokens = n.split(/\s+/).filter(Boolean)
-  const common = qTokens.filter(t => nTokens.some(nt => nt.includes(t) || levenshtein(t, nt) <= 2))
-  const tokenScore = qTokens.length > 0 ? common.length / qTokens.length : 0
-  // Full string Levenshtein
-  const maxLen = Math.max(q.length, n.length)
-  const levScore = maxLen > 0 ? 1 - levenshtein(q, n) / maxLen : 0
-  return Math.max(tokenScore * 0.5 + levScore * 0.5, n.includes(q) ? 0.85 : 0)
+export function getAgencyStats(): { total: number; notRecruiting: number } {
+  const stats = agencyStats()
+  return { total: stats.total, notRecruiting: stats.notRecruiting }
 }
 
 // Conflict zone overrides from what.py
@@ -181,153 +79,6 @@ const CONFLICT_ZONE_OVERRIDES: Record<string, { score: number; note: string }> =
   'yemen': { score: 5, note: 'Active war zone — do not travel' },
 }
 
-let agenciesList: AgencyEntry[] = []
-
-function buildAgencyDatabase() {
-  const map = new Map<string, AgencyEntry>()
-
-  function addAgency(name: string, data: Partial<AgencyEntry>) {
-    if (!name) return
-    const key = normalize(name)
-    if (!key) return
-    const existing = map.get(key)
-    if (existing) {
-      if (data.permissionNo && !existing.permissionNo) existing.permissionNo = data.permissionNo
-      if (data.district && !existing.district) existing.district = data.district
-      if (data.address && !existing.address) existing.address = data.address
-      if (data.telephone && !existing.telephone) existing.telephone = data.telephone
-      if (data.email && !existing.email) existing.email = data.email
-      if (data.website && !existing.website) existing.website = data.website
-      if (data.blacklistSource && !existing.blacklistSource) existing.blacklistSource = data.blacklistSource
-      if (data.isBlacklisted) existing.isBlacklisted = true
-      const statusRank: Record<string, number> = { 'Active': 0, 'Suspended': 1, 'Blocked': 2, 'Deactivated': 3, 'Unknown': 4 }
-      if ((statusRank[data.status || 'Unknown'] || 0) < (statusRank[existing.status] || 4)) {
-        existing.status = data.status || 'Unknown'
-      }
-    } else {
-      map.set(key, {
-        name,
-        status: 'Unknown',
-        isBlacklisted: false,
-        ...data,
-      })
-    }
-  }
-
-  const active: ActiveRow[] = activeJson as ActiveRow[]
-  for (const a of active) {
-    const sn = a.statusName?.toLowerCase() || ''
-    let status: AgencyEntry['status'] = 'Active'
-    if (sn.includes('block')) status = 'Blocked'
-    else if (sn.includes('suspend')) status = 'Suspended'
-    else if (sn.includes('deact') || sn.includes('expired')) status = 'Deactivated'
-    addAgency(a.name, {
-      status,
-      permissionNo: a.permissionNo,
-      district: a.district,
-      address: a.address,
-      telephone: a.telephone,
-      email: a.email,
-      website: a.website,
-    })
-  }
-
-  let inactive: InactiveRow[] = []
-  try {
-    const fixed = '[' + inactiveRaw + ']'
-    const cleaned = fixed.replace(/\}\s*\{/g, '},{')
-    inactive = JSON.parse(cleaned) as InactiveRow[]
-  } catch {
-    try {
-      inactive = JSON.parse(inactiveRaw) as InactiveRow[]
-    } catch {
-      inactive = []
-    }
-  }
-  for (const a of inactive) {
-    const sn = a.statusName?.toLowerCase() || ''
-    let status: AgencyEntry['status'] = 'Inactive' as AgencyEntry['status']
-    if (sn.includes('block')) status = 'Blocked'
-    else if (sn.includes('suspend')) status = 'Suspended'
-    else if (sn.includes('deact') || sn.includes('expired')) status = 'Deactivated'
-    addAgency(a.name.trim(), {
-      status,
-      permissionNo: a.permissionNo,
-      district: a.district,
-      address: a.address,
-      telephone: a.telephone,
-    })
-  }
-
-  const suspended: SuspendedRow[] = suspendedJson as SuspendedRow[]
-  for (const a of suspended) {
-    const sn = a.statusName?.toLowerCase() || ''
-    let status: AgencyEntry['status'] = 'Suspended'
-    if (sn.includes('block')) status = 'Blocked'
-    addAgency(a.name, { status, permissionNo: a.permissionNo, district: a.district, address: a.address })
-  }
-
-  const blocked: BlockedRow[] = blockedDadtaJson as BlockedRow[]
-  for (const a of blocked) {
-    addAgency(a.name, {
-      status: 'Blocked',
-      permissionNo: a.permissionNo,
-      district: a.district,
-      address: a.address,
-      telephone: a.telephone,
-    })
-  }
-
-  const blacklisted = parseCsv<Row>(blacklistedCsv)
-  for (const r of blacklisted) {
-    const name = (r.agency_name as string || '').trim()
-    const source = r.source as string || ''
-    addAgency(name, { isBlacklisted: true, blacklistSource: source })
-  }
-
-  for (const name of brokerNames) {
-    addAgency(name, {})
-  }
-
-  agenciesList = Array.from(map.values())
-}
-
-buildAgencyDatabase()
-
-export function getAgencies(): AgencyEntry[] {
-  return agenciesList
-}
-
-export function findAgency(query: string): AgencyEntry | null {
-  const q = normalize(query)
-  if (!q || q.length < 2) return null
-  let best: AgencyEntry | null = null
-  let bestScore = 0
-  for (const a of agenciesList) {
-    const score = nameSimilarity(q, a.name)
-    if (score > bestScore) {
-      bestScore = score
-      best = a
-    }
-  }
-  return bestScore >= 0.7 ? best : null
-}
-
-export function suggestAgencies(query: string, limit = 20): AgencyEntry[] {
-  const q = normalize(query)
-  if (!q || q.length < 2) return []
-  const scored = agenciesList
-    .map(a => ({ agency: a, score: nameSimilarity(q, a.name) }))
-    .filter(x => x.score >= 0.4)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-  return scored.map(x => x.agency)
-}
-
-export function getAgencyStats(): { total: number } {
-  return { total: agenciesList.length }
-}
-
 export function getDeathsByCountry(country: string): { cause: string; count: number }[] {
   const causeMap: Record<string, number> = {}
   for (const d of deaths) {
@@ -338,14 +89,6 @@ export function getDeathsByCountry(country: string): { cause: string; count: num
   return Object.entries(causeMap)
     .sort((a, b) => b[1] - a[1])
     .map(([cause, count]) => ({ cause, count }))
-}
-
-export function getBlacklistSource(): string[] {
-  const sources = new Set<string>()
-  for (const a of agenciesList) {
-    if (a.blacklistSource) sources.add(a.blacklistSource)
-  }
-  return Array.from(sources)
 }
 
 // ── Data Analysis Functions ──
@@ -595,31 +338,21 @@ export function realityCheck(
 ): RealityCheckResult {
   const reasons: string[] = []
 
-  // ── Agency Score (0-100) ──
-  let agencyScore = 50
+  // ── Agency Score (0-100): licence status first, then dated history ──
+  let agencyScoreValue = 50
   if (!agencyName) {
-    agencyScore = 50
     reasons.push('Agency check was skipped — cannot verify')
   } else {
     const entry = findAgency(agencyName)
+    agencyScoreValue = agencyScore(entry)
     if (!entry) {
-      agencyScore = 20
-      reasons.push('Agency not found in DoFE registry — may be unlicensed')
-    } else if (entry.isBlacklisted) {
-      agencyScore = 0
-      reasons.push(`BLACKLISTED — ${entry.name} is on the Nepal FED blacklist`)
-    } else if (entry.status === 'Blocked') {
-      agencyScore = 5
-      reasons.push(`BLOCKED — ${entry.name} is blocked by Nepal FED`)
-    } else if (entry.status === 'Suspended') {
-      agencyScore = 10
-      reasons.push(`SUSPENDED — ${entry.name} is suspended by Nepal FED`)
-    } else if (entry.status === 'Deactivated') {
-      agencyScore = 25
-      reasons.push(`DEACTIVATED — ${entry.name} renewal has expired`)
-    } else if (entry.status === 'Active') {
-      agencyScore = 90
-      reasons.push(`DoFE registered and active`)
+      reasons.push("Agency not found in DoFE's register. Only licensed agencies may send workers abroad")
+    } else {
+      reasons.push(`${entry.name}: ${statusText(entry, 'en')}`)
+      const official = entry.events.filter(e => e.match !== 'possible')
+      if (official.length) {
+        reasons.push(`${official.length} dated record(s) of official action or news reports. See the agency details`)
+      }
     }
   }
 
@@ -671,7 +404,7 @@ export function realityCheck(
 
   // ── Overall Score (weighted) ──
   const overallScore = Math.round(
-    agencyScore * 0.30 +
+    agencyScoreValue * 0.30 +
     destScore   * 0.35 +
     wageScore   * 0.35
   )
@@ -692,5 +425,5 @@ export function realityCheck(
     verdictLabel = 'CRITICAL — DO NOT PROCEED'
   }
 
-  return { overallScore, verdict, verdictLabel, reasons, agencyScore, destScore, wageScore }
+  return { overallScore, verdict, verdictLabel, reasons, agencyScore: agencyScoreValue, destScore, wageScore }
 }

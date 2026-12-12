@@ -30,6 +30,7 @@ python -m venv .venv
 | `country_series.json` | per place: new approvals 2008/09-2023/24, reported deaths, returnees 2020/21-2023/24 |
 | `national.json` | new approvals 1994/95-2023/24, deaths by cause 2008/09-2023/24 |
 | `metadata.json` | build date, source list, caveats the app must show |
+| `agencies.json` | every agency in DoFE's register with licence status, plus dated official actions and news reports, each with its source and a risk tier |
 
 ## Checks (validate step)
 
@@ -40,6 +41,19 @@ python -m venv .venv
 - Per-country new approvals add up to the national series within 0.5% (2012/13-2018/19)
 - Every year 2008/09-2023/24 is present
 - Country deaths never exceed the national total
+- Every row from a DoFE notice matches the register by licence number
+- Agency event wording never uses fraud/scam/blacklist-type words
+
+## Refreshing the agency register
+
+```powershell
+.venv\Scripts\python -m pipeline.fetch.agency_registry
+.venv\Scripts\python -m pipeline.run
+```
+
+To add an official action or news report: add the source to `reference/agency_action_sources.csv` and one row per
+agency to `reference/agency_actions_manual.csv` (with the licence number if the source gives it). Describe what the
+authority did or what was reported, never a judgement. See `SOURCES.md` for the tier rules.
 
 ## Adding a new report
 

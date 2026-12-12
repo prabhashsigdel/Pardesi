@@ -2,6 +2,8 @@ import { useState } from 'react'
 import AppHeader from './AppHeader'
 import { useLanguage } from './i18n/LanguageContext'
 import { findAgency, suggestAgencies, getAllDestinations, findDestination, getDeathsByCountry, getCountryAvgSalary, getCountryMetrics, realityCheck, type AgencyEntry, type RealityCheckResult } from './data/loadData'
+import AgencyHistory from './AgencyHistory'
+import { TIER_TEXT, statusText } from './data/agencies'
 import './CheckPage.css'
 
 type Step = 0 | 1 | 2 | 3 | 4
@@ -17,21 +19,12 @@ const iloWages: Record<string, number> = {
 
 function getVerdict(entry: AgencyEntry | null): { status: 'good' | 'warn' | 'bad'; msgEn: string; msgNp: string } {
   if (!entry) {
-    return { status: 'bad', msgEn: 'Not found in any agency registry', msgNp: 'कुनै एजेन्सी रजिस्ट्रीमा फेला परेन' }
+    return { status: 'bad', msgEn: "Not in DoFE's register", msgNp: 'DoFE को दर्तामा छैन' }
   }
-  if (entry.isBlacklisted) {
-    return { status: 'bad', msgEn: `BLACKLISTED — ${entry.status}`, msgNp: `ब्ल्याकलिस्ट — ${entry.status}` }
-  }
-  if (entry.status === 'Blocked' || entry.status === 'Suspended') {
-    return { status: 'warn', msgEn: `${entry.status} in DoFE records`, msgNp: `DoFE रेकर्डमा ${entry.status === 'Blocked' ? 'ब्लक' : 'निलम्बित'}` }
-  }
-  if (entry.status === 'Deactivated') {
-    return { status: 'warn', msgEn: `Deactivated — renewal expired`, msgNp: `निष्क्रिय — नवीकरण म्याद सकियो` }
-  }
-  if (entry.status === 'Active') {
-    return { status: 'good', msgEn: `Active — DoFE registered`, msgNp: `सक्रिय — DoFE मा दर्ता` }
-  }
-  return { status: 'good', msgEn: `Found in agency registry`, msgNp: `एजेन्सी रजिस्ट्रीमा फेला पर्यो` }
+  const status = !entry.can_recruit || entry.tier === 'high' ? 'bad' : entry.tier === 'none' ? 'good' : 'warn'
+  const tierEn = entry.tier === 'none' ? '' : ` · ${TIER_TEXT[entry.tier].en}`
+  const tierNp = entry.tier === 'none' ? '' : ` · ${TIER_TEXT[entry.tier].ne}`
+  return { status, msgEn: statusText(entry, 'en') + tierEn, msgNp: statusText(entry, 'ne') + tierNp }
 }
 
 function lookupAgency(query: string): { status: 'good' | 'warn' | 'bad'; msgEn: string; msgNp: string; entry: AgencyEntry | null } | null {
@@ -189,9 +182,9 @@ export default function CheckPage() {
                             <div key={idx} className="cp-suggestion-item" onMouseDown={() => { setAgency(a.name); setShowSuggestions(false) }}>
                               <div className="cp-sug-left">
                                 <span className="cp-sug-name">{a.name}</span>
-                                <span className="cp-sug-status">{a.isBlacklisted ? 'BLACKLISTED' : a.status}</span>
+                                <span className="cp-sug-status">{a.permit_no || (lang === 'ne' ? 'दर्तामा छैन' : 'Not in register')}</span>
                               </div>
-                              <span className={`cp-sug-meta${a.isBlacklisted ? ' bad' : a.status === 'Active' ? ' good' : ' warn'}`}>{a.isBlacklisted ? 'BLACKLISTED' : a.status}</span>
+                              <span className={`cp-sug-meta${!a.can_recruit || a.tier === 'high' ? ' bad' : a.tier === 'none' ? ' good' : ' warn'}`}>{a.can_recruit ? (a.tier === 'none' ? (lang === 'ne' ? 'सक्रिय' : 'Active') : TIER_TEXT[a.tier][lang === 'ne' ? 'ne' : 'en']) : (lang === 'ne' ? 'पठाउन पाउँदैन' : 'Cannot recruit')}</span>
                             </div>
                           ))}
                         </div>
@@ -200,7 +193,7 @@ export default function CheckPage() {
                   <div className={`cp-hint${agencyMatch ? (agencyMatch.status === 'good' ? ' good' : ' warn') : agencyTouched && !agencyMatch ? ' warn' : ''}`}>
                     {!agencyTouched && (lang === 'ne' ? 'वैकल्पिक — एजेन्सीको नाम टाइप गर्नुहोस् वा छाड्नुहोस्।' : 'Optional — type an agency name or skip.')}
                     {agencyMatch && (lang === 'ne' ? agencyMatch.msgNp : agencyMatch.msgEn)}
-                    {agencyTouched && !agencyMatch && (lang === 'ne' ? '✗ यो एजेन्सी हाम्रो डाटाबेसमा छैन। फारम खाली छोड्नुहोस् वा सूचीबाट छान्नुहोस्।' : '✗ No record in our database. Leave blank or pick from the list.')}
+                    {agencyTouched && !agencyMatch && (lang === 'ne' ? '✗ DoFE को दर्तामा फेला परेन। नाम वा इजाजत नम्बर जाँच्नुहोस्, वा छाड्नुहोस्।' : "✗ Not found in DoFE's register. Check the name or licence number, or skip.")}
                   </div>
                   </div>
                 </>
@@ -415,27 +408,25 @@ export default function CheckPage() {
                 )}
 
                 <div className="cp-result-cards">
-                  <div className={`cp-result-card ${!agency ? 'warn' : !agencyMatch ? 'warn' : agencyMatch.status === 'good' ? 'safe' : 'risk'}`}>
+                  <div className={`cp-result-card ${!agency ? 'warn' : !agencyMatch ? 'warn' : agencyMatch.status === 'good' ? 'safe' : agencyMatch.status === 'warn' ? 'warn' : 'risk'}`}>
                     <div className="cp-result-header">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
                       <span>{lang === 'ne' ? 'एजेन्सी जाँच' : 'Agency Check'}</span>
-                      <span className={`cp-result-badge ${!agency ? 'warn' : !agencyMatch ? 'warn' : agencyMatch.status === 'good' ? 'safe' : 'risk'}`}>
-                        {!agency ? (lang === 'ne' ? 'छाडिएको' : 'Skipped') : !agencyMatch ? (lang === 'ne' ? 'फेला परेन' : 'Not Found') : agencyMatch.status === 'good' ? (lang === 'ne' ? 'प्रमाणित' : 'Verified') : (lang === 'ne' ? 'जोखिम' : 'Risk')}
+                      <span className={`cp-result-badge ${!agency ? 'warn' : !agencyMatch ? 'warn' : agencyMatch.status === 'good' ? 'safe' : agencyMatch.status === 'warn' ? 'warn' : 'risk'}`}>
+                        {!agency ? (lang === 'ne' ? 'छाडिएको' : 'Skipped') : !agencyMatch ? (lang === 'ne' ? 'फेला परेन' : 'Not Found') : agencyMatch.status === 'good' ? (lang === 'ne' ? 'दर्तामा सक्रिय' : 'Licensed') : agencyMatch.status === 'warn' ? (lang === 'ne' ? 'सावधानी' : 'Caution') : (lang === 'ne' ? 'जोखिम' : 'Risk')}
                       </span>
                     </div>
                     <div className="cp-result-body">
                       {!agency ? (lang === 'ne' ? 'एजेन्सी जाँच छाडियो।' : 'Agency check was skipped.')
-                      : !agencyMatch ? (lang === 'ne' ? 'यो एजेन्सी कुनै पनि रजिस्ट्रीमा फेला परेन।' : 'This agency was not found in any registry.')
+                      : !agencyMatch ? (lang === 'ne' ? 'यो एजेन्सी DoFE को दर्तामा फेला परेन। इजाजतप्राप्त संस्थाले मात्र कामदार पठाउन पाउँछन्।' : "This agency was not found in DoFE's register. Only licensed agencies may send workers abroad.")
                       : agencyMatch.entry ? (
                         <div className="cp-agency-detail">
-                          <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'अनुमति नं.' : 'Permit No.'}</span><span>{agencyMatch.entry.permissionNo || '—'}</span></div>
-                          <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'ठेगाना' : 'Address'}</span><span>{agencyMatch.entry.district || agencyMatch.entry.address || '—'}</span></div>
+                          <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'नाम' : 'Name'}</span><span>{agencyMatch.entry.name}</span></div>
+                          <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'इजाजत नं.' : 'Licence No.'}</span><span>{agencyMatch.entry.permit_no || '—'}</span></div>
+                          <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'ठेगाना' : 'Address'}</span><span>{agencyMatch.entry.address || agencyMatch.entry.district || '—'}</span></div>
                           <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'फोन' : 'Phone'}</span><span>{agencyMatch.entry.telephone || '—'}</span></div>
-                          {agencyMatch.entry.email && <div className="cp-agency-field"><span className="cp-field-label">Email</span><span>{agencyMatch.entry.email}</span></div>}
                           {agencyMatch.entry.website && <div className="cp-agency-field"><span className="cp-field-label">Web</span><span className="cp-field-url">{agencyMatch.entry.website}</span></div>}
-                          {agencyMatch.entry.isBlacklisted && agencyMatch.entry.blacklistSource && (
-                            <div className="cp-agency-field cp-field-blacklist"><span className="cp-field-label">{lang === 'ne' ? 'ब्ल्याकलिस्ट स्रोत' : 'Blacklist Source'}</span><span>{agencyMatch.entry.blacklistSource}</span></div>
-                          )}
+                          <AgencyHistory agency={agencyMatch.entry} lang={lang === 'ne' ? 'ne' : 'en'} />
                         </div>
                       ) : (lang === 'ne' ? agencyMatch.msgNp : agencyMatch.msgEn)}
                     </div>

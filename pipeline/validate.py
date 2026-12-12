@@ -4,6 +4,8 @@ Each check returns a list of problems (empty when fine). Known typos in the
 source reports are listed in reference/known_source_errors.csv and allowed.
 """
 
+import re
+
 import pandas as pd
 
 from pipeline.paths import PIPELINE_DIR
@@ -81,10 +83,30 @@ def check_deaths_within_national(deaths_by_country: pd.DataFrame, national_by_ca
             for y in ours.index if ours[y] > national.get(y, 0)]
 
 
+LABEL_WORDS_NOT_ALLOWED = re.compile(r"fraud|scam|cheat|blacklist|criminal|crook|swindl|fleec", re.IGNORECASE)
+
+
+def check_agency_wording(events: pd.DataFrame) -> list[str]:
+    """Our own event text describes actions, never judges: no 'fraud', 'scam', 'blacklist'..."""
+    bad = events[events.reason.str.contains(LABEL_WORDS_NOT_ALLOWED)]
+    return [f"agency event wording judges the agency: {r.agency_name!r}: {r.reason!r}" for r in bad.itertuples()]
+
+
+def check_official_notices_matched(events: pd.DataFrame) -> list[str]:
+    """Rows from DoFE notices carry licence numbers, so every one must match the register by number."""
+    official = events[(events.kind == "official") & (events.permit_no != "")]
+    bad = official[official.match != "licence_number"]
+    return [f"DoFE notice row not matched by licence number: {r.agency_name} {r.permit_no}" for r in bad.itertuples()]
+
+
 def run_checks(tables: dict[str, pd.DataFrame]) -> list[str]:
     """Run every check; return all problems found."""
     t = tables
+    agency_checks = []
+    if "agency_events" in t:
+        agency_checks = [*check_agency_wording(t["agency_events"]), *check_official_notices_matched(t["agency_events"])]
     return [
+        *agency_checks,
         *check_no_provinces(t["approvals_raw"], t["deaths_raw"], t["returnees_raw"]),
         *check_sex_adds_up(t["approvals_raw"], "approvals"),
         *check_sex_adds_up(t["returnees_raw"], "returnees"),

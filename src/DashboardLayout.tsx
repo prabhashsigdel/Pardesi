@@ -1,6 +1,6 @@
 import AppHeader from './AppHeader'
 import { useLanguage } from './i18n/LanguageContext'
-import { getAgencyStats, getNationalStats, getAgencies } from './data/loadData'
+import { getAgencyStats, getNationalStats } from './data/loadData'
 import './DashboardLayout.css'
 
 // ── Data types ──
@@ -23,14 +23,13 @@ function DashboardLayout() {
   const national = getNationalStats()
   const totalApprovals = national.newApprovals
   const totalDeaths = national.deaths
-  const allAgencies = getAgencies()
-  const suspendedAgencies = allAgencies.filter(a => a.status === 'Suspended').length
+  const notRecruiting = agencyStats.notRecruiting
 
   const data: DashboardData = {
     stats: {
       migrantsAssisted: totalApprovals,
       activeCases: totalDeaths,
-      pendingAlerts: suspendedAgencies,
+      pendingAlerts: notRecruiting,
       resources: 4,
     },
     resources: [
@@ -40,7 +39,7 @@ function DashboardLayout() {
       'Worker Death Records — Foreign Employment Board, 2008/09 to ' + national.year + ', by cause and destination',
     ],
     updates: [
-      { text: suspendedAgencies + ' agencies marked suspended in the DoFE registry snapshot — check your broker before signing', time: 'DoFE', type: 'amber' as const },
+      { text: notRecruiting + ' agencies in the DoFE register are blocked, suspended or not renewed and may not send workers. Check yours before signing', time: 'DoFE', type: 'amber' as const },
       { text: totalDeaths.toLocaleString() + ' Nepali worker deaths abroad reported to the Foreign Employment Board in ' + national.year, time: national.year, type: 'red' as const },
       { text: 'Remittance costs range from 1.2% to 7.8% across corridors — check cheapest route', time: 'World Bank', type: 'green' as const },
       { text: agencyStats.total + ' agencies in registry — search yours on the Truth Check page', time: 'DoFE', type: 'purple' as const },

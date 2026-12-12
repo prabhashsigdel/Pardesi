@@ -11,9 +11,10 @@ import sys
 import pandas as pd
 
 from pipeline import build, validate
+from pipeline.clean import agencies as agency_clean
 from pipeline.clean import tables as clean
 from pipeline.clean.countries import load_reference
-from pipeline.extract import approvals, approvals_by_year, deaths, national_totals, returnees
+from pipeline.extract import agency_notices, approvals, approvals_by_year, deaths, national_totals, returnees
 from pipeline.paths import INTERIM_DIR, PIPELINE_DIR
 
 
@@ -37,6 +38,7 @@ def extract_and_clean() -> dict[str, pd.DataFrame]:
     t["new_approvals"] = clean.new_approvals_by_country(t["approvals"])
     t["deaths"] = clean.clean_deaths(t["deaths_raw"])
     t["returnees"] = clean.clean_returnees(t["returnees_raw"])
+    t["agency_register"], t["agency_events"], t["agency_register_date"] =         agency_clean.clean_agencies(agency_notices.extract_all())
     return t
 
 
@@ -51,6 +53,11 @@ def save_interim(t: dict[str, pd.DataFrame]) -> None:
     save(t["new_approvals"], "new_approvals_by_country.csv", "clean", "new approvals by country")
     save(t["deaths"], "deaths_by_country.csv", "clean", "deaths by country")
     save(t["returnees"], "returnees_by_country.csv", "clean", "returnees by country")
+    events = t["agency_events"]
+    events.to_csv(INTERIM_DIR / "agency_events.csv", index=False)
+    matched = events.serial.notna().sum()
+    print(f"clean: {len(events)} agency events, {matched} matched to {events.serial.nunique()} registered agencies "
+          f"(register of {len(t['agency_register'])} from {t['agency_register_date']})")
 
 
 def main() -> None:
@@ -65,7 +72,8 @@ def main() -> None:
     print("validate: all checks passed")
 
     countries, _ = load_reference()
-    written = build.build_all(t, countries)
+    agencies = build.build_agencies(t["agency_register"], t["agency_events"], t["agency_register_date"])
+    written = build.build_all(t, countries, agencies)
     print(f"build: wrote {', '.join(written)} -> {build.OUT_DIR.relative_to(PIPELINE_DIR.parent)}")
 
 
