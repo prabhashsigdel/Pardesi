@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { CountryMetric, DestinationSafety } from '../data/loadData'
-import { TIER_LABEL, tierFor } from './mapModel'
+import { TIER_LABEL, countryFacts, tierFor } from './mapModel'
 
 const RANKING_SIZE = 12
 
@@ -20,15 +20,16 @@ function fmt(n: number | null | undefined): string {
 function Detail({ lang, c, dest, onClose }: { lang: 'en' | 'ne'; c: CountryMetric; dest?: DestinationSafety; onClose: () => void }) {
   const tier = tierFor(c.score)
   const ne = lang === 'ne'
+  const facts = countryFacts(c, ne)
   const rows: [string, string][] = [
     [ne ? 'सुरक्षा स्कोर' : 'Safety score', c.score ? `${c.score}/100` : '—'],
     [ne ? 'प्रति १,००० मृत्यु' : 'Deaths per 1,000 sent', dest?.deathsPer1000 != null ? String(dest.deathsPer1000) : '—'],
-    [ne ? 'पठाइएका कामदार' : 'Workers sent (latest year)', fmt(c.approvals)],
-    [ne ? 'रिपोर्ट गरिएका मृत्यु' : 'Reported deaths', fmt(c.deaths)],
-    [ne ? 'फर्किएका' : 'Returnees', fmt(c.returnees)],
+    [ne ? 'पठाइएका कामदार' : 'Workers sent (latest year)', facts.sent],
+    [ne ? 'रिपोर्ट गरिएका मृत्यु' : 'Reported deaths', facts.deaths],
+    [ne ? 'फर्किएका' : 'Returnees', c.hasPermitRecords ? fmt(c.returnees) : '—'],
     [ne ? 'जीवनयापन खर्च सूचकाङ्क' : 'Cost of living index', fmt(c.costOfLivingIndex)],
   ]
-  const note = ne ? dest?.conflictNoteNe : dest?.conflictNote
+  const note = [facts.note, ne ? dest?.conflictNoteNe : dest?.conflictNote].filter(Boolean).join(' ')
   return (
     <div className="cpanel-detail">
       <div className="cpanel-head">

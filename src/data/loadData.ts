@@ -236,6 +236,10 @@ export interface CountryMetric {
   lng: number
   costOfLivingIndex: number | null
   costOfLivingPlusRent: number | null
+  /** Latest year with a published deaths figure (per-country deaths are top 10 only in recent years). */
+  lastDeaths: { year: string; n: number } | null
+  /** False when DoFE has never recorded labour permits for this country (e.g. India: no permit needed). */
+  hasPermitRecords: boolean
 }
 
 /**
@@ -243,6 +247,11 @@ export interface CountryMetric {
  * deaths: reported deaths in the latest year (published for the top 10 countries only).
  * approvals: new approvals (renewals excluded). score: 0 when there is not enough data.
  */
+function lastDeathRecord(rows: { fiscal_year: string; deaths: number }[]): { year: string; n: number } | null {
+  const last = [...rows].sort((a, b) => a.fiscal_year.localeCompare(b.fiscal_year)).pop()
+  return last ? { year: last.fiscal_year, n: last.deaths } : null
+}
+
 export function getCountryMetrics(): CountryMetric[] {
   const scores = new Map(getAllDestinations().map(d => [d.flag, d.score]))
   const costOfLiving = new Map(costOfLivingData.map(c => [c.country.toLowerCase().trim(), c]))
@@ -262,6 +271,8 @@ export function getCountryMetrics(): CountryMetric[] {
       lng: 0,
       costOfLivingIndex: col?.cost_of_living_index ?? null,
       costOfLivingPlusRent: col?.cost_of_living_plus_rent_index ?? null,
+      lastDeaths: lastDeathRecord(s.deaths),
+      hasPermitRecords: s.approvals.length > 0,
     })
   }
   return results

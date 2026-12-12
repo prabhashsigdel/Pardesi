@@ -6,7 +6,7 @@ import type { FeatureCollection } from 'geojson'
 import { getAllDestinations, getCountryMetrics, type CountryMetric } from './data/loadData'
 import { useLanguage } from './i18n/LanguageContext'
 import {
-  METRICS, NEPAL, TIER_LABEL, VB_H, VB_W, maxOf, metricValue, pathGen, projectPoint, tierFor,
+  METRICS, NEPAL, TIER_LABEL, countryFacts, VB_H, VB_W, maxOf, metricValue, pathGen, projectPoint, tierFor,
   type CountryShape, type MetricKey,
 } from './map/mapModel'
 import { useMapZoom } from './map/useMapZoom'
@@ -225,8 +225,16 @@ export default function WorldMapDashboard({ interactive = false }: Props) {
             {hovered ? (
               <>
                 <span className={`wmd-tip-tier tier-${tierFor(hovered.score)}`}>{TIER_LABEL[tierFor(hovered.score)][lang]}{hovered.score ? ` · ${hovered.score}/100` : ''}</span>
-                <span>{ne ? 'पठाइएका' : 'Sent'}: <b>{hovered.approvals.toLocaleString()}</b></span>
-                <span>{ne ? 'मृत्यु' : 'Deaths'}: <b>{hovered.deaths.toLocaleString()}</b></span>
+                {(() => {
+                  const f = countryFacts(hovered, ne)
+                  return (
+                    <>
+                      <span>{ne ? 'पठाइएका (पछिल्लो वर्ष)' : 'Sent (latest year)'}: <b>{f.sent}</b></span>
+                      <span>{ne ? 'रिपोर्ट गरिएका मृत्यु' : 'Reported deaths'}: <b>{f.deaths}</b></span>
+                      {f.note && <span className="wmd-tip-note">{f.note}</span>}
+                    </>
+                  )
+                })()}
                 {hover.pinned && <Link className="wmd-tooltip-link" to={`/country/${hovered.code}`}>{ne ? 'प्रवृत्ति हेर्नुहोस् →' : 'View trends →'}</Link>}
               </>
             ) : (

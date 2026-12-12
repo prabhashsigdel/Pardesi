@@ -284,6 +284,7 @@
 .wmd-tooltip b { font-variant-numeric: tabular-nums; }
 
 .wmd-tip-tier { font-weight: 600; }
+.wmd-tip-note { max-width: 220px; font-size: 11px; line-height: 1.4; color: var(--map-ink-dim); white-space: normal; }
 .wmd-tip-tier.tier-safe { color: var(--tier-safe); }
 .wmd-tip-tier.tier-caution { color: #C28A12; }
 .wmd-tip-tier.tier-danger { color: var(--tier-danger); }

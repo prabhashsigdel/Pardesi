@@ -59,3 +59,21 @@ export interface CountryShape {
   name: string
   centroid: [number, number]
 }
+
+const NO_PERMIT_NEEDED = new Set(['IND'])
+
+/** "Sent" and "Deaths" text for a country, never showing a missing figure as 0. */
+export function countryFacts(c: CountryMetric, ne: boolean) {
+  const dash = '—'
+  const sent = !c.hasPermitRecords ? dash : c.approvals.toLocaleString()
+  const deaths = c.lastDeaths ? `${c.lastDeaths.n.toLocaleString()} (${c.lastDeaths.year})` : dash
+  let note: string | null = null
+  if (NO_PERMIT_NEEDED.has(c.code)) {
+    note = ne
+      ? 'भारतमा काम गर्न श्रम स्वीकृति चाहिँदैन (खुला सिमाना), त्यसैले DoFE ले संख्या राख्दैन।'
+      : 'No labour permit is needed to work in India (open border), so DoFE keeps no count.'
+  } else if (!c.hasPermitRecords) {
+    note = ne ? 'DoFE ले यहाँको श्रम स्वीकृति रेकर्ड गरेको छैन।' : 'DoFE has no labour permits on record for this country.'
+  }
+  return { sent, deaths, note }
+}
