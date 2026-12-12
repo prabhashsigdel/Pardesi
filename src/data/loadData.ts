@@ -87,31 +87,25 @@ export function getDeathsByCountry(country: string): { cause: string; count: num
 export interface RemittanceCost {
   sendingCountry: string
   code: string
+  /** Average cost of sending $200, latest quarter in the snapshot (World Bank Remittance Prices Worldwide). */
   avgCostPct: number
-  dataPoints: number
+  period: string
 }
 
+/** Latest quarter per corridor. The snapshot ends 2020-Q3; the app shows that date with the numbers. */
 export function getRemittanceCosts(): RemittanceCost[] {
-  const records = parseCsv<Record<string, unknown>>(remittanceCsv || '')
-  const map = new Map<string, { sum: number; count: number; country: string }>()
-  for (const r of records) {
-    const country = String(r.sending_country || '').trim()
-    const code = String(r.sending_country_code || '').trim()
-    const cost = parseFloat(String(r.avg_cost_pct || 0))
-    if (isNaN(cost)) continue
-    const key = code || country
-    const existing = map.get(key) || { sum: 0, count: 0, country }
-    existing.sum += cost
-    existing.count++
-    if (!existing.country) existing.country = country
-    map.set(key, existing)
+  const latest = new Map<string, RemittanceCost>()
+  for (const r of parseCsv<Record<string, unknown>>(remittanceCsv || '')) {
+    const cost = parseFloat(String(r.avg_cost_pct ?? ''))
+    const period = String(r.period || '')
+    const code = String(r.sending_country_code || r.sending_country || '').trim()
+    if (isNaN(cost) || !code) continue
+    const prev = latest.get(code)
+    if (!prev || period > prev.period) {
+      latest.set(code, { sendingCountry: String(r.sending_country).trim(), code, avgCostPct: Math.round(cost * 100) / 100, period })
+    }
   }
-  const results: RemittanceCost[] = []
-  for (const [code, d] of map) {
-    results.push({ sendingCountry: d.country, code, avgCostPct: Math.round((d.sum / d.count) * 100) / 100, dataPoints: d.count })
-  }
-  results.sort((a, b) => a.avgCostPct - b.avgCostPct)
-  return results
+  return [...latest.values()].sort((a, b) => a.avgCostPct - b.avgCostPct)
 }
 
 export interface DeathRate {

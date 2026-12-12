@@ -485,8 +485,8 @@ export default function InsightsPage() {
                   <h3>{lang === 'ne' ? 'नेपाल रेमिट्यान्स कोरिडोर लागत तुलना' : 'Nepal Remittance Corridor Cost Comparison'}</h3>
                   <p className="ip-section-desc">
                     {lang === 'ne'
-                      ? 'नेपाल पैसा पठाउने विभिन्न देशहरूको औसत लागत प्रतिशत (विश्व बैंक डेटा)। हरियो = सस्तो, रातो = महँगो।'
-                      : 'Average cost percentage to send money to Nepal from different countries (World Bank data). Green = cheapest, Red = most expensive.'}
+                      ? `$200 नेपाल पठाउँदा लाग्ने औसत शुल्क (विश्व बैंक, ${remittanceData[0]?.period ?? ''} सम्मको डेटा — पुरानो हुन सक्छ)। हरियो = सस्तो, रातो = महँगो।`
+                      : `Average fee to send $200 to Nepal (World Bank Remittance Prices Worldwide, data as of ${remittanceData[0]?.period ?? ''}, may be out of date). Green = cheapest, red = most expensive.`}
                   </p>
                 </div>
                 <BarChart
@@ -497,8 +497,8 @@ export default function InsightsPage() {
                 <div className="ip-insight">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{verticalAlign:'middle',marginRight:4}}><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><strong>{lang === 'ne' ? 'मुख्य निष्कर्ष' : 'Key Insight'}:</strong>{' '}
                   {lang === 'ne'
-                    ? `${remittanceChart[0]?.label || ''} बाट नेपाल पैसा पठाउन सबैभन्दा सस्तो छ (औसत ${remittanceChart[0]?.value}%)। ${remittanceChart[remittanceChart.length - 1]?.label || ''} बाट पठाउनु सबैभन्दा महँगो छ (${remittanceChart[remittanceChart.length - 1]?.value}%)।`
-                    : `Sending money from ${remittanceChart[0]?.label || ''} is cheapest (avg ${remittanceChart[0]?.value}%). ${remittanceChart[remittanceChart.length - 1]?.label || ''} is the most expensive corridor (${remittanceChart[remittanceChart.length - 1]?.value}%).`}
+                    ? `${remittanceChart[0]?.label || ''} बाट नेपाल पैसा पठाउन सबैभन्दा सस्तो छ (${remittanceChart[0]?.value}%)। ${remittanceChart[remittanceChart.length - 1]?.label || ''} बाट पठाउनु सबैभन्दा महँगो छ (${remittanceChart[remittanceChart.length - 1]?.value}%)।`
+                    : `Sending money from ${remittanceChart[0]?.label || ''} is cheapest (${remittanceChart[0]?.value}%). ${remittanceChart[remittanceChart.length - 1]?.label || ''} is the most expensive corridor (${remittanceChart[remittanceChart.length - 1]?.value}%).`}
                 </div>
               </div>
             )}

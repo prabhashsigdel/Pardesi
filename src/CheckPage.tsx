@@ -346,7 +346,7 @@ export default function CheckPage() {
                 {step > 0 && <button className="cp-btn-back" onClick={goBack}>←</button>}
                 {step < 4 && (
                   <button className="cp-btn-next" onClick={goNext} disabled={!canContinue()}>
-                    {step === 3 ? (lang === 'ne' ? 'समीक्षा →' : 'Review →') : (lang === 'ne' ? 'जारी राख्नुहोस् →' : 'Continue →')}
+                    {nextLabel(step, !agency.trim(), lang)}
                   </button>
                 )}
               </div>
@@ -608,4 +608,17 @@ function WageBar({ label, value, pct, tone, small }: { label: string; value: num
       <div className="cp-bar-track"><div className="cp-bar-fill" style={{ width: pct, background: color }} /></div>
     </div>
   )
+}
+
+/** Says where the button goes, so skipping the optional agency step is obvious. */
+function nextLabel(step: number, agencyEmpty: boolean, lang: string): string {
+  const ne = lang === 'ne'
+  if (step === 0 && agencyEmpty) return ne ? 'छोड्नुहोस्, गन्तव्य छान्नुहोस् →' : 'Skip, choose destination →'
+  const next = [
+    ne ? 'अर्को: गन्तव्य →' : 'Next: destination →',
+    ne ? 'अर्को: काम →' : 'Next: job →',
+    ne ? 'अर्को: तलब →' : 'Next: wage →',
+    ne ? 'समीक्षा →' : 'Review →',
+  ]
+  return next[step] ?? next[3]
 }
