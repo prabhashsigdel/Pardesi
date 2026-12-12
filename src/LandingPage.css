@@ -117,6 +117,7 @@ a.lp-nav-cta {
   font-weight: 700;
   cursor: pointer;
   letter-spacing: -0.2px;
+  white-space: nowrap;
   transition: opacity 0.15s;
 }
 
@@ -806,4 +807,15 @@ a.lp-map-open:hover { text-decoration: underline; }
   .lp-sources-grid { grid-template-columns: repeat(2, 1fr); }
   .lp-cta-section { padding: 64px 20px; }
   .lp-footer { padding: 24px 20px; flex-direction: column; align-items: flex-start; gap: 16px; }
+}
+
+/* Phones: keep the nav on one line and the map no taller than it needs */
+@media (max-width: 480px) {
+  .lp-navbar { padding: 0 14px; }
+  .lp-nav-brand { gap: 8px; font-size: 15px; }
+  .lp-nav-right { gap: 8px; }
+  a.lp-nav-cta { padding: 8px 12px; }
+  .lp-scroll-cue { display: none; }
+  .lp-hero { padding-top: 88px; }
+  .lp-map-wrapper { height: 380px; min-height: 0; }
 }
