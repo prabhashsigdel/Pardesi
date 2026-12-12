@@ -108,7 +108,7 @@ Extracted by `pipeline/extract/returnees.py`, 2020/21 to 2023/24 by sex and coun
 - "Blocked": in July 2024 DoFE blocked 584 previously registered agencies from sending workers
   ([Republica, 2024-07-11](https://myrepublica.nagariknetwork.com/news/dofe-halts-584-manpower-companies-for-false-promises-to-youth)).
   The app says only what the register says: the licence is blocked and the agency may not send workers.
-- The hackathon's `blacklisted_agencies.csv` (580 names marked "BLACKLISTED", source "DOFE Nepal / sajhajobs.com")
+- The hackathon's `blacklisted_agencies.csv` (removed from `src/data` on 2026-12-12; still in git history) (580 names marked "BLACKLISTED", source "DOFE Nepal / sajhajobs.com")
   is not used: 486 of its names are simply "Blocked" in the register, 92 match no register entry and one is Active.
   Calling them a blacklist overstated what DoFE published.
 
