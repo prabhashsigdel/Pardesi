@@ -101,6 +101,8 @@ def build_payload(earnings: pd.DataFrame, minimum: pd.DataFrame, fx: dict[str, f
         for grp, cell in earn.get(iso3, {}).items():
             entry["occupations"][grp] = {"avg_npr": round(cell["usd"] * npr_per_usd), "year": cell["year"]}
         m, s = mins.get(iso3), scope_by.get(iso3)
+        if s and pd.notna(s.get("override_local")):  # newer official rate than ILO has published
+            m = {"local": float(s["override_local"]), "year": int(s["override_year"])}
         if m and s and iso3 in fx:
             entry["minimum"] = {
                 "npr": round(m["local"] / fx[iso3] * npr_per_usd),

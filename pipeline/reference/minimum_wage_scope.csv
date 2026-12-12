@@ -1,17 +1,17 @@
-iso3,applies_to_migrants,note
-QAT,yes,"Law 17/2020: QAR 1,000 basic for all workers incl. domestic; plus QAR 300 food and 500 housing if the employer does not provide them"
-MYS,yes,"Minimum Wages Order 2022 covers foreign workers"
-KWT,yes,"KWD 75 private-sector minimum (domestic workers have a separate KWD 60 rate)"
-SAU,no,"SAR 4,000 is the Nitaqat threshold for Saudi nationals; no general minimum for migrant workers"
-BHR,no,"BHD 300 applies to Bahraini nationals only"
-OMN,no,"OMR 325 applies to Omani nationals only"
-JPN,yes,"Statutory minimum wage covers all workers incl. technical intern trainees"
-KOR,yes,"Minimum Wage Act covers EPS migrant workers"
-ISR,yes,"Covers all workers"
-ROU,yes,"National minimum wage covers all employees"
-POL,yes,"National minimum wage covers all employees"
-HRV,yes,"National minimum wage covers all employees"
-CYP,yes,"National minimum wage (2023) covers most occupations"
-MLT,yes,"National minimum wage covers all employees"
-PRT,yes,"National minimum wage covers all employees"
-MDV,check,"Minimum wage (2022) for private sector; coverage of foreign workers not confirmed"
+iso3,applies_to_migrants,note,override_local,override_year
+QAT,yes,"Law 17/2020: QAR 1,000 basic for all workers incl. domestic; plus QAR 300 food and 500 housing if the employer does not provide them",,
+MYS,yes,"RM1,700 from 2025 (Minimum Wages Order 2024), covers foreign workers except domestic workers and apprentices; ILO series still shows RM1,500",1700,2025
+KWT,yes,"KWD 75 private and oil sector minimum (Ministerial Order 14/2017) covers foreign workers; domestic workers have a separate KWD 60 rate",,
+SAU,no,"SAR 4,000 is the Nitaqat threshold for Saudi nationals only; no minimum for migrant workers",,
+BHR,no,"BHD 300 is a floor for Bahraini nationals; expatriate workers have no statutory minimum",,
+OMN,no,"OMR 325 applies to Omani nationals only; expatriates have no statutory minimum",,
+JPN,yes,"Statutory minimum wage covers all workers incl. technical intern trainees",,
+KOR,yes,"Minimum Wage Act covers EPS migrant workers",,
+ISR,yes,"Covers all workers",,
+ROU,yes,"National minimum wage covers all employees",,
+POL,yes,"National minimum wage covers all employees",,
+HRV,yes,"National minimum wage covers all employees",,
+CYP,yes,"National minimum wage (2023) covers most occupations",,
+MLT,yes,"National minimum wage covers all employees",,
+PRT,yes,"National minimum wage covers all employees",,
+MDV,no,"Minimum wage (2022) excludes expatriate employees; Seventh Amendment to the Employment Act (Sept 2022) postponed it for them",,
