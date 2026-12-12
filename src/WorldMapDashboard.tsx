@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
-import { Link } from 'react-router-dom'
 import { feature } from 'topojson-client'
 import type { Topology, GeometryCollection } from 'topojson-specification'
 import type { FeatureCollection } from 'geojson'
@@ -11,6 +10,7 @@ import {
 } from './map/mapModel'
 import { useMapZoom } from './map/useMapZoom'
 import CountryPanel from './map/CountryPanel'
+import CountryCard from './map/CountryCard'
 import './WorldMapDashboard.css'
 
 const TOPO_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
@@ -88,16 +88,6 @@ export default function WorldMapDashboard({ interactive = false }: Props) {
     return { x: e.clientX - r.left, y: e.clientY - r.top }
   }
 
-  /** viewBox point -> container pixels, accounting for zoom. Used to pin a tooltip on search. */
-  function toScreen([px, py]: [number, number]) {
-    const r = containerRef.current!.getBoundingClientRect()
-    const s = Math.min(r.width / VB_W, r.height / VB_H)
-    const ox = (r.width - VB_W * s) / 2
-    const oy = (r.height - VB_H * s) / 2
-    const { k, x, y } = zoom.view
-    return { x: ox + (px * k + x) * s, y: oy + (py * k + y) * s }
-  }
-
   function pick(c: CountryMetric, at?: { x: number; y: number }) {
     const ctr = centroids.get(c.name)
     if (interactive) {
@@ -106,15 +96,15 @@ export default function WorldMapDashboard({ interactive = false }: Props) {
       if (ctr && !at) zoom.focusOn(ctr)
       return
     }
-    const pos = at ?? (ctr ? toScreen(ctr) : null)
-    if (pos) setHover({ name: c.name, ...pos, pinned: true })
+    setSelected(c)
+    setHover(null)
   }
 
   function onCountryClick(e: MouseEvent, name: string) {
     if (zoom.consumeDrag()) return
     const c = byName.get(name)
-    if (!c) { setHover({ name, ...pointerPos(e), pinned: true }); return }
-    if (!interactive && hover?.pinned && hover.name === name) { setHover(null); return }
+    if (!c) return
+    if (!interactive && selected?.name === name) { setSelected(null); return }
     pick(c, pointerPos(e))
   }
 
@@ -219,31 +209,30 @@ export default function WorldMapDashboard({ interactive = false }: Props) {
         </div>
 
         {/* Tooltip */}
-        {hover && (
-          <div className={`wmd-tooltip${hover.pinned ? ' pinned' : ''}`} style={{ left: hover.x, top: hover.y }} onPointerDown={e => e.stopPropagation()}>
+        {hover && !hover.pinned && (
+          <div className="wmd-tooltip" style={{ left: hover.x, top: hover.y }} onPointerDown={e => e.stopPropagation()}>
             <strong>{hover.name}</strong>
             {hovered ? (
               <>
-                <span className={`wmd-tip-tier tier-${tierFor(hovered.score)}`}>{TIER_LABEL[tierFor(hovered.score)][lang]}{hovered.score ? ` · ${hovered.score}/100` : ''}</span>
-                {(() => {
-                  const f = countryFacts(hovered, ne)
-                  return (
-                    <>
-                      <span>{ne ? 'पठाइएका (पछिल्लो वर्ष)' : 'Sent (latest year)'}: <b>{f.sent}</b></span>
-                      <span>{ne ? 'रिपोर्ट गरिएका मृत्यु' : 'Reported deaths'}: <b>{f.deaths}</b></span>
-                      {f.note && <span className="wmd-tip-note">{f.note}</span>}
-                    </>
-                  )
-                })()}
-                {hover.pinned && <Link className="wmd-tooltip-link" to={`/country/${hovered.code}`}>{ne ? 'प्रवृत्ति हेर्नुहोस् →' : 'View trends →'}</Link>}
+                <TooltipFacts c={hovered} metric={metric} ne={ne} />
+                <span className="wmd-tip-more">{ne ? 'थप जानकारीको लागि क्लिक गर्नुहोस्' : 'Click for details'}</span>
               </>
             ) : (
               <span>{ne ? 'डेटा छैन' : 'No data'}</span>
             )}
-            {hover.pinned && <button className="wmd-tooltip-close" onClick={() => setHover(null)} aria-label="Close">✕</button>}
           </div>
         )}
       </div>
+
+      {!interactive && selected && (
+        <CountryCard
+          className="ccard-floating"
+          lang={lang}
+          c={selected}
+          dest={destinations.get(selected.code)}
+          onClose={() => setSelected(null)}
+        />
+      )}
 
       {interactive && (
         <CountryPanel
@@ -256,5 +245,28 @@ export default function WorldMapDashboard({ interactive = false }: Props) {
         />
       )}
     </div>
+  )
+}
+
+/** Hover facts for the metric the map is coloured by, so the box matches what you see. */
+function TooltipFacts({ c, metric, ne }: { c: CountryMetric; metric: MetricKey; ne: boolean }) {
+  const f = countryFacts(c, ne)
+  const tier = tierFor(c.score)
+  const lang = ne ? 'ne' : 'en'
+  if (metric === 'costOfLivingIndex') {
+    return <span>{ne ? 'जीवनयापन खर्च सूचकाङ्क' : 'Cost of living index'}: <b>{c.costOfLivingIndex ?? '—'}</b></span>
+  }
+  if (metric === 'approvals') return <span>{ne ? 'पठाइएका (पछिल्लो वर्ष)' : 'Sent (latest year)'}: <b>{f.sent}</b></span>
+  if (metric === 'deaths') return <span>{ne ? 'रिपोर्ट गरिएका मृत्यु' : 'Reported deaths'}: <b>{f.deaths}</b></span>
+  if (metric === 'returnees') {
+    return <span>{ne ? 'फर्किएका' : 'Returnees'}: <b>{c.hasPermitRecords && c.returnees ? c.returnees.toLocaleString() : '—'}</b></span>
+  }
+  return (
+    <>
+      <span className={`wmd-tip-tier tier-${tier}`}>{TIER_LABEL[tier][lang]}{c.score ? ` · ${c.score}/100` : ''}</span>
+      <span>{ne ? 'पठाइएका (पछिल्लो वर्ष)' : 'Sent (latest year)'}: <b>{f.sent}</b></span>
+      <span>{ne ? 'रिपोर्ट गरिएका मृत्यु' : 'Reported deaths'}: <b>{f.deaths}</b></span>
+      {f.note && <span className="wmd-tip-note">{f.note}</span>}
+    </>
   )
 }

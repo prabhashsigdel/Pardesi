@@ -209,6 +209,9 @@ export function getAllDestinations(): DestinationSafety[] {
     const notesEn = [restrictionText(iso3, 'en'), conflictText(iso3, 'en')].filter(Boolean) as string[]
     const notesNe = [restrictionText(iso3, 'ne'), conflictText(iso3, 'ne')].filter(Boolean) as string[]
     if (!rate && notesEn.length === 0) continue
+    // No permits on record (e.g. India, open border) and no official ban: conflict data alone
+    // would paint the whole country, so it gets "not enough data" instead of a score.
+    if (!rate && series[iso3].approvals.length === 0 && !restrictionText(iso3, 'en')) continue
     const base = rate ? scoreFromDeathRate(rate) : NO_RATE_SCORE
     const score = Math.min(base, safetyCap(iso3))
     results.push({
