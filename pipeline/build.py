@@ -1,0 +1,102 @@
+"""Build step: write the clean data as JSON files the app imports.
+
+Output folder: src/data/pipeline/ (generated, never edit by hand)
+- countries.json       one entry per place: iso3, name, kind
+- country_series.json  per iso3: yearly approvals, deaths and returnees
+- national.json        national approvals 1994/95 onward and deaths by cause
+- metadata.json        build date, sources and the caveats the app must show
+"""
+
+import json
+from datetime import date
+
+import pandas as pd
+
+from pipeline.paths import APP_DATA_DIR
+
+OUT_DIR = APP_DATA_DIR / "pipeline"
+MAP_KINDS = {"country", "territory"}
+
+CAVEATS = {
+    "agency_only_years": "2008/09 to 2011/12 per-country approvals count recruitment agencies only; "
+                         "individual applicants by country were not published before 2012/13.",
+    "new_approvals": "New approvals exclude renewals (workers going back to the same job). "
+                     "Totals including renewals are higher, e.g. 741,297 in 2023/24 vs 460,102 new.",
+    "reported_deaths": "Deaths are those reported to the Foreign Employment Board. They undercount: "
+                       "consular records show more for some countries.",
+    "deaths_coverage": "Per-country deaths: every country 2008/09-2016/17, top 10 countries 2019/20-2023/24, "
+                       "none for 2017/18 and 2018/19.",
+    "national_after_2018": "National new approvals from 2019/20 are the sum of the per-country tables.",
+}
+
+
+def _clean_value(value):
+    """JSON-safe value: pandas missing values become null, numpy numbers become int."""
+    if pd.isna(value):
+        return None
+    return int(value) if isinstance(value, (int, float)) and float(value).is_integer() else value
+
+
+def _records(df: pd.DataFrame, columns: list[str]) -> list[dict]:
+    return [{c: _clean_value(row[c]) for c in columns} for _, row in df.iterrows()]
+
+
+def build_countries(countries: pd.DataFrame) -> list[dict]:
+    return _records(countries, ["iso3", "name", "kind"])
+
+
+def build_country_series(new_approvals: pd.DataFrame, deaths: pd.DataFrame,
+                         returnees: pd.DataFrame) -> dict[str, dict]:
+    """Per place: yearly series sorted by year. Only real countries and territories."""
+    parts = {
+        "approvals": (new_approvals, ["fiscal_year", "new_total", "new_female", "new_male", "renewals", "coverage"]),
+        "deaths": (deaths, ["fiscal_year", "deaths", "female", "male"]),
+        "returnees": (returnees, ["fiscal_year", "total", "female", "male"]),
+    }
+    series: dict[str, dict] = {}
+    for key, (df, columns) in parts.items():
+        df = df[df.kind.isin(MAP_KINDS)].sort_values("fiscal_year")
+        for iso3, group in df.groupby("iso3"):
+            entry = series.setdefault(iso3, {"name": group.country.iloc[0], "approvals": [], "deaths": [], "returnees": []})
+            entry[key] = _records(group, columns)
+    return dict(sorted(series.items()))
+
+
+def build_national(national_approvals: pd.DataFrame, new_approvals: pd.DataFrame,
+                   deaths_by_cause: pd.DataFrame) -> dict:
+    """National approvals: report series to 2018/19, then sums of country tables."""
+    report = national_approvals.set_index("fiscal_year").new_approvals
+    summed = new_approvals.groupby("fiscal_year").new_total.sum()
+    approvals = [{"fiscal_year": y, "new_approvals": int(n), "basis": "national report"} for y, n in report.items()]
+    approvals += [{"fiscal_year": y, "new_approvals": int(n), "basis": "sum of country tables"}
+                  for y, n in summed.items() if y not in report.index]
+    causes = deaths_by_cause.pivot_table(index="fiscal_year", columns="cause", values="deaths", aggfunc="sum")
+    deaths = [{"fiscal_year": y, "total": int(row.sum()), "by_cause": {c: int(v) for c, v in row.items()}}
+              for y, row in causes.iterrows()]
+    return {"approvals": sorted(approvals, key=lambda r: r["fiscal_year"]), "deaths": deaths}
+
+
+def build_metadata(sources: list[str]) -> dict:
+    return {"built": date.today().isoformat(), "sources": sorted(sources), "caveats": CAVEATS}
+
+
+def write_json(name: str, payload) -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))  # compact: these ship in the app bundle
+    (OUT_DIR / name).write_text(text + "\n", encoding="utf-8")
+
+
+def build_all(tables: dict[str, pd.DataFrame], countries: pd.DataFrame) -> list[str]:
+    """Write every app file; return the file names written."""
+    sources = set()
+    for key in ("approvals_raw", "deaths_raw", "returnees_raw", "national_approvals", "deaths_national"):
+        sources |= set(tables[key].source.unique())
+    files = {
+        "countries.json": build_countries(countries),
+        "country_series.json": build_country_series(tables["new_approvals"], tables["deaths"], tables["returnees"]),
+        "national.json": build_national(tables["national_approvals"], tables["new_approvals"], tables["deaths_national"]),
+        "metadata.json": build_metadata(list(sources)),
+    }
+    for name, payload in files.items():
+        write_json(name, payload)
+    return list(files)
