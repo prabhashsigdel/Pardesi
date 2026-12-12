@@ -1,5 +1,30 @@
+# Node / Vite
 node_modules/
 dist/
+*.tsbuildinfo
+
+# Secrets
 .env
 .env.local
-*.tsbuildinfo
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Pipeline: intermediate files are rebuilt by running the pipeline
+pipeline/interim/
+
+# Pipeline: full copies of news articles are copyrighted, keep them local only.
+# Only the extracted facts (headline, date, outlet, link) are committed.
+pipeline/raw/news/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

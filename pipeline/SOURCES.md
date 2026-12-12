@@ -1,0 +1,91 @@
+# Raw data sources
+
+Every file in `pipeline/raw/` is listed here with where it came from and when it was fetched.
+Raw files are never edited. All fixes happen in the pipeline code.
+
+Types:
+- **fetched**: downloaded from the listed URL
+- **snapshot**: kept from the hackathon repo because the original source is no longer public
+
+## Files
+
+| File | Type | Source | Fetched | Size |
+|---|---|---|---|---|
+| `raw/moless/labour_migration_status_report_2014_15.pdf` | fetched | MoLE, Labour Migration for Employment: A Status Report for Nepal 2014/2015 ([Asia Foundation copy](https://asiafoundation.org/wp-content/uploads/2016/09/Labor-Migration-for-Employment-A-Status-Report-for-Nepal-2014-2015.pdf)) | 2026-12-12 | 1.6 MB |
+| `raw/moless/labour_migration_status_report_2015_16_2016_17.pdf` | fetched | MoLE, Status Report 2015/16-2016/17 ([Asia Foundation copy](https://asiafoundation.org/wp-content/uploads/2018/05/Nepal-Labor-Migration-status-report-2015-16-to-2016-17.pdf)) | 2026-12-12 | 4.0 MB |
+| `raw/moless/labour_migration_report_2020.pdf` | fetched | MoLESS, Nepal Labour Migration Report 2020 ([developmentaid.org copy](https://www.developmentaid.org/api/frontend/cms/file/2020/12/Migration-Report-2020-English.pdf)) | 2026-12-12 | 4.4 MB |
+| `raw/moless/labour_migration_report_2022.pdf` | fetched | MoLESS, Nepal Labour Migration Report 2022 ([feb.gov.np](https://feb.gov.np/multimedia_upload/6820522a9659d_labour%20migration%20report%202022.pdf)) | 2026-12-12 | 7.4 MB |
+| `raw/moless/labour_migration_report_2024.pdf` | fetched | MoLESS, Nepal Labour Migration Report 2024 ([CESLAM copy](https://ceslam.org/wp-content/uploads/2025/12/Nepal-Labour-Migration-Report-2024.pdf)) | 2026-12-12 | 19.3 MB |
+| `raw/dofe/annual_report_2082_83.pdf` | fetched | DoFE FY 2082/83 progress report ([page](https://dofe.gov.np/content/290/come-b-2082-83-annual-report/), [file](https://giwmscdnone.gov.np/media/pdf_upload/Barsik%20pratibedan%202082_83_mrafljp.pdf)) | 2026-12-12 | 2.1 MB |
+| `raw/feb/feb_annual_report.pdf` | fetched | Foreign Employment Board annual progress report FY 2081/82 ([feb.gov.np](https://feb.gov.np/extra_upload/691039847a091_annual%20report_feb.pdf)) | 2026-12-12 | 19.7 MB |
+
+## What each file gives us
+
+### Labour approvals by country, per year
+
+| Fiscal year | Source | Where | Notes |
+|---|---|---|---|
+| 2008/09 - 2016/17 | Status report 2015/16-2016/17 | Dataset 5 (p92), via agency, by sex | Text PDF but messy: thousands written with spaces ("29 179"), cells run together. Needs position-based extraction |
+| 2012/13 - 2016/17 | Status report 2015/16-2016/17 | Dataset 6 (p94), individual applicants, by sex | Cleaner layout |
+| 2008/09 - 2014/15 | Status report 2014/15 | Dataset 8 (p103) | Overlaps, use to cross-check |
+| 2017/18 | Report 2020 | Annex B Table IX (p144-147), by channel and sex | Extracted. Total without re-entry 354,082 vs 354,098 in the report text |
+| 2018/19 | Report 2020 | Annex B Table X (p148-151) | Extracted. **Title wrongly says 2017/18.** Totals (236,211 without renewals) match the 236,208 the report text gives for 2018/19 |
+| 2019/20, 2020/21, 2021/22 | Report 2022 | Annex 9, 10, 11 (p211-226), by channel and sex | |
+| 2022/23, 2023/24 | Report 2024 | Annex 3, 4 (p117-124), by channel and sex | Likely the hackathon's source |
+| 2024/25, 2025/26 | none yet | | **Gap.** DoFE reports only give national totals |
+
+Extraction status (2026-12-12):
+- 2008/09 to 2016/17: `pipeline/extract/approvals_by_year.py` (Datasets 5 and 6). Every year matches the printed totals and every row has male + female = total. Agency + individual sums match the 2020 report's national totals exactly for 2012/13 and 2014/15, and within 0.4% for the other years.
+- 2017/18 to 2023/24: `pipeline/extract/approvals.py`. Every channel total matches the printed totals.
+- **Coverage limit:** individual applicants by country only exist from 2012/13. For 2008/09 to 2011/12, per-country numbers are agency only (about 70-75% of the national total). The app must label those years.
+- Dataset 5 pages need `reverse_words_and_lines` (letters reversed, word order kept); the 2022 report needs `reverse_whole`.
+
+Known typos in the source reports (kept as printed, flagged by validation):
+- Report 2024 Annex 3, Morocco renewal 2022/23: 3 women + 8 men printed as 10
+- Report 2020 Table X, Qatar agency 2018/19: 3,543 + 65,413 printed as 68,955
+
+### National totals, long series
+
+- Report 2020 p24, Table 1: new labour approvals (no renewals) per year, 1994/95 to 2018/19. Extracted by `pipeline/extract/national_totals.py`. Values are listed after all year labels, so they are matched from the end. Checked against status report 2014/15 Table 19: the yearly growth rates for 2009/10 to 2013/14 match exactly (e.g. +33.70%), 2014/15 is -3.95% vs -3.8% printed.
+
+### Deaths
+
+Extracted by `pipeline/extract/deaths.py`. All figures are deaths **reported to the Foreign Employment Board**. They undercount: status report 2015/16-2016/17 Table 12 shows the Department of Consular Services recorded more (Kuwait 331 vs 186, Bahrain 111 vs 77, UAE 317 vs 274, Oman 74 vs 47). Recording started partway through 2008/09, so that year (90) is low. The app must say "reported deaths".
+
+| Years | Source | Where | Status |
+|---|---|---|---|
+| 2008/09 - 2016/17, every country | Status report 2015/16-2016/17 | Dataset 7 (p99) | Extracted. Rows match their Total cells; yearly sums match Table 11 |
+| 2017/18, 2018/19 by country | Report 2020 | Table 17 (p103) | **Not used.** Both years combined, and the last two columns are identical in every row (printing error) |
+| 2019/20 - 2021/22, top 10 countries, by sex | Report 2022 | Table 4.2 (p134) | Extracted. Qatar 2019/20 women cell blank, filled as total - men = 2 |
+| 2022/23, 2023/24, top 10 countries, by sex | Report 2024 | Table 4.2 (p80) | Extracted. Its "Total" row is the top-10 sum, not the national total |
+| 2008/09 - 2023/24 national, by cause | Report 2024 | Table 4.1 (p80) | Extracted. Matches Dataset 7 yearly sums for 2008/09-2016/17. 2023/24 = 1,346 |
+| 2008/09 - 2021/22 national, by sex | Report 2022 | Table 4.1 (p133) | Not extracted yet (cross-check only) |
+| 2024/25 (probably) | FEB annual report | | Not checked yet (Preeti font) |
+
+The side-by-side tables list countries in a different order per year. Each year block is read separately. The hackathon CSV read across rows, which put Japan's 2023/24 deaths (17) under Romania.
+
+Gaps: per-country deaths for 2017/18 and 2018/19. From 2019/20 only the top 10 countries (94-97% of all deaths).
+
+### Other useful tables
+
+- Returnees by sex and country, 2022/23-2023/24: report 2024 Annex 12 (p141). Column order is Male, Female, Total. The hackathon CSV had male and female swapped.
+- Returnees 2020/21-2021/22: report 2022 Annex 16
+- Approvals by district and province: all reports
+- Complaints, Foreign Employment Tribunal cases: status reports (Tables 7, 8 / 5, 6, 7)
+- Agencies (number deploying per country): report 2022 Table 3.9, status report Table 17
+- Remittance transfer costs: report 2020 Table 19, report 2022 Tables 4.10, 4.11
+- Countries permitted for foreign employment: status report 2014/15 Annex II
+- National totals by channel and sex 2025/26, complaints, agency actions: DoFE 2082/83 report
+
+## Format problems to handle
+
+- `annual_report_2082_83.pdf`: scanned images, rotated pages, Nepali numerals. Needs OCR or typing in.
+- `feb_annual_report.pdf`: text is in the old Preeti font (looks like `g]kfn ;/sf/` for "नेपाल सरकार"). Needs Preeti-to-Unicode conversion before parsing.
+- Report 2020, 2018/19 district tables: Men and Women columns look swapped in the original.
+
+## Still to fetch
+
+- Labour approvals by country for 2024/25, 2025/26
+- World Bank Remittance Prices Worldwide, ILOSTAT, conflict data
+- Agency actions (DoFE notices, tribunal cases) and news articles
+- The agency registry snapshot from the hackathon repo (`src/data/active-notactive.csv`)
