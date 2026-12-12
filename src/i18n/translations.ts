@@ -9,6 +9,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'nav.map': 'माइग्रेसन नक्सा',
     'nav.check': 'तथ्य जाँच',
     'nav.insights': 'डेटा अन्तर्दृष्टि',
+    'nav.country': 'देशहरू',
 
     'hero.title': 'आप्रवासी कामदारले सबै कुरा पछाडि छोड्नु अघि,',
     'hero.title.em': 'उनीहरू सत्यको हकदार छन्।',
@@ -70,6 +71,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'nav.map': 'Migration Map',
     'nav.check': 'Truth Check',
     'nav.insights': 'Data Insights',
+    'nav.country': 'Countries',
 
     'hero.title': 'Before a migrant worker leaves everything behind,',
     'hero.title.em': 'they deserve the truth.',

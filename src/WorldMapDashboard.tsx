@@ -490,6 +490,11 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
               </span>
             ))}
           </div>
+          {pinnedTooltip && metricByCountry[tooltip.name] && (
+            <a className="wmd-tooltip-link" href={`/country/${metricByCountry[tooltip.name].code}`} onClick={e => e.stopPropagation()}>
+              View trends →
+            </a>
+          )}
           {pinnedTooltip && (
             <button className="wmd-tooltip-close" onClick={() => { setPinnedTooltip(false); setTooltip(null) }}>
               ✕

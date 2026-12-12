@@ -6,6 +6,7 @@ import DashboardLayout from './DashboardLayout'
 import MapPage from './MapPage'
 import CheckPage from './CheckPage'
 import InsightsPage from './InsightsPage'
+import CountryPage from './CountryPage'
 
 function App() {
   return (
@@ -18,6 +19,8 @@ function App() {
             <Route path="/dashboard" element={<DashboardLayout />} />
             <Route path="/check" element={<CheckPage />} />
             <Route path="/insights" element={<InsightsPage />} />
+            <Route path="/country" element={<CountryPage />} />
+            <Route path="/country/:iso3" element={<CountryPage />} />
           </Routes>
         </ThemeProvider>
       </LanguageProvider>

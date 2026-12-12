@@ -448,6 +448,11 @@ export default function CheckPage() {
                           : (lang === 'ne'
                             ? `${destObj.name}: पठाइएका प्रति १,००० नेपाली कामदारमा ${destObj.deathsPer1000} जनाको मृत्यु रिपोर्ट भएको (वैदेशिक रोजगार बोर्डको तथ्यांक)${destObj.lowConfidence ? ', थोरै घटनामा आधारित' : ''}। सुरक्षा स्कोर: ${destObj.score}/100 (०=जोखिमपूर्ण, १००=बढी सुरक्षित)`
                             : `${destObj.name}: ${destObj.deathsPer1000} reported deaths per 1,000 Nepali workers sent (Foreign Employment Board data)${destObj.lowConfidence ? ', based on few cases' : ''}. Safety score: ${destObj.score}/100 (0=risky, 100=safer)`)}
+                      {destObj && (
+                        <div style={{ marginTop: 8 }}>
+                          <a className="cp-event-source" href={`/country/${destObj.flag}`}>{lang === 'ne' ? 'यो देशको वर्षौंको प्रवृत्ति हेर्नुहोस् →' : "See this country's trends over the years →"}</a>
+                        </div>
+                      )}
                       {destMetrics?.costOfLivingIndex && (
                         <div className="cp-wage-ref" style={{ marginTop: 8 }}>
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ verticalAlign: 'middle', marginRight: 4 }}><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>

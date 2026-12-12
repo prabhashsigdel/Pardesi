@@ -1,0 +1,46 @@
+/* Series colours: validated pair (blue, orange), stepped separately for each surface. */
+.cc, .viz-root {
+  --series-1: #257de0;
+  --series-2: #f47230;
+}
+html.dark .cc, html.dark .viz-root {
+  --series-1: #338ced;
+  --series-2: #e76624;
+}
+
+.cc { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.cc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.cc-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.cc-table-btn { font-size: 12px; color: var(--text-mid); background: none; border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+.cc-table-btn:hover { color: var(--text); border-color: var(--border-light); }
+
+.cc-legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-mid); }
+.cc-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.cc-swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+.cc-plot { position: relative; width: 100%; }
+.cc-grid { stroke: var(--border); stroke-width: 1; }
+.cc-baseline { stroke: var(--border-light); stroke-width: 1; }
+.cc-axis { font-size: 11px; fill: var(--text-dim); font-variant-numeric: tabular-nums; }
+.cc-nodata { font-size: 12px; fill: var(--text-dim); }
+.cc-note-dot { fill: var(--text-dim); }
+.cc-bar { transition: opacity 0.12s; }
+.cc-bar.active { opacity: 0.8; }
+.cc-hit { fill: transparent; cursor: pointer; outline: none; }
+.cc-hit:focus-visible { stroke: var(--accent); stroke-width: 1.5; }
+
+.cc-tooltip {
+  position: absolute; pointer-events: none; min-width: 130px; max-width: 220px;
+  background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 8px;
+  padding: 8px 10px; font-size: 12px; color: var(--text); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+.cc-tip-cat { font-size: 11px; color: var(--text-mid); margin-bottom: 4px; }
+.cc-tip-row { display: flex; align-items: center; gap: 6px; line-height: 1.6; }
+.cc-tip-key { width: 10px; height: 2px; border-radius: 1px; display: inline-block; }
+.cc-tip-label { color: var(--text-mid); }
+.cc-tip-note { margin-top: 4px; font-size: 11px; color: var(--text-mid); }
+
+.cc-table { width: 100%; border-collapse: collapse; font-size: 12px; color: var(--text); }
+.cc-table th, .cc-table td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.cc-table th:first-child, .cc-table td:first-child { text-align: left; }
+.cc-table th { color: var(--text-mid); font-weight: 600; }
