@@ -365,8 +365,8 @@ export default function InsightsPage() {
               <h2 className="ip-title">{lang === 'ne' ? 'डेटा अन्तर्दृष्टि' : 'Data Insights'}</h2>
               <p className="ip-subtitle">
                 {lang === 'ne'
-                  ? 'हाम्रो डेटासेटबाट वास्तविक समय विश्लेषण — कामदार स्वीकृति, मृत्यु दर, रेमिट्यान्स लागत, र प्रवृत्तिहरू'
-                  : 'Real-time analysis from our datasets — worker approvals, death rates, remittance costs, and trends'}
+                  ? 'हाम्रो डेटासेटबाट वास्तविक समय विश्लेषण, कामदार स्वीकृति, मृत्यु दर, रेमिट्यान्स लागत, र प्रवृत्तिहरू'
+                  : 'Real-time analysis from our datasets: worker approvals, death rates, remittance costs, and trends'}
               </p>
             </div>
           </div>
@@ -404,7 +404,7 @@ export default function InsightsPage() {
                 <div className="ip-insight">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{verticalAlign:'middle',marginRight:4}}><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><strong>{lang === 'ne' ? 'मुख्य निष्कर्ष' : 'Key Insight'}:</strong>{' '}
                   {lang === 'ne'
-                    ? `${destinationsChart[0]?.label || ''} सबैभन्दा धेरै कामदार स्वीकृति भएको गन्तव्य हो — यसले ठूलो मात्रामा रोजगारीको माग र स्थापित श्रम कोरिडोर जनाउँछ।`
+                    ? `${destinationsChart[0]?.label || ''} सबैभन्दा धेरै कामदार स्वीकृति भएको गन्तव्य हो। यसले ठूलो मात्रामा रोजगारीको माग र स्थापित श्रम कोरिडोर जनाउँछ।`
                     : `${destinationsChart[0]?.label || ''} is the top destination by worker approvals, indicating high labor demand and an established migration corridor.`}
                 </div>
               </div>
@@ -417,8 +417,8 @@ export default function InsightsPage() {
                   <h3>{lang === 'ne' ? 'प्रति १,००० कामदार मृत्यु दर' : 'Death Rate per 1,000 Workers'}</h3>
                   <p className="ip-section-desc">
                     {lang === 'ne'
-                      ? 'प्रति हजार स्वीकृत कामदारमा मृत्युको संख्या — यो सबैभन्दा महत्त्वपूर्ण जोखिम मेट्रिक हो। उच्च दर = खतरनाक गन्तव्य।'
-                      : 'The number of deaths per thousand approved workers — the most important risk metric. Higher rates = more dangerous destinations.'}
+                      ? 'प्रति हजार स्वीकृत कामदारमा मृत्युको संख्या, यो सबैभन्दा महत्त्वपूर्ण जोखिम मेट्रिक हो। उच्च दर = खतरनाक गन्तव्य।'
+                      : 'The number of deaths per thousand approved workers, the most important risk metric. Higher rates = more dangerous destinations.'}
                   </p>
                 </div>
                 <BarChart
@@ -429,8 +429,8 @@ export default function InsightsPage() {
                 <div className="ip-insight">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{verticalAlign:'middle',marginRight:4}}><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><strong>{lang === 'ne' ? 'मुख्य निष्कर्ष' : 'Key Insight'}:</strong>{' '}
                   {lang === 'ne'
-                    ? `${deathRateChart[0]?.label || ''} मा प्रति १,००० कामदारमा ${deathRateChart[0]?.value || 0} मृत्यु — जुन सबैभन्दा उच्च हो। वैकल्पिक सुरक्षित गन्तव्यहरू विचार गर्नुहोस्।`
-                    : `${deathRateChart[0]?.label || ''} has ${deathRateChart[0]?.value || 0} deaths per 1,000 workers — the highest rate. Consider safer alternatives.`}
+                    ? `${deathRateChart[0]?.label || ''} मा प्रति १,००० कामदारमा ${deathRateChart[0]?.value || 0} मृत्यु, जुन सबैभन्दा उच्च हो। वैकल्पिक सुरक्षित गन्तव्यहरू विचार गर्नुहोस्।`
+                    : `${deathRateChart[0]?.label || ''} has ${deathRateChart[0]?.value || 0} deaths per 1,000 workers, the highest rate. Consider safer alternatives.`}
                 </div>
               </div>
             )}
@@ -485,7 +485,7 @@ export default function InsightsPage() {
                   <h3>{lang === 'ne' ? 'नेपाल रेमिट्यान्स कोरिडोर लागत तुलना' : 'Nepal Remittance Corridor Cost Comparison'}</h3>
                   <p className="ip-section-desc">
                     {lang === 'ne'
-                      ? `$200 नेपाल पठाउँदा लाग्ने औसत शुल्क (विश्व बैंक, ${remittanceData[0]?.period ?? ''} सम्मको डेटा — पुरानो हुन सक्छ)। हरियो = सस्तो, रातो = महँगो।`
+                      ? `$200 नेपाल पठाउँदा लाग्ने औसत शुल्क (विश्व बैंक, ${remittanceData[0]?.period ?? ''} सम्मको डेटा, पुरानो हुन सक्छ)। हरियो = सस्तो, रातो = महँगो।`
                       : `Average fee to send $200 to Nepal (World Bank Remittance Prices Worldwide, data as of ${remittanceData[0]?.period ?? ''}, may be out of date). Green = cheapest, red = most expensive.`}
                   </p>
                 </div>
@@ -523,8 +523,8 @@ export default function InsightsPage() {
                 <div className="ip-insight">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{verticalAlign:'middle',marginRight:4}}><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><strong>{lang === 'ne' ? 'मुख्य निष्कर्ष' : 'Key Insight'}:</strong>{' '}
                   {lang === 'ne'
-                    ? `धेरै गन्तव्यहरूमा स्वीकृतिमा परिवर्तन देखिन्छ — केही बढेको र केही घटेको। यसले बदलिंदै श्रम बजार र नीति प्रभावलाई संकेत गर्छ।`
-                    : `Most destinations show changes in approval volumes — some growing, some declining. This indicates shifting labor market conditions and policy impacts.`}
+                    ? `धेरै गन्तव्यहरूमा स्वीकृतिमा परिवर्तन देखिन्छ। केही बढेको र केही घटेको। यसले बदलिंदै श्रम बजार र नीति प्रभावलाई संकेत गर्छ।`
+                    : `Most destinations show changes in approval volumes, some growing, some declining. This indicates shifting labor market conditions and policy impacts.`}
                 </div>
               </div>
             )}

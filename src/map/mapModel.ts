@@ -64,7 +64,7 @@ const NO_PERMIT_NEEDED = new Set(['IND'])
 
 /** "Sent" and "Deaths" text for a country, never showing a missing figure as 0. */
 export function countryFacts(c: CountryMetric, ne: boolean) {
-  const dash = '—'
+  const dash = ne ? 'डेटा छैन' : 'No data'
   const sent = !c.hasPermitRecords ? dash : c.approvals.toLocaleString()
   const deaths = c.lastDeaths ? `${c.lastDeaths.n.toLocaleString()} (${c.lastDeaths.year})` : dash
   let note: string | null = null

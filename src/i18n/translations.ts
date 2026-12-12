@@ -31,7 +31,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'dashboard.no.updates.desc': 'पछि फेरि जाँच गर्नुहोस्।',
 
     'check.title': 'तथ्य इन्जिन',
-    'check.subtitle': 'भर्नाकर्ता, गन्तव्य, वा तलब जाँच गर्नुहोस् — कुनै लगइन आवश्यक छैन।',
+    'check.subtitle': 'भर्नाकर्ता, गन्तव्य, वा तलब जाँच गर्नुहोस्, कुनै लगइन आवश्यक छैन।',
     'check.recruiter': 'भर्नाकर्ता / दलालको नाम',
     'check.recruiter.placeholder': 'जस्तै: हिमालय म्यानपावर',
     'check.destination': 'गन्तव्य देश',
@@ -54,7 +54,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'check.no.data': 'कुनै डेटा उपलब्ध छैन',
     'check.no.data.desc': 'डेटा स्रोत जडान नभएसम्म नक्कली नतिजाहरू देखाइन्छ।',
     'check.sample.safe': 'सुरक्षित विकल्प',
-    'check.sample.route': 'कतार — सुरक्षा स्कोर: ७८',
+    'check.sample.route': 'कतार: सुरक्षा स्कोर: ७८',
 
     'lang.switch': 'English',
     'about': 'बारे',
@@ -93,7 +93,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'dashboard.no.updates.desc': 'Check back later for the latest news and alerts.',
 
     'check.title': 'Truth Engine',
-    'check.subtitle': 'Check a recruiter, destination, or wage — no login needed.',
+    'check.subtitle': 'Check a recruiter, destination, or wage. No login needed.',
     'check.recruiter': 'Recruiter / Broker Name',
     'check.recruiter.placeholder': 'e.g. Himalaya Manpower',
     'check.destination': 'Destination Country',
@@ -116,7 +116,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     'check.no.data': 'No data available',
     'check.no.data.desc': 'Mock results shown until data sources are connected.',
     'check.sample.safe': 'Safe alternative',
-    'check.sample.route': 'Qatar — Safety Score: 78',
+    'check.sample.route': 'Qatar: Safety Score: 78',
 
     'lang.switch': 'नेपाली',
     'about': 'About',

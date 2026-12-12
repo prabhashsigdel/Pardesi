@@ -75,8 +75,8 @@ function LandingPage() {
 
           <p className="lp-hero-sub">
             {lang === 'ne'
-              ? 'तपाईंको दलालले तपाईंलाई विश्वास गर्न चाहन्छ। हामी तपाईंलाई त्यो डेटा दिन्छौं जुन उसले तपाईंलाई देखाउन चाहँदैन — एजेन्सीको इजाजत र कारबाहीको रेकर्ड, वास्तविक तलब, गन्तव्य सुरक्षा स्कोर, र पैसा पठाउने सबैभन्दा सस्तो तरिका।'
-              : 'Your broker wants you to trust him. We give you the data he doesn\'t want you to see — agency licence and action records, real wages, destination safety scores, and the cheapest way to send money home.'}
+              ? 'तपाईंको दलालले तपाईंलाई विश्वास गर्न चाहन्छ। हामी तपाईंलाई त्यो डेटा दिन्छौं जुन उसले तपाईंलाई देखाउन चाहँदैन, एजेन्सीको इजाजत र कारबाहीको रेकर्ड, वास्तविक तलब, गन्तव्य सुरक्षा स्कोर, र पैसा पठाउने सबैभन्दा सस्तो तरिका।'
+              : 'Your broker wants you to trust him. We give you the data he doesn\'t want you to see: agency licence and action records, real wages, destination safety scores, and the cheapest way to send money home.'}
           </p>
 
           <div className="lp-hero-actions">
@@ -162,7 +162,7 @@ function LandingPage() {
               </div>
               <div className="lp-how-item-title">{lang === 'ne' ? 'हामी चार डेटाबेस जाँच्छौं' : 'We check four databases'}</div>
               <div className="lp-how-item-np">{lang === 'ne' ? 'डेटाबेस जाँच' : 'Database check'}</div>
-              <div className="lp-how-item-desc">{lang === 'ne' ? 'Nepal DoFE एजेन्सी रजिस्ट्री, ILO तलब डेटा, ACLED द्वन्द्व घटनाहरू, र World Bank रेमिट्यान्स मूल्यहरू — सेकेन्डमा तुलना।' : 'Nepal DoFE agency registry, ILO wage data, ACLED conflict events, and World Bank remittance prices — compared in seconds.'}</div>
+              <div className="lp-how-item-desc">{lang === 'ne' ? 'Nepal DoFE एजेन्सी रजिस्ट्री, ILO तलब डेटा, ACLED द्वन्द्व घटनाहरू, र World Bank रेमिट्यान्स मूल्यहरू, सेकेन्डमा तुलना।' : 'Nepal DoFE agency registry, ILO wage data, ACLED conflict events, and World Bank remittance prices, compared in seconds.'}</div>
             </div>
             <div className="lp-how-item fade-up">
               <div className="lp-how-num">03</div>
@@ -183,7 +183,7 @@ function LandingPage() {
           <div className="lp-problem-left">
             <div className="lp-section-label" style={{ color: 'rgba(255,255,255,0.35)' }}>{lang === 'ne' ? 'वास्तविकता अन्तर' : 'The reality gap'}</div>
             <h2 className="lp-section-title" style={{ color: '#fff', marginBottom: 24 }}>{lang === 'ne' ? 'राम अन्धो निर्णय गर्न लागेका थिए।' : 'Ram was about to make a'} <strong>{lang === 'ne' ? '' : 'blind choice.'}</strong></h2>
-            <p>{lang === 'ne' ? 'राम २७ वर्षका, सिन्धुपाल्चोकका। उनले तीन आफन्तबाट रु ८०,००० सापटी लिए र पूरै नपढी कागजातमा हस्ताक्षर गरे — किनकि एक दलालले उनलाई इरानमा रु ४५,००० महिना कमाउने बताएको थियो।' : 'Ram is 27, from Sindhupalchok. He borrowed NPR 80,000 from three relatives and signed paperwork he couldn\'t fully read — because a broker told him he\'d earn NPR 45,000 a month in Iran.'}</p>
+            <p>{lang === 'ne' ? 'राम २७ वर्षका, सिन्धुपाल्चोकका। उनले तीन आफन्तबाट रु ८०,००० सापटी लिए र पूरै नपढी कागजातमा हस्ताक्षर गरे। किनकि एक दलालले उनलाई इरानमा रु ४५,००० महिना कमाउने बताएको थियो।' : 'Ram is 27, from Sindhupalchok. He borrowed NPR 80,000 from three relatives and signed paperwork he couldn\'t fully read, because a broker told him he\'d earn NPR 45,000 a month in Iran.'}</p>
             <p>{lang === 'ne' ? 'उनलाई जोगाउने डेटा अवस्थित थियो। तर यो सरकारी पोर्टलहरूमा छरिएको थियो जुन कुनै पहिलो पटक आप्रवासीले नेभिगेट गर्न सक्दैन।' : 'The data to protect him existed. It was scattered across government portals no first-time migrant can navigate.'}</p>
             <p style={{ marginTop: 8 }}>{lang === 'ne' ? '७४१,००० नेपालीले गत वर्ष रामको निर्णय दोहोर्याए। १,३४६ घर फर्किएनन्।' : '741,000 Nepalis made Ram\'s decision last year. 1,346 didn\'t come home.'}</p>
           </div>
@@ -206,7 +206,7 @@ function LandingPage() {
               <div className="lp-problem-icon">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
             </div>
-              <div><div className="lp-problem-row-title">{lang === 'ne' ? 'तलब धोखाधडी' : 'Wage deception'}</div><div className="lp-problem-row-desc">{lang === 'ne' ? 'ILO मध्यक रु २८,००० — प्रतिज्ञा गरिएको रु ४५,००० होइन।' : 'ILO median is NPR 28,000 — not the NPR 45,000 promised.'}</div></div>
+              <div><div className="lp-problem-row-title">{lang === 'ne' ? 'तलब धोखाधडी' : 'Wage deception'}</div><div className="lp-problem-row-desc">{lang === 'ne' ? 'ILO मध्यक रु २८,०००, प्रतिज्ञा गरिएको रु ४५,००० होइन।' : 'ILO median is NPR 28,000, not the NPR 45,000 promised.'}</div></div>
               <div className="lp-val-amber">−38%</div>
             </div>
             <div className="lp-problem-row">
@@ -284,7 +284,7 @@ function LandingPage() {
         <div className="lp-map-inner">
           <div className="lp-section-label fade-up" style={{ textAlign: 'center' }}>{lang === 'ne' ? 'विश्वव्यापी पहुँच' : 'Global reach'}</div>
           <div className="lp-section-title fade-up" style={{ textAlign: 'center', marginBottom: 12 }}>{lang === 'ne' ? 'नेपाली आप्रवासीहरू ' : 'Nepali migrants go '}<strong>{lang === 'ne' ? 'जतासुकै जान्छन्।' : 'everywhere.'}</strong></div>
-          <p className="lp-map-sub">{lang === 'ne' ? 'Pardesi ले उनीहरूलाई प्रमाणित डेटासँग जोड्दछ — जहाँसुकै गए पनि।' : 'Pardesi connects them with verified data — wherever they go.'}</p>
+          <p className="lp-map-sub">{lang === 'ne' ? 'Pardesi ले उनीहरूलाई प्रमाणित डेटासँग जोड्दछ। जहाँसुकै गए पनि।' : 'Pardesi connects them with verified data, wherever they go.'}</p>
           <Link to="/map" className="lp-map-open">{lang === 'ne' ? 'पूरा नक्सा खोल्नुहोस् →' : 'Open the full map →'}</Link>
           <div className="lp-map-wrapper">
             <WorldMapDashboard />
@@ -315,7 +315,7 @@ function LandingPage() {
             </div>
             <div className="lp-source-cell fade-up">
               <div className="lp-source-name">World Bank</div>
-              <div className="lp-source-full">{lang === 'ne' ? 'विश्वव्यापी रेमिट्यान्स मूल्यहरू — शुल्क, विनिमय दर, प्रदायक क्रमाङ्कन' : 'Remittance Prices Worldwide — fees, exchange rates, provider rankings'}</div>
+              <div className="lp-source-full">{lang === 'ne' ? 'विश्वव्यापी रेमिट्यान्स मूल्यहरू, शुल्क, विनिमय दर, प्रदायक क्रमाङ्कन' : 'Remittance Prices Worldwide: fees, exchange rates, provider rankings'}</div>
               <div className="lp-source-count" style={{ color: '#D4A04A' }}>{remittanceCosts.length} {lang === 'ne' ? 'कोरिडोर' : 'corridors'}</div>
             </div>
           </div>
@@ -326,7 +326,7 @@ function LandingPage() {
       <div className="lp-cta-section">
         <div className="lp-section-label fade-up">{lang === 'ne' ? 'तयार हुनुहुन्छ?' : 'Ready?'}</div>
         <h2 className="lp-section-title fade-up" style={{ marginBottom: 0, maxWidth: 600 }}>{lang === 'ne' ? 'तपाईंको दलालले आफ्नो अनुसन्धान गरिसकेको छ। ' : 'Your broker has already done his research. '}<strong>{lang === 'ne' ? 'अब तपाईं गर्नुहोस्।' : 'Now do yours.'}</strong></h2>
-        <p className="fade-up">{lang === 'ne' ? 'नि:शुल्क, लगइन छैन, ६० सेकेन्ड लाग्छ। हामी तपाईंको एजेन्सी, गन्तव्य र प्रतिज्ञा गरिएको तलब जाँच गर्छौं — र सत्य बताउँछौं।' : 'Free, no login, takes 60 seconds. We check your agency, your destination, and your promised wage — and tell you the truth.'}</p>
+        <p className="fade-up">{lang === 'ne' ? 'नि:शुल्क, लगइन छैन, ६० सेकेन्ड लाग्छ। हामी तपाईंको एजेन्सी, गन्तव्य र प्रतिज्ञा गरिएको तलब जाँच गर्छौं, र सत्य बताउँछौं।' : 'Free, no login, takes 60 seconds. We check your agency, your destination, and your promised wage, and tell you the truth.'}</p>
         <div className="lp-cta-actions fade-up">
           <Link to="/dashboard" className="lp-btn-primary" style={{ fontSize: 16, padding: '16px 32px' }}>
             {lang === 'ne' ? 'Pardesi अन्वेषण गर्नुहोस्' : 'Explore Pardesi'}

@@ -187,7 +187,7 @@ export default function CheckPage() {
                       )}
                     </div>
                   <div className={`cp-hint${agencyMatch ? (agencyMatch.status === 'good' ? ' good' : ' warn') : agencyTouched && !agencyMatch ? ' warn' : ''}`}>
-                    {!agencyTouched && (lang === 'ne' ? 'वैकल्पिक — एजेन्सीको नाम टाइप गर्नुहोस् वा छाड्नुहोस्।' : 'Optional — type an agency name or skip.')}
+                    {!agencyTouched && (lang === 'ne' ? 'वैकल्पिक: एजेन्सीको नाम टाइप गर्नुहोस् वा छाड्नुहोस्।' : 'Optional: type an agency name or skip.')}
                     {agencyMatch && (lang === 'ne' ? agencyMatch.msgNp : agencyMatch.msgEn)}
                     {agencyTouched && !agencyMatch && (lang === 'ne' ? '✗ DoFE को दर्तामा फेला परेन। नाम वा इजाजत नम्बर जाँच्नुहोस्, वा छाड्नुहोस्।' : "✗ Not found in DoFE's register. Check the name or licence number, or skip.")}
                   </div>
@@ -366,7 +366,7 @@ export default function CheckPage() {
                     {verdict === 'safe' ? (lang === 'ne' ? 'सुरक्षित' : 'Safe') : verdict === 'warn' ? (lang === 'ne' ? 'सावधान' : 'Caution') : (lang === 'ne' ? 'उच्च जोखिम' : 'High Risk')}
                   </div>
                   <div className="cp-verdict-sub">
-                    {verdict === 'safe' ? (lang === 'ne' ? 'यो योजना जानु सुरक्षित देखिन्छ।' : 'This plan appears safe to proceed.') : verdict === 'warn' ? (lang === 'ne' ? 'केही रातो झण्डाहरू छन् — जाँच गर्नुहोस्।' : 'Some red flags — verify before going.') : (lang === 'ne' ? 'धेरै जोखिम कारकहरू — नजानुहोस्।' : 'Multiple risk factors — do not proceed.')}
+                    {verdict === 'safe' ? (lang === 'ne' ? 'यो योजना जानु सुरक्षित देखिन्छ।' : 'This plan appears safe to proceed.') : verdict === 'warn' ? (lang === 'ne' ? 'केही रातो झण्डाहरू छन्। जाँच गर्नुहोस्।' : 'Some red flags. Verify before going.') : (lang === 'ne' ? 'धेरै जोखिम कारकहरू, नजानुहोस्।' : 'Multiple risk factors. Do not proceed.')}
                   </div>
                 </div>
 
@@ -397,9 +397,9 @@ export default function CheckPage() {
                       : agencyMatch.entry ? (
                         <div className="cp-agency-detail">
                           <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'नाम' : 'Name'}</span><span>{agencyMatch.entry.name}</span></div>
-                          <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'इजाजत नं.' : 'Licence No.'}</span><span>{agencyMatch.entry.permit_no || '—'}</span></div>
-                          <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'ठेगाना' : 'Address'}</span><span>{agencyMatch.entry.address || agencyMatch.entry.district || '—'}</span></div>
-                          <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'फोन' : 'Phone'}</span><span>{agencyMatch.entry.telephone || '—'}</span></div>
+                          <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'इजाजत नं.' : 'Licence No.'}</span><span>{agencyMatch.entry.permit_no || 'Not listed'}</span></div>
+                          <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'ठेगाना' : 'Address'}</span><span>{agencyMatch.entry.address || agencyMatch.entry.district || 'Not listed'}</span></div>
+                          <div className="cp-agency-field"><span className="cp-field-label">{lang === 'ne' ? 'फोन' : 'Phone'}</span><span>{agencyMatch.entry.telephone || 'Not listed'}</span></div>
                           {agencyMatch.entry.website && <div className="cp-agency-field"><span className="cp-field-label">Web</span><span className="cp-field-url">{agencyMatch.entry.website}</span></div>}
                           <AgencyHistory agency={agencyMatch.entry} lang={lang === 'ne' ? 'ne' : 'en'} />
                         </div>
@@ -416,8 +416,8 @@ export default function CheckPage() {
                     <div className="cp-result-body">
                       {!destObj
                         ? (lang === 'ne'
-                          ? `${dest} हाम्रो डाटाबेसमा छैन। सावधानी अपनाउनुहोस् — कृपया आधिकारिक स्रोतहरू जाँच गर्नुहोस्।`
-                          : `${dest} is not in our database. Proceed with caution — verify through official sources.`)
+                          ? `${dest} हाम्रो डाटाबेसमा छैन। सावधानी अपनाउनुहोस्। कृपया आधिकारिक स्रोतहरू जाँच गर्नुहोस्।`
+                          : `${dest} is not in our database. Proceed with caution and verify through official sources.`)
                         : destObj.conflictNote
                           ? `${lang === 'ne' ? destObj.conflictNoteNe : destObj.conflictNote}. ${destObj.deathsPer1000 !== null ? (lang === 'ne' ? `प्रति १,००० कामदारमा ${destObj.deathsPer1000} मृत्यु रिपोर्ट। ` : `${destObj.deathsPer1000} reported deaths per 1,000 workers sent. `) : ''}${lang === 'ne' ? 'सुरक्षा स्कोर' : 'Safety score'}: ${destObj.score}/100`
                           : (lang === 'ne'
@@ -571,7 +571,7 @@ function WageHint({ lang, wc }: { lang: string; wc: WageCheck }) {
   if (wc.status === 'below_minimum') {
     text = ne ? `⚠ यो गन्तव्यको कानुनी न्यूनतम तलब (${min}/महिना) भन्दा कम छ। यो गैरकानुनी हो।` : `⚠ Below the legal minimum wage there (${min}/mo). This is illegal underpayment.`
   } else if (wc.status === 'too_high') {
-    text = ne ? `⚠ यो कामको औसत (${avg}/महिना) भन्दा धेरै बढी छ। दलालहरूले यस्तो प्रलोभन दिन्छन् — लिखित सम्झौता माग्नुहोस्।` : `⚠ Far above the average for this job (${avg}/mo). Brokers use offers like this as bait — get it in a signed contract.`
+    text = ne ? `⚠ यो कामको औसत (${avg}/महिना) भन्दा धेरै बढी छ। दलालहरूले यस्तो प्रलोभन दिन्छन्। लिखित सम्झौता माग्नुहोस्।` : `⚠ Far above the average for this job (${avg}/mo). Brokers use offers like this as bait. Get it in a signed contract.`
   } else if (wc.status === 'ok') {
     text = ne ? '✓ यस काम र गन्तव्यको लागि यथार्थपरक दायरामा छ।' : '✓ In a realistic range for this job and destination.'
   } else {

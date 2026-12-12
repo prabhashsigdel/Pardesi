@@ -254,12 +254,12 @@ function TooltipFacts({ c, metric, ne }: { c: CountryMetric; metric: MetricKey; 
   const tier = tierFor(c.score)
   const lang = ne ? 'ne' : 'en'
   if (metric === 'costOfLivingIndex') {
-    return <span>{ne ? 'जीवनयापन खर्च सूचकाङ्क' : 'Cost of living index'}: <b>{c.costOfLivingIndex ?? '—'}</b></span>
+    return <span>{ne ? 'जीवनयापन खर्च सूचकाङ्क' : 'Cost of living index'}: <b>{c.costOfLivingIndex ?? (ne ? 'डेटा छैन' : 'No data')}</b></span>
   }
   if (metric === 'approvals') return <span>{ne ? 'पठाइएका (पछिल्लो वर्ष)' : 'Sent (latest year)'}: <b>{f.sent}</b></span>
   if (metric === 'deaths') return <span>{ne ? 'रिपोर्ट गरिएका मृत्यु' : 'Reported deaths'}: <b>{f.deaths}</b></span>
   if (metric === 'returnees') {
-    return <span>{ne ? 'फर्किएका' : 'Returnees'}: <b>{c.hasPermitRecords && c.returnees ? c.returnees.toLocaleString() : '—'}</b></span>
+    return <span>{ne ? 'फर्किएका' : 'Returnees'}: <b>{c.hasPermitRecords && c.returnees ? c.returnees.toLocaleString() : (ne ? 'डेटा छैन' : 'No data')}</b></span>
   }
   return (
     <>

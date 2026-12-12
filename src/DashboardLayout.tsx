@@ -19,7 +19,7 @@ interface DashboardData {
 function DashboardLayout() {
   const { t } = useLanguage()
 
-  // Dashboard stats — computed from real datasets
+  // Dashboard stats: computed from real datasets
   const agencyStats = getAgencyStats()
   const national = getNationalStats()
   const totalApprovals = national.newApprovals
@@ -34,16 +34,16 @@ function DashboardLayout() {
       resources: 4,
     },
     resources: [
-      'DoFE Agency Registry — ' + agencyStats.total + ' agencies listed',
-      'ILO Wage Dataset — Construction, Driver, Electrician, Plumber, Security & more',
-      'World Bank Remittance Data — 8 corridors from UAE, Qatar, Malaysia, Saudi Arabia & more',
-      'Worker Death Records — Foreign Employment Board, 2008/09 to ' + national.year + ', by cause and destination',
+      'DoFE Agency Registry: ' + agencyStats.total + ' agencies listed',
+      'ILO Wage Dataset: Construction, Driver, Electrician, Plumber, Security & more',
+      'World Bank Remittance Data: 8 corridors from UAE, Qatar, Malaysia, Saudi Arabia & more',
+      'Worker Death Records: Foreign Employment Board, 2008/09 to ' + national.year + ', by cause and destination',
     ],
     updates: [
       { text: notRecruiting + ' agencies in the DoFE register are blocked, suspended or not renewed and may not send workers. Check yours before signing', time: 'DoFE', type: 'amber' as const },
       { text: totalDeaths.toLocaleString() + ' Nepali worker deaths abroad reported to the Foreign Employment Board in ' + national.year, time: national.year, type: 'red' as const },
-      { text: 'Remittance costs range from 1.2% to 7.8% across corridors — check cheapest route', time: 'World Bank', type: 'green' as const },
-      { text: agencyStats.total + ' agencies in registry — search yours on the Truth Check page', time: 'DoFE', type: 'purple' as const },
+      { text: 'Remittance costs range from 1.2% to 7.8% across corridors. Check the cheapest route', time: 'World Bank', type: 'green' as const },
+      { text: agencyStats.total + ' agencies in registry. Search yours on the Truth Check page', time: 'DoFE', type: 'purple' as const },
       { text: totalApprovals.toLocaleString() + ' new labour approvals for foreign employment in ' + national.year + ' (renewals not included)', time: 'DoFE ' + national.year, type: 'blue' as const },
     ],
   }

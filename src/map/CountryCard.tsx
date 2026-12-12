@@ -9,8 +9,8 @@ type Lang = 'en' | 'ne'
 function alertFor(c: CountryMetric, ne: boolean): string | null {
   if (restrictionText(c.code, 'en')) return ne ? 'नेपालले यहाँ नयाँ कामदार पठाउन रोकेको छ' : 'Nepal has stopped sending new workers here'
   const level = series[c.code]?.conflict?.level
-  if (level === 'war') return ne ? 'सक्रिय युद्ध क्षेत्र — जान सुरक्षित छैन' : 'Active war zone — not safe to go'
-  if (level === 'armed_conflict') return ne ? 'सशस्त्र द्वन्द्व भइरहेको — केही क्षेत्र असुरक्षित' : 'Armed conflict — some areas unsafe'
+  if (level === 'war') return ne ? 'सक्रिय युद्ध क्षेत्र, जान सुरक्षित छैन' : 'Active war zone. Not safe to go'
+  if (level === 'armed_conflict') return ne ? 'सशस्त्र द्वन्द्व भइरहेको, केही क्षेत्र असुरक्षित' : 'Armed conflict. Some areas unsafe'
   if (level === 'organised_violence') return ne ? 'संगठित हिंसा रिपोर्ट भएको' : 'Organised violence reported'
   return null
 }
@@ -30,7 +30,7 @@ export default function CountryCard({ lang, c, dest, onClose, className = '' }: 
   const facts = countryFacts(c, ne)
   const alert = alertFor(c, ne)
   const notes = [restrictionText(c.code, lang), conflictText(c.code, lang), facts.note].filter(Boolean) as string[]
-  const dash = '—'
+  const dash = ne ? 'डेटा छैन' : 'No data'
   const rows: [string, string][] = [
     [ne ? 'सुरक्षा स्कोर' : 'Safety score', c.score ? `${c.score}/100` : dash],
     [ne ? 'प्रति १,००० मृत्यु' : 'Deaths per 1,000 sent', dest?.deathsPer1000 != null ? String(dest.deathsPer1000) : dash],

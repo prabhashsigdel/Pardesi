@@ -311,7 +311,7 @@ export function realityCheck(
   // ── Agency Score (0-100): licence status first, then dated history ──
   let agencyScoreValue = 50
   if (!agencyName) {
-    reasons.push('Agency check was skipped — cannot verify')
+    reasons.push('Agency check was skipped, so it could not be verified')
   } else {
     const entry = findAgency(agencyName)
     agencyScoreValue = agencyScore(entry)
@@ -346,9 +346,9 @@ export function realityCheck(
   const WAGE_SCORE = { below_minimum: 10, too_high: 15, ok: 90, no_data: 50 } as const
   const wageScore = WAGE_SCORE[wage.status]
   if (wage.status === 'below_minimum' && wage.minimum) {
-    reasons.push(`Wage below the legal minimum (रु ${wage.minimum.npr.toLocaleString()}/mo) — illegal underpayment`)
+    reasons.push(`Wage below the legal minimum (रु ${wage.minimum.npr.toLocaleString()}/mo). This is illegal underpayment`)
   } else if (wage.status === 'too_high' && wage.average) {
-    reasons.push(`Wage far above what ${wage.average.group.toLowerCase()} earn there on average — common lure, get it in a signed contract`)
+    reasons.push(`Wage far above what ${wage.average.group.toLowerCase()} earn there on average. This is a common lure, get it in a signed contract`)
   } else if (wage.status === 'ok') {
     reasons.push('Wage is in a realistic range for this job and destination')
   } else {
@@ -372,10 +372,10 @@ export function realityCheck(
     verdictLabel = 'PROCEED WITH CAUTION'
   } else if (overallScore >= 25) {
     verdict = 'risk'
-    verdictLabel = 'HIGH RISK — VERIFY EVERYTHING'
+    verdictLabel = 'HIGH RISK: VERIFY EVERYTHING'
   } else {
     verdict = 'critical'
-    verdictLabel = 'CRITICAL — DO NOT PROCEED'
+    verdictLabel = 'CRITICAL: DO NOT PROCEED'
   }
 
   return { overallScore, verdict, verdictLabel, reasons, agencyScore: agencyScoreValue, destScore, wageScore }
