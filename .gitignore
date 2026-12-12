@@ -31,3 +31,6 @@ Thumbs.db
 
 # full World Bank RPW file (~50 MB); the Nepal subset rpw_to_nepal.csv is committed
 pipeline/raw/worldbank/rpw_dataset_*.xlsx
+
+# full DoFE register incl. personal mobiles/emails stays local; committed copy has them removed
+pipeline/raw/dofe/*.full.json

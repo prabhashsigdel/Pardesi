@@ -204,6 +204,7 @@ export default function WorldMapDashboard({ interactive = false }: Props) {
               <span className="wmd-legend-bar" style={{ background: `linear-gradient(90deg, transparent, ${metricMeta.color})` }} />
               <span>{max.toLocaleString()}</span>
               <span className="wmd-legend-label">{ne ? metricMeta.ne : metricMeta.en}</span>
+              {metric === 'costOfLivingIndex' && <a className="wmd-legend-credit" href="https://www.numbeo.com/cost-of-living/" target="_blank" rel="noreferrer">Data: Numbeo.com</a>}
             </span>
           )}
         </div>
