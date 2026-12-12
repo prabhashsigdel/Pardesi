@@ -14,7 +14,7 @@ from pipeline import build, validate
 from pipeline.clean import agencies as agency_clean
 from pipeline.clean import tables as clean
 from pipeline.clean.countries import load_reference
-from pipeline.extract import agency_notices, approvals, approvals_by_year, deaths, national_totals, returnees
+from pipeline.extract import agency_notices, approvals, approvals_by_year, deaths, national_totals, returnees, ucdp
 from pipeline.paths import INTERIM_DIR, PIPELINE_DIR
 
 
@@ -33,6 +33,7 @@ def extract_and_clean() -> dict[str, pd.DataFrame]:
         "deaths_raw": deaths.extract_by_country(),
         "deaths_national": deaths.extract_national(),
         "returnees_raw": returnees.extract_all(),
+        "ucdp": ucdp.extract(),
     }
     t["approvals"] = clean.clean_approvals(t["approvals_raw"])
     t["new_approvals"] = clean.new_approvals_by_country(t["approvals"])
@@ -49,6 +50,8 @@ def save_interim(t: dict[str, pd.DataFrame]) -> None:
     save(t["deaths_raw"], "deaths_by_country_raw.csv", "extract", "deaths by country")
     save(t["deaths_national"], "deaths_national_by_cause.csv", "extract", "national deaths by cause")
     save(t["returnees_raw"], "returnees_by_country_raw.csv", "extract", "returnees by country")
+    t["ucdp"].to_csv(INTERIM_DIR / "ucdp_country_year.csv", index=False)
+    print(f"extract: {len(t['ucdp'])} UCDP country-years, {t['ucdp'].year.min()} to {t['ucdp'].year.max()}")
     save(t["approvals"], "approvals_by_country.csv", "clean", "approvals by country and channel")
     save(t["new_approvals"], "new_approvals_by_country.csv", "clean", "new approvals by country")
     save(t["deaths"], "deaths_by_country.csv", "clean", "deaths by country")

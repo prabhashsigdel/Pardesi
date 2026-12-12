@@ -29,11 +29,31 @@ export interface ReturneeYear {
   male: number
 }
 
+export interface ConflictInfo {
+  year: number
+  level: 'war' | 'armed_conflict' | 'organised_violence' | 'none'
+  state_based: number
+  total: number
+  trend: { year: number; state_based: number; total: number }[]
+  note: string
+}
+
+export interface Restriction {
+  status: 'closed_to_new_workers' | 'suspended'
+  since: string
+  detail: string
+  outlet: string
+  url: string
+  checked: string
+}
+
 export interface CountrySeries {
   name: string
   approvals: ApprovalYear[]
   deaths: DeathYear[]
   returnees: ReturneeYear[]
+  conflict: ConflictInfo | null
+  restriction: Restriction | null
 }
 
 export interface DeathRate {
@@ -134,4 +154,48 @@ export function deathRate(iso3: string): DeathRate | null {
 /** 0-100 safety score from the death rate: 0 deaths -> 95, 3 per 1,000 -> 40. */
 export function scoreFromDeathRate(rate: DeathRate): number {
   return Math.round(Math.max(20, Math.min(95, 100 - rate.per1000 * 20)))
+}
+
+// ── Conflict (UCDP) and Nepal government restrictions ──
+
+type Lang = 'en' | 'ne'
+
+const CONFLICT_CAP: Record<ConflictInfo['level'], number> = { war: 5, armed_conflict: 25, organised_violence: 35, none: 100 }
+const RESTRICTION_CAP = 10
+export const UCDP_URL = 'https://ucdp.uu.se/encyclopedia'
+
+/** Highest safety score allowed for a destination, given conflict and restrictions. */
+export function safetyCap(iso3: string): number {
+  const s = series[iso3]
+  const conflictCap = CONFLICT_CAP[s?.conflict?.level ?? 'none']
+  return s?.restriction ? Math.min(conflictCap, RESTRICTION_CAP) : conflictCap
+}
+
+export function conflictText(iso3: string, lang: Lang): string | null {
+  const c = series[iso3]?.conflict
+  if (!c || c.level === 'none') return null
+  const name = mapName(iso3)
+  const n = (c.level === 'organised_violence' ? c.total : c.state_based).toLocaleString()
+  const en = {
+    war: `War: UCDP recorded ${n} deaths in armed conflict in ${name} in ${c.year}`,
+    armed_conflict: `Armed conflict: UCDP recorded ${n} deaths in armed conflict in ${name} in ${c.year}`,
+    organised_violence: `Organised violence: UCDP recorded ${n} deaths from organised violence in ${name} in ${c.year}`,
+  }[c.level]
+  const ne = {
+    war: `युद्ध: UCDP अनुसार ${c.year} मा ${name} मा सशस्त्र द्वन्द्वमा ${n} जनाको मृत्यु`,
+    armed_conflict: `सशस्त्र द्वन्द्व: UCDP अनुसार ${c.year} मा ${name} मा सशस्त्र द्वन्द्वमा ${n} जनाको मृत्यु`,
+    organised_violence: `संगठित हिंसा: UCDP अनुसार ${c.year} मा ${name} मा संगठित हिंसामा ${n} जनाको मृत्यु`,
+  }[c.level]
+  const note = c.note && lang === 'en' ? ` (${c.note})` : ''
+  return (lang === 'ne' ? ne : en) + note
+}
+
+export function restrictionText(iso3: string, lang: Lang): string | null {
+  const r = series[iso3]?.restriction
+  if (!r) return null
+  if (lang === 'en') return `${r.detail} (${r.outlet}, ${r.since})`
+  const ne = r.status === 'closed_to_new_workers'
+    ? 'नेपाल सरकारले नयाँ कामदारलाई यो देशका लागि श्रम स्वीकृति दिँदैन'
+    : 'नेपाल सरकारले यो देशका लागि श्रम स्वीकृति रोकेको छ'
+  return `${ne} (${r.outlet}, ${r.since})`
 }

@@ -2,6 +2,7 @@ import { parseCsv as parseCsvText } from './csv'
 import { agencies, agencyScore, agencyStats, findAgency, statusText, suggestAgencies, type Agency } from './agencies'
 import {
   LATEST_YEAR,
+  conflictText,
   deathRate,
   isoFromName,
   latestApprovals,
@@ -9,6 +10,8 @@ import {
   mapName,
   national,
   places,
+  restrictionText,
+  safetyCap,
   scoreFromDeathRate,
   series,
 } from './pipelineData'
@@ -27,6 +30,7 @@ export interface DestinationSafety {
   deathsPer1000: number | null
   lowConfidence: boolean
   conflictNote: string | null
+  conflictNoteNe: string | null
 }
 
 export interface DeathRecord {
@@ -69,15 +73,6 @@ export function getAgencyStats(): { total: number; notRecruiting: number } {
   return { total: stats.total, notRecruiting: stats.notRecruiting }
 }
 
-// Conflict zone overrides from what.py
-const CONFLICT_ZONE_OVERRIDES: Record<string, { score: number; note: string }> = {
-  'iran': { score: 10, note: 'Active conflict zone — MoFA travel advisory in effect' },
-  'iraq': { score: 15, note: 'Active conflict zone — MoFA travel advisory in effect' },
-  'syria': { score: 5, note: 'Active war zone — do not travel' },
-  'afghanistan': { score: 5, note: 'Active conflict zone — MoFA travel advisory in effect' },
-  'libya': { score: 8, note: 'Active conflict zone — MoFA travel advisory in effect' },
-  'yemen': { score: 5, note: 'Active war zone — do not travel' },
-}
 
 export function getDeathsByCountry(country: string): { cause: string; count: number }[] {
   const causeMap: Record<string, number> = {}
@@ -242,6 +237,8 @@ function isMappable(iso3: string): boolean {
   return MAP_KINDS.has(places.find(p => p.iso3 === iso3)?.kind ?? '')
 }
 
+const NO_RATE_SCORE = 50 // no death-rate data; conflict or restriction caps decide
+
 /**
  * Destination safety from reported deaths per 1,000 workers sent.
  * Conflict zones are overridden with a low score. Destinations with too few
@@ -252,10 +249,12 @@ export function getAllDestinations(): DestinationSafety[] {
   for (const iso3 of Object.keys(series)) {
     if (!isMappable(iso3)) continue
     const name = mapName(iso3)
-    const conflict = CONFLICT_ZONE_OVERRIDES[name.toLowerCase()] ?? CONFLICT_ZONE_OVERRIDES[series[iso3].name.toLowerCase()]
     const rate = deathRate(iso3)
-    if (!conflict && !rate) continue
-    const score = conflict ? conflict.score : scoreFromDeathRate(rate!)
+    const notesEn = [restrictionText(iso3, 'en'), conflictText(iso3, 'en')].filter(Boolean) as string[]
+    const notesNe = [restrictionText(iso3, 'ne'), conflictText(iso3, 'ne')].filter(Boolean) as string[]
+    if (!rate && notesEn.length === 0) continue
+    const base = rate ? scoreFromDeathRate(rate) : NO_RATE_SCORE
+    const score = Math.min(base, safetyCap(iso3))
     results.push({
       name,
       score,
@@ -263,7 +262,8 @@ export function getAllDestinations(): DestinationSafety[] {
       flag: iso3,
       deathsPer1000: rate?.per1000 ?? null,
       lowConfidence: rate?.lowConfidence ?? true,
-      conflictNote: conflict?.note ?? null,
+      conflictNote: notesEn.length ? notesEn.join('. ') : null,
+      conflictNoteNe: notesNe.length ? notesNe.join('। ') : null,
     })
   }
   return results.sort((a, b) => b.score - a.score)
@@ -358,23 +358,18 @@ export function realityCheck(
 
   // ── Destination Score (0-100) ──
   let destScore = 50
-  const destLower = destination.toLowerCase().trim()
-
-  const conflictOverride = CONFLICT_ZONE_OVERRIDES[destLower]
-  if (conflictOverride) {
-    destScore = conflictOverride.score
-    reasons.push(conflictOverride.note)
-  } else {
-    const match = findDestination(destination)
-    if (match && match.deathsPer1000 !== null) {
-      destScore = match.score
+  const match = findDestination(destination)
+  if (match) {
+    destScore = match.score
+    if (match.conflictNote) reasons.push(match.conflictNote)
+    if (match.deathsPer1000 !== null) {
       const rateText = `${match.deathsPer1000} reported deaths per 1,000 Nepali workers sent`
       const caution = match.lowConfidence ? ' (based on few cases, treat as rough)' : ''
       reasons.push(`Destination safety score: ${match.score}/100: ${rateText}${caution}`)
-    } else {
-      destScore = 30
-      reasons.push('Not enough official data on this destination. Verify through DoFE before going')
     }
+  } else {
+    destScore = 30
+    reasons.push('Not enough official data on this destination. Verify through DoFE before going')
   }
 
   // ── Wage Score (0-100) ──

@@ -13,6 +13,8 @@ from datetime import date
 import pandas as pd
 
 from pipeline.clean.agencies import NOT_RECRUITING, agency_tier
+from pipeline.clean.conflict import conflict_by_country, load_restrictions
+from pipeline.extract.ucdp import VERSION as UCDP_VERSION
 from pipeline.paths import APP_DATA_DIR
 
 OUT_DIR = APP_DATA_DIR / "pipeline"
@@ -27,6 +29,8 @@ CAVEATS = {
                        "consular records show more for some countries.",
     "deaths_coverage": "Per-country deaths: every country 2008/09-2016/17, top 10 countries 2019/20-2023/24, "
                        "none for 2017/18 and 2018/19.",
+    "conflict": "Conflict levels use UCDP definitions for the latest year: 1,000+ battle deaths is a war, "
+                "25-999 an armed conflict. UCDP data ends in 2025; events since then are not included.",
     "national_after_2018": "National new approvals from 2019/20 are the sum of the per-country tables.",
 }
 
@@ -61,6 +65,25 @@ def build_country_series(new_approvals: pd.DataFrame, deaths: pd.DataFrame,
             entry = series.setdefault(iso3, {"name": group.country.iloc[0], "approvals": [], "deaths": [], "returnees": []})
             entry[key] = _records(group, columns)
     return dict(sorted(series.items()))
+
+
+def add_safety(series: dict[str, dict], countries: pd.DataFrame, conflict: dict[str, dict],
+               restrictions: dict[str, dict]) -> dict[str, dict]:
+    """Attach UCDP conflict data and Nepal restrictions; add places that only have those."""
+    names = countries.set_index("iso3")
+    out = {iso3: {**entry, "conflict": None, "restriction": None} for iso3, entry in series.items()}
+    for iso3 in set(conflict) | set(restrictions):
+        if iso3 not in names.index or names.loc[iso3, "kind"] not in MAP_KINDS:
+            continue
+        info = conflict.get(iso3)
+        relevant = iso3 in out or iso3 in restrictions or (info and info["level"] != "none")
+        if not relevant:
+            continue
+        entry = out.setdefault(iso3, {"name": names.loc[iso3, "name"], "approvals": [], "deaths": [], "returnees": [],
+                                      "conflict": None, "restriction": None})
+        entry["conflict"] = info
+        entry["restriction"] = restrictions.get(iso3)
+    return dict(sorted(out.items()))
 
 
 def build_national(national_approvals: pd.DataFrame, new_approvals: pd.DataFrame,
@@ -131,9 +154,12 @@ def build_all(tables: dict[str, pd.DataFrame], countries: pd.DataFrame, agencies
     sources = set()
     for key in ("approvals_raw", "deaths_raw", "returnees_raw", "national_approvals", "deaths_national"):
         sources |= set(tables[key].source.unique())
+    sources.add(f"UCDP Organized Violence Country-Year v{UCDP_VERSION} (CC BY 4.0)")
     files = {
         "countries.json": build_countries(countries),
-        "country_series.json": build_country_series(tables["new_approvals"], tables["deaths"], tables["returnees"]),
+        "country_series.json": add_safety(
+            build_country_series(tables["new_approvals"], tables["deaths"], tables["returnees"]),
+            countries, conflict_by_country(tables["ucdp"]), load_restrictions()),
         "national.json": build_national(tables["national_approvals"], tables["new_approvals"], tables["deaths_national"]),
         "metadata.json": build_metadata(list(sources)),
     }

@@ -133,3 +133,30 @@ Not included, on purpose:
 - Agency tier = worst event tier, and "high" if the register says Blocked or Suspended.
 - Wording check in `validate.py`: our event text may not contain fraud/scam/cheat/blacklist/criminal words.
   News links in the app show outlet and date, not the outlet's headline.
+
+## Conflict and destination restrictions
+
+### UCDP (armed conflict)
+- `raw/ucdp/organizedviolencecy-261-csv.zip`: UCDP Organized Violence Country-Year dataset v26.1, 1989-2025,
+  https://ucdp.uu.se/downloads/ (CC BY 4.0; cite "Uppsala Conflict Data Program, v26.1"). Fetched 2026-12-12.
+- `extract/ucdp.py` keeps best estimates of state-based, non-state and one-sided deaths per country-year.
+  UCDP names are mapped to ISO3 through `reference/countries.csv` and `reference/ucdp_country_names.csv`;
+  Czechoslovakia, the GDR and South Yemen (no rows after 1992) and Nepal itself are dropped.
+- Levels (`clean/conflict.py`), UCDP's own thresholds on the latest year: war = 1,000+ state-based deaths,
+  armed conflict = 25-999, organised violence = under 25 state-based but 1,000+ in total.
+- UCDP counts deaths in Gaza and the West Bank under Israel; the app says so.
+- Limit: UCDP data ends in 2025. Events in 2026 (for example the strikes on Iran in March 2026) are not in it.
+
+### Nepal government restrictions (`reference/destination_restrictions.csv`)
+Only restrictions in force are listed, each with a source and the date it was last checked.
+- Iraq: new workers cannot get labour permits; since a cabinet decision on 2025-12-26 only Nepalis already working
+  there with an Iraqi residency card can
+  ([Kathmandu Post, 2025-12-26](https://kathmandupost.com/nepali-diaspora/2025/12/26/government-to-issue-labour-permits-to-nepalis-working-in-iraq)).
+- Not listed because it has ended: labour permits for 12 Gulf and Middle East countries were suspended on 2026-03-01
+  and reopened on 2026-04-20
+  ([Kathmandu Post, 2026-04-20](https://kathmandupost.com/national/2026/04/20/labour-permits-reopened-for-12-countries-including-gulf-states)).
+
+### Destination score caps (app)
+Death-rate score, capped at 5 for war, 25 for armed conflict, 35 for organised violence and 10 where Nepal restricts
+labour permits. The old hard-coded overrides ("MoFA travel advisory in effect" for Iran, Iraq, Syria, Afghanistan,
+Libya, Yemen) had no source and are removed.

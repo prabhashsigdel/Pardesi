@@ -168,3 +168,45 @@ _WEST_INDIES,West Indies (unspecified),region
 _CONGO,Congo (unspecified),ambiguous
 _UNKNOWN,Unknown or other,unknown
 _TOTAL,Total row,total
+AND,Andorra,country
+BLZ,Belize,country
+BOL,Bolivia,country
+BTN,Bhutan,country
+BWA,Botswana,country
+CPV,Cape Verde,country
+CRI,Costa Rica,country
+DMA,Dominica,country
+ECU,Ecuador,country
+FSM,Micronesia,country
+GMB,Gambia,country
+GNB,Guinea-Bissau,country
+GRD,Grenada,country
+GTM,Guatemala,country
+HND,Honduras,country
+HTI,Haiti,country
+IND,India,country
+IRQ,Iraq,country
+KGZ,Kyrgyzstan,country
+KIR,Kiribati,country
+KNA,Saint Kitts and Nevis,country
+LIE,Liechtenstein,country
+LSO,Lesotho,country
+MCO,Monaco,country
+MHL,Marshall Islands,country
+MNE,Montenegro,country
+NER,Niger,country
+NIC,Nicaragua,country
+NRU,Nauru,country
+PRK,North Korea,country
+PRY,Paraguay,country
+SLB,Solomon Islands,country
+SLV,El Salvador,country
+SMR,San Marino,country
+STP,Sao Tome and Principe,country
+TCD,Chad,country
+TON,Tonga,country
+TUV,Tuvalu,country
+VAT,Vatican City,country
+VCT,Saint Vincent and the Grenadines,country
+VEN,Venezuela,country
+ZWE,Zimbabwe,country

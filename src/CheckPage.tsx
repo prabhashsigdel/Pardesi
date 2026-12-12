@@ -444,7 +444,7 @@ export default function CheckPage() {
                           ? `${dest} हाम्रो डाटाबेसमा छैन। सावधानी अपनाउनुहोस् — कृपया आधिकारिक स्रोतहरू जाँच गर्नुहोस्।`
                           : `${dest} is not in our database. Proceed with caution — verify through official sources.`)
                         : destObj.conflictNote
-                          ? `${destObj.name}: ${destObj.conflictNote}. ${lang === 'ne' ? 'सुरक्षा स्कोर' : 'Safety score'}: ${destObj.score}/100`
+                          ? `${lang === 'ne' ? destObj.conflictNoteNe : destObj.conflictNote}. ${destObj.deathsPer1000 !== null ? (lang === 'ne' ? `प्रति १,००० कामदारमा ${destObj.deathsPer1000} मृत्यु रिपोर्ट। ` : `${destObj.deathsPer1000} reported deaths per 1,000 workers sent. `) : ''}${lang === 'ne' ? 'सुरक्षा स्कोर' : 'Safety score'}: ${destObj.score}/100`
                           : (lang === 'ne'
                             ? `${destObj.name}: पठाइएका प्रति १,००० नेपाली कामदारमा ${destObj.deathsPer1000} जनाको मृत्यु रिपोर्ट भएको (वैदेशिक रोजगार बोर्डको तथ्यांक)${destObj.lowConfidence ? ', थोरै घटनामा आधारित' : ''}। सुरक्षा स्कोर: ${destObj.score}/100 (०=जोखिमपूर्ण, १००=बढी सुरक्षित)`
                             : `${destObj.name}: ${destObj.deathsPer1000} reported deaths per 1,000 Nepali workers sent (Foreign Employment Board data)${destObj.lowConfidence ? ', based on few cases' : ''}. Safety score: ${destObj.score}/100 (0=risky, 100=safer)`)}
