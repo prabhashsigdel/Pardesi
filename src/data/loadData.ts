@@ -1,3 +1,4 @@
+import type { WageCheck } from './wages'
 import { parseCsv as parseCsvText } from './csv'
 import { agencyScore, statusText, type Agency } from './agencyLabels'
 import {
@@ -19,7 +20,6 @@ import {
 
 import deathsCsv from './worker_deaths/deaths_by_cause_destination_2021_22.csv?raw'
 import remittanceCsv from './remittance/remittance_costs_nepal_corridors.csv?raw'
-import wagesCsv from './wages_by_country_clean.csv?raw'
 
 import costOfLivingData from './cost_of_living_index_2026.json'
 
@@ -178,40 +178,6 @@ export function getNationalStats(): { year: string; newApprovals: number; deaths
 
 let deaths: DeathRecord[] = []
 
-// ── Wages from CSV ──
-
-let wagesByCountry: Record<string, { minWageUsd: number | null; avgSalaryUsd: number | null }> = {}
-
-function loadWages() {
-  const rows = parseCsv<Record<string, unknown>>(wagesCsv || '')
-  for (const r of rows) {
-    const country = String(r.country || '').trim()
-    if (!country || country === 'country') continue
-    const minUsd = parseFloat(String(r.min_wage_usd_per_month || ''))
-    const avgUsd = parseFloat(String(r.avg_salary_usd_per_month || ''))
-    wagesByCountry[country.toLowerCase()] = {
-      minWageUsd: isNaN(minUsd) ? null : minUsd,
-      avgSalaryUsd: isNaN(avgUsd) ? null : avgUsd,
-    }
-  }
-}
-
-loadWages()
-
-const countryAliases: Record<string, string> = {
-  'uae': 'united arab emirates',
-  'usa': 'united states',
-  'uk': 'united kingdom',
-}
-
-export function getCountryAvgSalary(countryName: string): number | null {
-  const raw = countryName.toLowerCase().trim()
-  const key = countryAliases[raw] || raw
-  const entry = wagesByCountry[key]
-  if (!entry || entry.avgSalaryUsd === null) return null
-  // Convert USD to NPR (1 USD ≈ 130 NPR)
-  return Math.round(entry.avgSalaryUsd * 130)
-}
 
 
 // Deaths by cause per destination (2021/22 only) still come from the hackathon CSV,
@@ -330,8 +296,7 @@ export function realityCheck(
   agencyName: string | null,
   findAgency: (name: string) => Agency | null,
   destination: string,
-  promisedWage: number,
-  iloWage: number
+  wage: WageCheck
 ): RealityCheckResult {
   const reasons: string[] = []
 
@@ -370,27 +335,15 @@ export function realityCheck(
   }
 
   // ── Wage Score (0-100) ──
-  let wageScore = 50
-  if (promisedWage > 0 && iloWage > 0) {
-    const gap = Math.round(((promisedWage - iloWage) / iloWage) * 100)
-    if (gap > 40) {
-      wageScore = 10
-      reasons.push(`Wage ${gap}% above market — classic fraud signal, unrealistically high`)
-    } else if (gap > 0) {
-      wageScore = 70
-      reasons.push(`Wage ${gap}% above ILO median`)
-    } else if (gap > -15) {
-      wageScore = 90
-      reasons.push(`Wage within normal range of ILO median`)
-    } else if (gap > -30) {
-      wageScore = 40
-      reasons.push(`Wage ${Math.abs(gap)}% below ILO median — may be underpaid`)
-    } else {
-      wageScore = 10
-      reasons.push(`Wage ${Math.abs(gap)}% below ILO median — exploitative`)
-    }
+  const WAGE_SCORE = { below_minimum: 10, too_high: 15, ok: 90, no_data: 50 } as const
+  const wageScore = WAGE_SCORE[wage.status]
+  if (wage.status === 'below_minimum' && wage.minimum) {
+    reasons.push(`Wage below the legal minimum (रु ${wage.minimum.npr.toLocaleString()}/mo) — illegal underpayment`)
+  } else if (wage.status === 'too_high' && wage.average) {
+    reasons.push(`Wage far above what ${wage.average.group.toLowerCase()} earn there on average — common lure, get it in a signed contract`)
+  } else if (wage.status === 'ok') {
+    reasons.push('Wage is in a realistic range for this job and destination')
   } else {
-    wageScore = 50
     reasons.push('No wage benchmark available for comparison')
   }
 

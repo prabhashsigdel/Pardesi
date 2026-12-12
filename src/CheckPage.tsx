@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import AppHeader from './AppHeader'
 import { useLanguage } from './i18n/LanguageContext'
-import { getAllDestinations, findDestination, getDeathsByCountry, getCountryAvgSalary, getCountryMetrics, realityCheck, type AgencyEntry, type RealityCheckResult } from './data/loadData'
+import { checkWage, wageBenchmarks, type WageCheck } from './data/wages'
+import { getAllDestinations, findDestination, getDeathsByCountry, getCountryMetrics, realityCheck, type AgencyEntry, type RealityCheckResult } from './data/loadData'
 import AgencyHistory from './AgencyHistory'
 import { TIER_TEXT, findAgency, statusText, suggestAgencies } from './data/agencies'
 import './CheckPage.css'
@@ -10,13 +11,6 @@ import './CheckPage.css'
 type Step = 0 | 1 | 2 | 3 | 4
 
 const jobs = ['Construction', 'Driver', 'Electrician', 'Plumber', 'Security', 'Factory', 'Cook/Kitchen', 'Cleaner']
-
-const iloWages: Record<string, number> = {
-  'Construction+Qatar': 38500, 'Construction+UAE': 35200, 'Construction+Malaysia': 29800,
-  'Construction+Saudi Arabia': 32000, 'Construction+Kuwait': 30500, 'Construction+Iran': 28000,
-  'Driver+Qatar': 34000, 'Driver+UAE': 31000,
-  'Electrician+Qatar': 42000, 'Electrician+UAE': 38000,
-}
 
 function getVerdict(entry: AgencyEntry | null): { status: 'good' | 'warn' | 'bad'; msgEn: string; msgNp: string } {
   if (!entry) {
@@ -73,16 +67,17 @@ export default function CheckPage() {
   const agencyMatch = lookupAgency(agency)
   const suggestions = agencyTouched && showSuggestions && step === 0 ? suggestAgencies(agency) : []
   const destObj = dest ? findDestination(dest) : undefined
-  const ilo = job && dest ? (iloWages[`${job}+${dest}`] || 30000) : 30000
-  const countryAvgSalary = dest ? getCountryAvgSalary(dest) : null
   const wageNum = parseInt(wage) || 0
-  const gap = wageNum ? Math.round(((wageNum - ilo) / ilo) * 100) : 0
+  const wc = checkWage(dest, job, wageNum)
+  const wageTone = wageNum ? wc.tone : 'safe'
+  const benchMax = Math.max(wageNum, wc.minimum?.npr ?? 0, wc.average?.npr ?? 0, 1)
+  const barPct = (v: number) => `${Math.min(100, (v / benchMax) * 100)}%`
 
   const agencyScore = !agencyMatch ? 30 : agencyMatch.status === 'good' ? 100 : 50
   const destScore = destSafe ? (destObj?.score || 50) : 100 - (destObj?.score || 50)
-  const wageScore = gap > 30 ? 30 : gap < -10 ? 50 : 100
+  const wageScore = wc.status === 'ok' ? 100 : wc.status === 'no_data' ? 50 : 20
   // Use the combined reality check from loadData (ported from what.py)
-  const checkResult: RealityCheckResult | null = dest && wageNum ? realityCheck(agency || null, findAgency, dest, wageNum, ilo) : null
+  const checkResult: RealityCheckResult | null = dest && wageNum ? realityCheck(agency || null, findAgency, dest, wc) : null
   const overallScore = checkResult ? checkResult.overallScore : Math.round(agencyScore * 0.4 + destScore * 0.3 + wageScore * 0.3)
   const verdict = checkResult ? checkResult.verdict === 'critical' ? 'risk' : checkResult.verdict : overallScore >= 70 ? 'safe' : overallScore >= 40 ? 'warn' : 'risk'
 
@@ -289,7 +284,7 @@ export default function CheckPage() {
                     <div className="cp-question">{lang === 'ne' ? 'दलालले कति तलब भन्यो?' : 'What did the broker promise?'}</div>
                   </div>
                   <div className="cp-field-group">
-                    <div className={`cp-wage-wrap${wageNum && gap > 30 ? ' warn' : ''}${wageNum && gap <= 30 ? ' good' : ''}`}>
+                    <div className={`cp-wage-wrap${wageNum ? (wageTone === 'safe' ? ' good' : ' warn') : ''}`}>
                       <span className="cp-wage-prefix">रु</span>
                       <input
                         className="cp-wage-input"
@@ -299,37 +294,16 @@ export default function CheckPage() {
                         onChange={e => setWage(e.target.value)}
                       />
                     </div>
-                    <div className={`cp-hint${!wage ? '' : gap > 30 ? ' warn' : ' good'}`}>
+                    <div className={`cp-hint${!wage ? '' : wageTone === 'safe' ? ' good' : ' warn'}`}>
                       {!wage && (lang === 'ne' ? 'मासिक रकम लेख्नुहोस्।' : 'Enter the monthly amount from your contract.')}
-                      {wage && gap > 30 && (lang === 'ne' ? `⚠ ILO मध्यक भन्दा ${gap}% माथि — यो तलब बढी देखिन्छ।` : `⚠ ${gap}% above ILO median — this wage may be inflated.`)}
-                      {wage && gap <= 30 && gap >= -10 && (lang === 'ne' ? '✓ ILO डेटा अनुसार सामान्य दायरा भित्र।' : '✓ Within normal range of ILO median wages.')}
-                      {wage && gap < -10 && (lang === 'ne' ? `⚠ ILO मध्यक भन्दा ${Math.abs(gap)}% कम — कम भुक्तानी हुन सक्छ।` : `⚠ ${Math.abs(gap)}% below ILO median — you may be underpaid.`)}
+                      {wage && <WageHint lang={lang} wc={wc} />}
                     </div>
                   </div>
                   {wageNum > 0 && (
                     <div className="cp-ilo-bar">
-                      {countryAvgSalary && (
-                        <div className="cp-country-wage-note">
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-                          {lang === 'ne'
-                            ? `${dest} मा औसत तलब: रु ${countryAvgSalary.toLocaleString()}/mo`
-                            : `Avg salary in ${dest}: रु ${countryAvgSalary.toLocaleString()}/mo`}
-                        </div>
-                      )}
-                      <div className="cp-ilo-row">
-                        <div className="cp-ilo-meta">
-                          <span>{lang === 'ne' ? 'तपाईंलाई प्रतिज्ञा गरियो' : 'You were promised'}</span>
-                          <span className={gap > 30 ? 'red' : 'green'}>रु {wageNum.toLocaleString()}</span>
-                        </div>
-                        <div className="cp-bar-track"><div className="cp-bar-fill" style={{ width: `${Math.min(100, (wageNum / 55000) * 100)}%`, background: gap > 30 ? 'var(--cp-red)' : 'var(--cp-green)' }} /></div>
-                      </div>
-                      <div className="cp-ilo-row">
-                        <div className="cp-ilo-meta">
-                          <span>{lang === 'ne' ? 'ILO मध्यक (तपाईंको काम, गन्तव्य)' : `ILO median (${job}, ${dest})`}</span>
-                          <span className="green">रु {ilo.toLocaleString()}</span>
-                        </div>
-                        <div className="cp-bar-track"><div className="cp-bar-fill" style={{ width: `${Math.min(100, (ilo / 55000) * 100)}%`, background: 'var(--cp-green)' }} /></div>
-                      </div>
+                      <WageBar label={lang === 'ne' ? 'तपाईंलाई प्रतिज्ञा गरियो' : 'You were promised'} value={wageNum} pct={barPct(wageNum)} tone={wageTone} />
+                      {wc.minimum && <WageBar label={lang === 'ne' ? `कानुनी न्यूनतम (${dest})` : `Legal minimum in ${dest}`} value={wc.minimum.npr} pct={barPct(wc.minimum.npr)} tone="warn" />}
+                      {wc.average && <WageBar label={lang === 'ne' ? `ILO औसत, ${job} (${wc.average.year})` : `ILO average, ${job} (${wc.average.year})`} value={wc.average.npr} pct={barPct(wc.average.npr)} tone="safe" />}
                     </div>
                   )}
                 </>
@@ -357,7 +331,7 @@ export default function CheckPage() {
                     </div>
                     <div className="cp-summary-row">
                       <span>{lang === 'ne' ? 'प्रतिज्ञा गरिएको तलब' : 'Promised wage'}</span>
-                      <span>रु {wageNum.toLocaleString()}/mo <span className={`cp-pill ${gap > 30 ? 'bad' : gap < -10 ? 'warn' : 'good'}`}>{gap > 30 ? `+${gap}%` : gap < -10 ? `${gap}%` : (lang === 'ne' ? 'सामान्य' : 'Normal')}</span></span>
+                      <span>रु {wageNum.toLocaleString()}/mo <span className={`cp-pill ${wageTone === 'risk' ? 'bad' : wageTone === 'warn' ? 'warn' : 'good'}`}>{wageStatusLabel(wc.status, lang)}</span></span>
                     </div>
                   </div>
                   <button className="cp-run-btn" onClick={handleCheck} disabled={checking}>
@@ -515,29 +489,19 @@ export default function CheckPage() {
                     </div>
                   </div>
 
-                  <div className={`cp-result-card ${gap > 30 ? 'risk' : gap < -10 ? 'warn' : 'safe'}`}>
+                  <div className={`cp-result-card ${wageTone}`}>
                     <div className="cp-result-header">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                       <span>{lang === 'ne' ? 'तलब जाँच' : 'Wage Check'}</span>
-                      <span className={`cp-result-badge ${gap > 30 ? 'risk' : gap < -10 ? 'warn' : 'safe'}`}>{gap > 30 ? (lang === 'ne' ? 'बढी' : 'Inflated') : gap < -10 ? (lang === 'ne' ? 'कम' : 'Low') : (lang === 'ne' ? 'सामान्य' : 'Normal')}</span>
+                      <span className={`cp-result-badge ${wageTone}`}>{wageStatusLabel(wc.status, lang)}</span>
                     </div>
                     <div className="cp-result-body">
-                      {lang === 'ne'
-                        ? `प्रतिज्ञा: रु ${wageNum.toLocaleString()}/mo · ILO मध्यक: रु ${ilo.toLocaleString()}/mo · ${gap > 0 ? '+' : ''}${gap}%`
-                        : `Promised: रु ${wageNum.toLocaleString()}/mo · ILO median: रु ${ilo.toLocaleString()}/mo · ${gap > 0 ? '+' : ''}${gap}%`}
-                      {countryAvgSalary && (
-                        <div className="cp-wage-ref">{lang === 'ne' ? `${dest} औसत: ` : `${dest} avg: `}रु {countryAvgSalary.toLocaleString()}/mo</div>
-                      )}
+                      <WageHint lang={lang} wc={wc} />
                     </div>
                     <div className="cp-result-bar">
-                      <div className="cp-result-bar-item">
-                        <span className="cp-bar-label">{lang === 'ne' ? 'प्रतिज्ञा गरिएको' : 'Promised'}</span>
-                        <div className="cp-bar-track-sm"><div className="cp-bar-fill-sm" style={{ width: `${Math.min(100, (wageNum / 55000) * 100)}%`, background: gap > 30 ? 'var(--red)' : 'var(--green)' }} /></div>
-                      </div>
-                      <div className="cp-result-bar-item">
-                        <span className="cp-bar-label">ILO</span>
-                        <div className="cp-bar-track-sm"><div className="cp-bar-fill-sm" style={{ width: `${Math.min(100, (ilo / 55000) * 100)}%`, background: 'var(--green)' }} /></div>
-                      </div>
+                      <WageBar label={lang === 'ne' ? 'प्रतिज्ञा' : 'Promised'} value={wageNum} pct={barPct(wageNum)} tone={wageTone} small />
+                      {wc.minimum && <WageBar label={lang === 'ne' ? 'न्यूनतम' : 'Minimum'} value={wc.minimum.npr} pct={barPct(wc.minimum.npr)} tone="warn" small />}
+                      {wc.average && <WageBar label={lang === 'ne' ? 'ILO औसत' : 'ILO avg'} value={wc.average.npr} pct={barPct(wc.average.npr)} tone="safe" small />}
                     </div>
                   </div>
                 </div>
@@ -555,7 +519,7 @@ export default function CheckPage() {
                     </div>
                     <div className="cp-alt-list">
                       {alternatives.map(a => {
-                        const altWage = job ? (iloWages[`${job}+${a.name}`] || null) : null
+                        const altWage = job ? (wageBenchmarks(a.name, job).minimum?.npr ?? null) : null
                         return (
                           <div key={a.name} className="cp-alt-item">
                             <div className="cp-alt-left">
@@ -565,7 +529,7 @@ export default function CheckPage() {
                             </div>
                             <div className="cp-alt-right">
                               {altWage && wageNum > 0 && (
-                                <span className="cp-alt-wage">{lang === 'ne' ? 'ILO: ' : 'ILO: '}रु {altWage.toLocaleString()}/mo</span>
+                                <span className="cp-alt-wage">{lang === 'ne' ? 'न्यूनतम: ' : 'Min: '}रु {altWage.toLocaleString()}/mo</span>
                               )}
                               <span className={`cp-alt-badge ${a.safe ? 'safe' : 'warn'}`}>{a.safe ? (lang === 'ne' ? 'सुरक्षित' : 'Safe') : (lang === 'ne' ? 'ध्यान दिनुहोस्' : 'Caution')}</span>
                             </div>
@@ -585,6 +549,63 @@ export default function CheckPage() {
           </div>
         </div>
       </main>
+    </div>
+  )
+}
+
+function wageStatusLabel(status: WageCheck['status'], lang: string): string {
+  const ne = lang === 'ne'
+  switch (status) {
+    case 'below_minimum': return ne ? 'न्यूनतमभन्दा कम' : 'Below minimum'
+    case 'too_high': return ne ? 'अवास्तविक रूपमा उच्च' : 'Suspiciously high'
+    case 'ok': return ne ? 'यथार्थपरक' : 'Realistic'
+    default: return ne ? 'डेटा छैन' : 'No benchmark'
+  }
+}
+
+function WageHint({ lang, wc }: { lang: string; wc: WageCheck }) {
+  const ne = lang === 'ne'
+  const min = wc.minimum ? `रु ${wc.minimum.npr.toLocaleString()}` : ''
+  const avg = wc.average ? `रु ${wc.average.npr.toLocaleString()}` : ''
+  let text: string
+  if (wc.status === 'below_minimum') {
+    text = ne ? `⚠ यो गन्तव्यको कानुनी न्यूनतम तलब (${min}/महिना) भन्दा कम छ। यो गैरकानुनी हो।` : `⚠ Below the legal minimum wage there (${min}/mo). This is illegal underpayment.`
+  } else if (wc.status === 'too_high') {
+    text = ne ? `⚠ यो कामको औसत (${avg}/महिना) भन्दा धेरै बढी छ। दलालहरूले यस्तो प्रलोभन दिन्छन् — लिखित सम्झौता माग्नुहोस्।` : `⚠ Far above the average for this job (${avg}/mo). Brokers use offers like this as bait — get it in a signed contract.`
+  } else if (wc.status === 'ok') {
+    text = ne ? '✓ यस काम र गन्तव्यको लागि यथार्थपरक दायरामा छ।' : '✓ In a realistic range for this job and destination.'
+  } else {
+    text = ne ? 'यो गन्तव्यको तलब डेटा हामीसँग छैन। DoFE मा सम्झौता जाँच गर्नुहोस्।' : 'We have no wage data for this destination. Check the contract with DoFE.'
+  }
+  const notes: string[] = []
+  if (wc.minimumNote) notes.push(ne ? 'यहाँको न्यूनतम तलब नागरिकलाई मात्र लागू हुन्छ।' : 'The minimum wage there covers citizens only, not migrant workers.')
+  if (wc.minimum && !wc.minimum.confirmed) notes.push(ne ? 'न्यूनतम तलब विदेशी कामदारलाई लागू हुन्छ कि पुष्टि भएको छैन।' : 'Not confirmed whether the minimum covers foreign workers.')
+  if (wc.average) notes.push(ne ? 'ILO औसतमा नागरिकको तलब पनि समावेश छ।' : 'ILO average includes local citizens, so most migrant pay is lower.')
+  return (
+    <>
+      <div>{text}</div>
+      {notes.length > 0 && <div className="cp-wage-ref">{notes.join(' ')}</div>}
+    </>
+  )
+}
+
+function WageBar({ label, value, pct, tone, small }: { label: string; value: number; pct: string; tone: string; small?: boolean }) {
+  const color = tone === 'risk' ? 'var(--red)' : tone === 'warn' ? 'var(--amber)' : 'var(--green)'
+  if (small) {
+    return (
+      <div className="cp-result-bar-item">
+        <span className="cp-bar-label">{label}</span>
+        <div className="cp-bar-track-sm"><div className="cp-bar-fill-sm" style={{ width: pct, background: color }} /></div>
+      </div>
+    )
+  }
+  return (
+    <div className="cp-ilo-row">
+      <div className="cp-ilo-meta">
+        <span>{label}</span>
+        <span style={{ color }}>रु {value.toLocaleString()}</span>
+      </div>
+      <div className="cp-bar-track"><div className="cp-bar-fill" style={{ width: pct, background: color }} /></div>
     </div>
   )
 }

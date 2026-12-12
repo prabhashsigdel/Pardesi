@@ -163,3 +163,10 @@ Only restrictions in force are listed, each with a source and the date it was la
 Death-rate score, capped at 5 for war, 25 for armed conflict, 35 for organised violence and 10 where Nepal restricts
 labour permits. The old hard-coded overrides ("MoFA travel advisory in effect" for Iran, Iraq, Syria, Afghanistan,
 Libya, Yemen) had no source and are removed.
+
+## Wage benchmarks (fetched 2026-12-12, `python -m pipeline.wages fetch`)
+
+- ILOSTAT `EAR_EMTA_SEX_OCU_CUR_NB_A`: average monthly earnings by occupation (ISCO-08 major groups 5, 7, 8, 9), USD. CC BY 4.0. In Gulf countries this includes citizens' pay, so it is only an upper sanity check. UAE data is from 2009.
+- ILOSTAT `EAR_INEE_NOC_NB_A`: monthly minimum wage, local currency. Which minimums cover migrant workers is set by hand in `reference/minimum_wage_scope.csv` (Saudi, Bahrain and Oman: citizens only; Maldives: not confirmed).
+- World Bank WDI `PA.NUS.FCRF`: official exchange rates (LCU per USD), latest year. CC BY 4.0.
+- Raw files: `raw/ilo/`, `raw/worldbank/`. Output: `src/data/pipeline/wages.json`.
