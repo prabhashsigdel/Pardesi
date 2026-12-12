@@ -1,8 +1,18 @@
-import * as XLSX from 'xlsx'
+import { parseCsv as parseCsvText } from './csv'
+import {
+  LATEST_YEAR,
+  deathRate,
+  isoFromName,
+  latestApprovals,
+  latestReturnees,
+  mapName,
+  national,
+  places,
+  scoreFromDeathRate,
+  series,
+} from './pipelineData'
 
-import countryApprovalsCsv from './worker_approvals/country_approvals.csv?raw'
 import deathsCsv from './worker_deaths/deaths_by_cause_destination_2021_22.csv?raw'
-import returneesCsv from './returnees/returnees_by_country_history.csv?raw'
 import blacklistedCsv from './blacklisted_agencies.csv?raw'
 import remittanceCsv from './remittance/remittance_costs_nepal_corridors.csv?raw'
 import wagesCsv from './wages_by_country_clean.csv?raw'
@@ -28,21 +38,14 @@ export interface AgencyEntry {
   website?: string
 }
 
-export interface CountryApproval {
-  destination_country: string
-  female_2022_23: number
-  male_2022_23: number
-  total_2022_23: number
-  female_2023_24: number
-  male_2023_24: number
-  total_2023_24: number
-}
-
 export interface DestinationSafety {
   name: string
   score: number
   safe: boolean
   flag: string
+  deathsPer1000: number | null
+  lowConfidence: boolean
+  conflictNote: string | null
 }
 
 export interface DeathRecord {
@@ -52,11 +55,6 @@ export interface DeathRecord {
   deaths: number
 }
 
-export interface ReturneeRecord {
-  destination_country: string
-  total_2022_23: number
-  total_2023_24: number
-}
 
 export interface RemittanceRecord {
   sending_country: string
@@ -124,9 +122,7 @@ function parseNum(v: unknown): number {
 }
 
 function parseCsv<T extends Row>(text: string): T[] {
-  const wb = XLSX.read(text, { type: 'string', raw: true })
-  const ws = wb.Sheets[wb.SheetNames[0]]
-  return XLSX.utils.sheet_to_json<T>(ws, { defval: 0 })
+  return parseCsvText(text) as unknown as T[]
 }
 
 function normalize(s: string): string {
@@ -183,14 +179,6 @@ const CONFLICT_ZONE_OVERRIDES: Record<string, { score: number; note: string }> =
   'afghanistan': { score: 5, note: 'Active conflict zone — MoFA travel advisory in effect' },
   'libya': { score: 8, note: 'Active conflict zone — MoFA travel advisory in effect' },
   'yemen': { score: 5, note: 'Active war zone — do not travel' },
-}
-
-const nonCountries = new Set([
-  'koshi', 'madhesh', 'bagmati', 'gandaki', 'lumbini', 'karnali', 'sudurpaschim', 'total',
-])
-
-function isCountry(name: string): boolean {
-  return !nonCountries.has(name.toLowerCase().trim())
 }
 
 let agenciesList: AgencyEntry[] = []
@@ -399,26 +387,15 @@ export interface DeathRate {
   ratePer1000: number
 }
 
+/** Reported deaths per 1,000 workers sent, for destinations with enough data. */
 export function getDeathRatePer1000(): DeathRate[] {
-  const deathTotals: Record<string, number> = {}
-  for (const d of deaths) {
-    deathTotals[d.destination_country] = (deathTotals[d.destination_country] || 0) + d.deaths
-  }
-  const approvalTotals: Record<string, number> = {}
-  for (const c of countryApprovals) {
-    if (!isCountry(c.destination_country)) continue
-    approvalTotals[c.destination_country] = (approvalTotals[c.destination_country] || 0) + (c.total_2023_24 || c.total_2022_23 || 0)
-  }
   const results: DeathRate[] = []
-  for (const country of Object.keys(deathTotals)) {
-    if (!isCountry(country)) continue
-    const d = deathTotals[country] || 0
-    const a = approvalTotals[country] || 0
-    if (a === 0) continue
-    results.push({ country, deaths: d, approvals: a, ratePer1000: Math.round((d / a) * 1000 * 10) / 10 })
+  for (const iso3 of Object.keys(series)) {
+    const rate = deathRate(iso3)
+    if (!rate || rate.deaths === 0) continue
+    results.push({ country: mapName(iso3), deaths: rate.deaths, approvals: rate.workers, ratePer1000: rate.per1000 })
   }
-  results.sort((a, b) => b.ratePer1000 - a.ratePer1000)
-  return results
+  return results.sort((a, b) => b.ratePer1000 - a.ratePer1000)
 }
 
 export interface CauseTotal {
@@ -426,12 +403,11 @@ export interface CauseTotal {
   deaths: number
 }
 
+/** National reported deaths by cause in the latest fiscal year (all countries). */
 export function getAggregatedDeathsByCause(): CauseTotal[] {
-  const map: Record<string, number> = {}
-  for (const d of deaths) {
-    map[d.cause_of_death] = (map[d.cause_of_death] || 0) + d.deaths
-  }
-  return Object.entries(map)
+  const latest = national.deaths[national.deaths.length - 1]
+  return Object.entries(latest.by_cause)
+    .filter(([, n]) => n > 0)
     .sort((a, b) => b[1] - a[1])
     .map(([cause, deaths]) => ({ cause, deaths }))
 }
@@ -441,31 +417,32 @@ export interface AnnualDeath {
   total: number
 }
 
+/** National reported deaths per fiscal year, 2008/09 onward. */
 export function getAnnualDeathTrends(): AnnualDeath[] {
-  const map: Record<string, number> = {}
-  for (const d of deaths) {
-    map[d.fiscal_year] = (map[d.fiscal_year] || 0) + d.deaths
-  }
-  return Object.entries(map)
-    .sort((a, b) => a[0].localeCompare(b[0]))
-    .map(([year, total]) => ({ year, total }))
+  return national.deaths.map(d => ({ year: d.fiscal_year, total: d.total }))
 }
 
+/** New approvals in the last two fiscal years for the 15 biggest destinations. */
 export function getApprovalComparison(): { country: string; year2023: number; year2024: number }[] {
-  return countryApprovals
-    .filter(c => isCountry(c.destination_country))
-    .map(c => ({
-      country: c.destination_country,
-      year2023: c.total_2022_23 || 0,
-      year2024: c.total_2023_24 || 0,
+  const previous = national.approvals[national.approvals.length - 2].fiscal_year
+  return Object.entries(series)
+    .map(([iso3, s]) => ({
+      country: mapName(iso3),
+      year2023: s.approvals.find(a => a.fiscal_year === previous)?.new_total ?? 0,
+      year2024: s.approvals.find(a => a.fiscal_year === LATEST_YEAR)?.new_total ?? 0,
     }))
     .sort((a, b) => (b.year2024 + b.year2023) - (a.year2024 + a.year2023))
     .slice(0, 15)
 }
 
-let countryApprovals: CountryApproval[] = []
+/** Country-wide totals for headline stats: latest new approvals and reported deaths. */
+export function getNationalStats(): { year: string; newApprovals: number; deaths: number } {
+  const approvals = national.approvals[national.approvals.length - 1]
+  const deathsLatest = national.deaths[national.deaths.length - 1]
+  return { year: approvals.fiscal_year, newApprovals: approvals.new_approvals, deaths: deathsLatest.total }
+}
+
 let deaths: DeathRecord[] = []
-let returnees: ReturneeRecord[] = []
 
 // ── Wages from CSV ──
 
@@ -503,116 +480,50 @@ export function getCountryAvgSalary(countryName: string): number | null {
 }
 
 
+// Deaths by cause per destination (2021/22 only) still come from the hackathon CSV,
+// used by the per-country cause chart. The pipeline does not extract this table yet.
 function initRemaining() {
-  countryApprovals = parseCsv<Row>(countryApprovalsCsv).map(r => ({
-    destination_country: r.destination_country as string || '',
-    female_2022_23: parseNum(r.female_2022_23),
-    male_2022_23: parseNum(r.male_2022_23),
-    total_2022_23: parseNum(r.total_2022_23),
-    female_2023_24: parseNum(r.female_2023_24),
-    male_2023_24: parseNum(r.male_2023_24),
-    total_2023_24: parseNum(r.total_2023_24),
-  }))
-
   deaths = parseCsv<Row>(deathsCsv).map(r => ({
     fiscal_year: r.fiscal_year as string || '',
     destination_country: r.destination_country as string || '',
     cause_of_death: r.cause_of_death as string || '',
     deaths: parseNum(r.deaths),
   }))
-
-  returnees = parseCsv<Row>(returneesCsv).map(r => ({
-    destination_country: r.destination_country as string || '',
-    total_2022_23: parseNum(r.total_2022_23),
-    total_2023_24: parseNum(r.total_2023_24),
-  }))
 }
 
 initRemaining()
 
-export function getFlightRisk(country: string): { rate: number; returnees: number; approvals: number } {
-  const nameLower = country.toLowerCase().trim()
-  let totalReturnees = 0
-  let totalApprovals = 0
-  for (const r of returnees) {
-    if (r.destination_country.toLowerCase() === nameLower) {
-      totalReturnees = r.total_2023_24 || r.total_2022_23 || 0
-      break
-    }
-  }
-  for (const c of countryApprovals) {
-    if (c.destination_country.toLowerCase() === nameLower) {
-      totalApprovals = c.total_2023_24 || c.total_2022_23 || 0
-      break
-    }
-  }
-  const rate = totalApprovals > 0 ? Math.round((totalReturnees / totalApprovals) * 100) : 0
-  return { rate, returnees: totalReturnees, approvals: totalApprovals }
+const MAP_KINDS = new Set(['country', 'territory'])
+
+function isMappable(iso3: string): boolean {
+  return MAP_KINDS.has(places.find(p => p.iso3 === iso3)?.kind ?? '')
 }
 
+/**
+ * Destination safety from reported deaths per 1,000 workers sent.
+ * Conflict zones are overridden with a low score. Destinations with too few
+ * workers to judge are left out instead of being given a made-up score.
+ */
 export function getAllDestinations(): DestinationSafety[] {
-  const deathTotals: Record<string, number> = {}
-  for (const d of deaths) {
-    deathTotals[d.destination_country] = (deathTotals[d.destination_country] || 0) + d.deaths
-  }
-
-  const returneeTotals: Record<string, { latest: number }> = {}
-  for (const r of returnees) {
-    returneeTotals[r.destination_country] = { latest: r.total_2023_24 || r.total_2022_23 }
-  }
-
-  const countryCodes: Record<string, string> = {
-    'Qatar': 'QA', 'UAE': 'AE', 'United Arab Emirates': 'AE',
-    'Malaysia': 'MY', 'Saudi Arabia': 'SA', 'Kuwait': 'KW',
-    'Iran': 'IR', 'Bahrain': 'BH', 'Oman': 'OM', 'South Korea': 'KR',
-    'Japan': 'JP', 'Jordan': 'JO', 'Maldives': 'MV',
-    'Lebanon': 'LB', 'Iraq': 'IQ', 'Afghanistan': 'AF',
-    'Romania': 'RO', 'Turkey': 'TR', 'Cyprus': 'CY',
-    'Albania': 'AL', 'Algeria': 'DZ',
-  }
-
   const results: DestinationSafety[] = []
-
-  for (const c of countryApprovals) {
-    const name = c.destination_country
-    if (!isCountry(name)) continue
-    const totalApprovals = c.total_2023_24 || c.total_2022_23 || 1
-    const deathCount = deathTotals[name] || 0
-    const returneeCount = returneeTotals[name]?.latest || 0
-    const nameLower = name.toLowerCase()
-
-    // Check conflict zone override first
-    const conflictOverride = CONFLICT_ZONE_OVERRIDES[nameLower]
-    if (conflictOverride) {
-      results.push({
-        name,
-        score: conflictOverride.score,
-        safe: false,
-        flag: countryCodes[name] || name.slice(0, 2).toUpperCase(),
-      })
-      continue
-    }
-
-    // Weighted scoring from what.py
-    const maxDeaths = Math.max(...Object.values(deathTotals).filter(Boolean), 1)
-    const deathScore = maxDeaths > 0 ? Math.min(100, (deathCount / maxDeaths) * 100) : 0
-
-    let score = 100
-    score -= deathScore * 0.4                                          // 40% weight on deaths
-    score -= 25                                                         // Default 25pt penalty (not approved is -25)
-    score -= Math.min(30, (returneeCount / Math.max(totalApprovals, 1)) * 100 * 0.3) // Flight risk
-    score = Math.max(5, Math.round(score))
-
+  for (const iso3 of Object.keys(series)) {
+    if (!isMappable(iso3)) continue
+    const name = mapName(iso3)
+    const conflict = CONFLICT_ZONE_OVERRIDES[name.toLowerCase()] ?? CONFLICT_ZONE_OVERRIDES[series[iso3].name.toLowerCase()]
+    const rate = deathRate(iso3)
+    if (!conflict && !rate) continue
+    const score = conflict ? conflict.score : scoreFromDeathRate(rate!)
     results.push({
       name,
       score,
       safe: score >= 55,
-      flag: countryCodes[name] || name.slice(0, 2).toUpperCase(),
+      flag: iso3,
+      deathsPer1000: rate?.per1000 ?? null,
+      lowConfidence: rate?.lowConfidence ?? true,
+      conflictNote: conflict?.note ?? null,
     })
   }
-
-  results.sort((a, b) => b.score - a.score)
-  return results
+  return results.sort((a, b) => b.score - a.score)
 }
 
 export interface CountryMetric {
@@ -628,99 +539,40 @@ export interface CountryMetric {
   costOfLivingPlusRent: number | null
 }
 
-const countryCoords: Record<string, [number, number]> = {
-  'Qatar': [51.1839, 25.3548], 'UAE': [54.0, 23.5], 'United Arab Emirates': [54.0, 23.5],
-  'Saudi Arabia': [45.0, 24.0], 'Malaysia': [101.9758, 4.2105], 'Kuwait': [47.5, 29.5],
-  'Bahrain': [50.5, 26.0], 'Oman': [57.0, 22.0], 'South Korea': [127.5, 36.5],
-  'Japan': [138.0, 37.0], 'Jordan': [36.5, 31.0], 'Maldives': [73.5, 3.5],
-  'Lebanon': [35.5, 33.5], 'Iraq': [44.0, 33.0], 'Afghanistan': [66.0, 33.0],
-  'Romania': [25.0, 46.0], 'Turkey': [35.0, 39.0], 'Cyprus': [33.0, 35.0],
-  'Albania': [20.0, 41.0], 'Algeria': [3.0, 28.0], 'Iran': [54.0, 32.0],
-  'India': [78.0, 20.0],
-}
-
+/**
+ * One entry per destination for the map and dashboards, latest fiscal year.
+ * deaths: reported deaths in the latest year (published for the top 10 countries only).
+ * approvals: new approvals (renewals excluded). score: 0 when there is not enough data.
+ */
 export function getCountryMetrics(): CountryMetric[] {
-  const deathTotals: Record<string, number> = {}
-  for (const d of deaths) {
-    deathTotals[d.destination_country] = (deathTotals[d.destination_country] || 0) + d.deaths
-  }
-
-  const approvalTotals: Record<string, number> = {}
-  for (const c of countryApprovals) {
-    if (!isCountry(c.destination_country)) continue
-    approvalTotals[c.destination_country] = c.total_2023_24 || c.total_2022_23 || 0
-  }
-
-  const returneeTotals: Record<string, number> = {}
-  for (const r of returnees) {
-    returneeTotals[r.destination_country] = r.total_2023_24 || r.total_2022_23 || 0
-  }
-
-  const countryCodes: Record<string, string> = {
-    'Qatar': 'QA', 'UAE': 'AE', 'United Arab Emirates': 'AE',
-    'Malaysia': 'MY', 'Saudi Arabia': 'SA', 'Kuwait': 'KW',
-    'Iran': 'IR', 'Bahrain': 'BH', 'Oman': 'OM', 'South Korea': 'KR',
-    'Japan': 'JP', 'Jordan': 'JO', 'Maldives': 'MV',
-    'Lebanon': 'LB', 'Iraq': 'IQ', 'Afghanistan': 'AF',
-    'Romania': 'RO', 'Turkey': 'TR', 'Cyprus': 'CY',
-    'Albania': 'AL', 'Algeria': 'DZ', 'India': 'IN',
-  }
-
-  const allNames = new Set([...Object.keys(deathTotals), ...Object.keys(approvalTotals), ...Object.keys(returneeTotals)])
-
+  const scores = new Map(getAllDestinations().map(d => [d.flag, d.score]))
+  const costOfLiving = new Map(costOfLivingData.map(c => [c.country.toLowerCase().trim(), c]))
   const results: CountryMetric[] = []
-
-  // Known countries with coords that should appear even without DoFE data
-  const extraCountries: Record<string, string> = {
-    'India': 'IN',
-  }
-  for (const name of Object.keys(extraCountries)) {
-    allNames.add(name)
-    if (!countryCodes[name]) {
-      countryCodes[name] = extraCountries[name]
-    }
-  }
-
-  // Build cost of living lookup
-  const colMap: Record<string, { cost_of_living_index: number; cost_of_living_plus_rent_index: number }> = {}
-  for (const entry of costOfLivingData) {
-    const key = entry.country.toLowerCase().trim()
-    colMap[key] = {
-      cost_of_living_index: entry.cost_of_living_index,
-      cost_of_living_plus_rent_index: entry.cost_of_living_plus_rent_index,
-    }
-  }
-
-  for (const name of allNames) {
-    if (!isCountry(name)) continue
-    const deaths_count = deathTotals[name] || 0
-    const approvals = approvalTotals[name] || 0
-    const ret = returneeTotals[name] || 0
-
-    let score = 60
-    if (approvals > 200) score += 20
-    else if (approvals > 50) score += 10
-    else if (approvals > 10) score += 5
-    if (deaths_count > 100) score -= 25
-    else if (deaths_count > 50) score -= 15
-    else if (deaths_count > 10) score -= 5
-    if (ret > approvals * 0.5) score -= 10
-    const safeCodes = ['QA', 'AE', 'MY', 'KR', 'JP', 'BH', 'OM', 'RO']
-    const code = countryCodes[name] || name.slice(0, 2).toUpperCase()
-    if (safeCodes.includes(code)) score += 5
-    score = Math.max(10, Math.min(100, score))
-
-    const coords = countryCoords[name] || [60, 30]
-    const col = colMap[name.toLowerCase().trim()] || null
-
+  for (const [iso3, s] of Object.entries(series)) {
+    if (!isMappable(iso3)) continue
+    const name = mapName(iso3)
+    const col = costOfLiving.get(s.name.toLowerCase()) ?? costOfLiving.get(name.toLowerCase()) ?? null
     results.push({
-      name, code, deaths: deaths_count, approvals, returnees: ret, score, lat: coords[1], lng: coords[0],
+      name,
+      code: iso3,
+      deaths: s.deaths.find(d => d.fiscal_year === LATEST_YEAR)?.deaths ?? 0,
+      approvals: latestApprovals(iso3)?.new_total ?? 0,
+      returnees: latestReturnees(iso3)?.total ?? 0,
+      score: scores.get(iso3) ?? 0,
+      lat: 0,
+      lng: 0,
       costOfLivingIndex: col?.cost_of_living_index ?? null,
       costOfLivingPlusRent: col?.cost_of_living_plus_rent_index ?? null,
     })
   }
-
   return results
+}
+
+/** Find a destination by any spelling the user might pick (UAE, United Arab Emirates...). */
+export function findDestination(name: string): DestinationSafety | undefined {
+  const iso3 = isoFromName(name)
+  const all = getAllDestinations()
+  return all.find(d => d.flag === iso3) ?? all.find(d => d.name.toLowerCase() === name.toLowerCase().trim())
 }
 
 // ── Combined Reality Check (ported from what.py) ──
@@ -780,23 +632,15 @@ export function realityCheck(
     destScore = conflictOverride.score
     reasons.push(conflictOverride.note)
   } else {
-    const allDest = getAllDestinations()
-    const match = allDest.find(d => d.name.toLowerCase() === destLower)
-    if (match) {
+    const match = findDestination(destination)
+    if (match && match.deathsPer1000 !== null) {
       destScore = match.score
-      if (!match.safe) {
-        reasons.push(`Destination risk score: ${match.score}/100 — weak labor protections or high death rate`)
-      } else {
-        reasons.push(`Destination safety score: ${match.score}/100 — bilateral agreement and stable banking`)
-      }
+      const rateText = `${match.deathsPer1000} reported deaths per 1,000 Nepali workers sent`
+      const caution = match.lowConfidence ? ' (based on few cases, treat as rough)' : ''
+      reasons.push(`Destination safety score: ${match.score}/100: ${rateText}${caution}`)
     } else {
       destScore = 30
-      reasons.push('Destination not in our database — verify through official sources')
-    }
-
-    const flight = getFlightRisk(destination)
-    if (flight.rate > 60) {
-      reasons.push(`${flight.rate}% of workers returned from ${destination} — high flight risk`)
+      reasons.push('Not enough official data on this destination. Verify through DoFE before going')
     }
   }
 

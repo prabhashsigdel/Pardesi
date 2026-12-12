@@ -1,6 +1,6 @@
 import AppHeader from './AppHeader'
 import { useLanguage } from './i18n/LanguageContext'
-import { getAgencyStats, getCountryMetrics, getAgencies } from './data/loadData'
+import { getAgencyStats, getNationalStats, getAgencies } from './data/loadData'
 import './DashboardLayout.css'
 
 // ── Data types ──
@@ -20,9 +20,9 @@ function DashboardLayout() {
 
   // Dashboard stats — computed from real datasets
   const agencyStats = getAgencyStats()
-  const metrics = getCountryMetrics()
-  const totalApprovals = metrics.reduce((s, m) => s + m.approvals, 0)
-  const totalDeaths = metrics.reduce((s, m) => s + m.deaths, 0)
+  const national = getNationalStats()
+  const totalApprovals = national.newApprovals
+  const totalDeaths = national.deaths
   const allAgencies = getAgencies()
   const suspendedAgencies = allAgencies.filter(a => a.status === 'Suspended').length
 
@@ -37,14 +37,14 @@ function DashboardLayout() {
       'DoFE Agency Registry — ' + agencyStats.total + ' agencies listed',
       'ILO Wage Dataset — Construction, Driver, Electrician, Plumber, Security & more',
       'World Bank Remittance Data — 8 corridors from UAE, Qatar, Malaysia, Saudi Arabia & more',
-      'Worker Death Records — 2021-22 fiscal year, breakdown by cause & destination',
+      'Worker Death Records — Foreign Employment Board, 2008/09 to ' + national.year + ', by cause and destination',
     ],
     updates: [
-      { text: suspendedAgencies + ' agencies suspended by DoFE in 2024 — check your broker before signing', time: 'Latest', type: 'amber' as const },
-      { text: totalDeaths.toLocaleString() + ' Nepali worker deaths recorded in 2021-22 across major destinations', time: '2021-22', type: 'red' as const },
+      { text: suspendedAgencies + ' agencies marked suspended in the DoFE registry snapshot — check your broker before signing', time: 'DoFE', type: 'amber' as const },
+      { text: totalDeaths.toLocaleString() + ' Nepali worker deaths abroad reported to the Foreign Employment Board in ' + national.year, time: national.year, type: 'red' as const },
       { text: 'Remittance costs range from 1.2% to 7.8% across corridors — check cheapest route', time: 'World Bank', type: 'green' as const },
       { text: agencyStats.total + ' agencies in registry — search yours on the Truth Check page', time: 'DoFE', type: 'purple' as const },
-      { text: totalApprovals.toLocaleString() + ' workers approved for foreign employment in 2023-24', time: 'DoFE 2023-24', type: 'blue' as const },
+      { text: totalApprovals.toLocaleString() + ' new labour approvals for foreign employment in ' + national.year + ' (renewals not included)', time: 'DoFE ' + national.year, type: 'blue' as const },
     ],
   }
 

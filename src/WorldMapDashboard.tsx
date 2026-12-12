@@ -317,7 +317,7 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
 
           return (
             <path
-              key={id}
+              key={id || name}
               d={d}
               fill={fill}
               stroke={strokeColor}
