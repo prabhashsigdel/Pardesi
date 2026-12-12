@@ -72,7 +72,12 @@ export const national = nationalJson as {
   approvals: { fiscal_year: string; new_approvals: number; basis: string }[]
   deaths: { fiscal_year: string; total: number; by_cause: Record<string, number> }[]
 }
-export const metadata = metadataJson as { built: string; sources: string[]; caveats: Record<string, string> }
+export const metadata = metadataJson as {
+  built: string
+  sources: string[]
+  caveats: Record<string, string>
+  agencies: { total: number; can_recruit: number; not_recruiting: number; register_date: string }
+}
 
 export const LATEST_YEAR = national.approvals[national.approvals.length - 1].fiscal_year
 

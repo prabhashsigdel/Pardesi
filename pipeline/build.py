@@ -139,8 +139,19 @@ def build_agencies(registry: pd.DataFrame, events: pd.DataFrame, snapshot: str) 
             "recent_years": 5, "sources": sources, "agencies": agencies}
 
 
-def build_metadata(sources: list[str]) -> dict:
-    return {"built": date.today().isoformat(), "sources": sorted(sources), "caveats": CAVEATS}
+def agency_counts(agencies: dict | None) -> dict:
+    """Small summary so pages that only show counts need not load agencies.json."""
+    if agencies is None:
+        return {"total": 0, "can_recruit": 0, "not_recruiting": 0, "register_date": ""}
+    registered = [a for a in agencies["agencies"] if a["in_register"]]
+    can = sum(a["can_recruit"] for a in registered)
+    return {"total": len(registered), "can_recruit": can, "not_recruiting": len(registered) - can,
+            "register_date": agencies["register_date"]}
+
+
+def build_metadata(sources: list[str], agencies: dict | None = None) -> dict:
+    return {"built": date.today().isoformat(), "sources": sorted(sources), "caveats": CAVEATS,
+            "agencies": agency_counts(agencies)}
 
 
 def write_json(name: str, payload) -> None:
@@ -161,7 +172,7 @@ def build_all(tables: dict[str, pd.DataFrame], countries: pd.DataFrame, agencies
             build_country_series(tables["new_approvals"], tables["deaths"], tables["returnees"]),
             countries, conflict_by_country(tables["ucdp"]), load_restrictions()),
         "national.json": build_national(tables["national_approvals"], tables["new_approvals"], tables["deaths_national"]),
-        "metadata.json": build_metadata(list(sources)),
+        "metadata.json": build_metadata(list(sources), agencies),
     }
     if agencies is not None:
         files["agencies.json"] = agencies

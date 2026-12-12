@@ -1,7 +1,8 @@
 import { parseCsv as parseCsvText } from './csv'
-import { agencies, agencyScore, agencyStats, findAgency, statusText, suggestAgencies, type Agency } from './agencies'
+import { agencyScore, statusText, type Agency } from './agencyLabels'
 import {
   LATEST_YEAR,
+  metadata,
   conflictText,
   deathRate,
   isoFromName,
@@ -61,16 +62,11 @@ function parseCsv<T extends Row>(text: string): T[] {
   return parseCsvText(text) as unknown as T[]
 }
 
-export { findAgency, suggestAgencies }
 export type AgencyEntry = Agency
 
-export function getAgencies(): Agency[] {
-  return agencies
-}
-
+/** Agency counts from the DoFE register, precomputed by the pipeline (keeps the full list out of most pages). */
 export function getAgencyStats(): { total: number; notRecruiting: number } {
-  const stats = agencyStats()
-  return { total: stats.total, notRecruiting: stats.notRecruiting }
+  return { total: metadata.agencies.total, notRecruiting: metadata.agencies.not_recruiting }
 }
 
 
@@ -332,6 +328,7 @@ export interface RealityCheckResult {
 
 export function realityCheck(
   agencyName: string | null,
+  findAgency: (name: string) => Agency | null,
   destination: string,
   promisedWage: number,
   iloWage: number

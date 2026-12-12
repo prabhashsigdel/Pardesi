@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import AppHeader from './AppHeader'
 import { useLanguage } from './i18n/LanguageContext'
-import { findAgency, suggestAgencies, getAllDestinations, findDestination, getDeathsByCountry, getCountryAvgSalary, getCountryMetrics, realityCheck, type AgencyEntry, type RealityCheckResult } from './data/loadData'
+import { getAllDestinations, findDestination, getDeathsByCountry, getCountryAvgSalary, getCountryMetrics, realityCheck, type AgencyEntry, type RealityCheckResult } from './data/loadData'
 import AgencyHistory from './AgencyHistory'
-import { TIER_TEXT, statusText } from './data/agencies'
+import { TIER_TEXT, findAgency, statusText, suggestAgencies } from './data/agencies'
 import './CheckPage.css'
 
 type Step = 0 | 1 | 2 | 3 | 4
@@ -81,7 +81,7 @@ export default function CheckPage() {
   const destScore = destSafe ? (destObj?.score || 50) : 100 - (destObj?.score || 50)
   const wageScore = gap > 30 ? 30 : gap < -10 ? 50 : 100
   // Use the combined reality check from loadData (ported from what.py)
-  const checkResult: RealityCheckResult | null = dest && wageNum ? realityCheck(agency || null, dest, wageNum, ilo) : null
+  const checkResult: RealityCheckResult | null = dest && wageNum ? realityCheck(agency || null, findAgency, dest, wageNum, ilo) : null
   const overallScore = checkResult ? checkResult.overallScore : Math.round(agencyScore * 0.4 + destScore * 0.3 + wageScore * 0.3)
   const verdict = checkResult ? checkResult.verdict === 'critical' ? 'risk' : checkResult.verdict : overallScore >= 70 ? 'safe' : overallScore >= 40 ? 'warn' : 'risk'
 

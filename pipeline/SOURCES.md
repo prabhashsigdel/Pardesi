@@ -90,7 +90,10 @@ Extracted by `pipeline/extract/returnees.py`, 2020/21 to 2023/24 by sex and coun
 
 ## Still to fetch
 
-- Labour approvals by country for 2024/25, 2025/26
+- Labour approvals by country for 2024/25, 2025/26. Searched 2026-12-12: no official country table online yet.
+  News reports quote DoFE's 2081/82 (2024/25) national total of 839,266 permits including renewals
+  ([Khabarhub](https://english.khabarhub.com/2025/18/486235/)); not used, because it is a different measure
+  from "new approvals" and has no country split. The scanned DoFE report 2082/83 needs OCR.
 - World Bank Remittance Prices Worldwide, ILOSTAT, conflict data
 - More agency actions: older DoFE notices (the 2083-04-19 notice is scanned and needs OCR), tribunal verdicts, more news reports
 
