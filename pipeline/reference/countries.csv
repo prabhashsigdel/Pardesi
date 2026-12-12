@@ -1,0 +1,170 @@
+iso3,name,kind
+AFG,Afghanistan,country
+ALB,Albania,country
+DZA,Algeria,country
+AGO,Angola,country
+ATG,Antigua and Barbuda,country
+ARG,Argentina,country
+ARM,Armenia,country
+AUS,Australia,country
+AUT,Austria,country
+AZE,Azerbaijan,country
+BHS,Bahamas,country
+BHR,Bahrain,country
+BGD,Bangladesh,country
+BRB,Barbados,country
+BLR,Belarus,country
+BEL,Belgium,country
+BEN,Benin,country
+BMU,Bermuda,territory
+BIH,Bosnia and Herzegovina,country
+BRA,Brazil,country
+VGB,British Virgin Islands,territory
+BRN,Brunei,country
+BGR,Bulgaria,country
+BFA,Burkina Faso,country
+BDI,Burundi,country
+KHM,Cambodia,country
+CMR,Cameroon,country
+CAN,Canada,country
+CYM,Cayman Islands,territory
+CAF,Central African Republic,country
+CHL,Chile,country
+CHN,China,country
+COL,Colombia,country
+COM,Comoros,country
+COD,Democratic Republic of the Congo,country
+COG,Republic of the Congo,country
+COK,Cook Islands,territory
+CIV,Cote d'Ivoire,country
+HRV,Croatia,country
+CUB,Cuba,country
+CYP,Cyprus,country
+CZE,Czechia,country
+DNK,Denmark,country
+DJI,Djibouti,country
+DOM,Dominican Republic,country
+EGY,Egypt,country
+GNQ,Equatorial Guinea,country
+ERI,Eritrea,country
+EST,Estonia,country
+SWZ,Eswatini,country
+ETH,Ethiopia,country
+FJI,Fiji,country
+FIN,Finland,country
+FRA,France,country
+PYF,French Polynesia,territory
+GAB,Gabon,country
+GEO,Georgia,country
+DEU,Germany,country
+GHA,Ghana,country
+GRC,Greece,country
+GIN,Guinea,country
+GUY,Guyana,country
+HKG,Hong Kong,territory
+HUN,Hungary,country
+ISL,Iceland,country
+IDN,Indonesia,country
+IRN,Iran,country
+IRL,Ireland,country
+ISR,Israel,country
+ITA,Italy,country
+JAM,Jamaica,country
+JPN,Japan,country
+JOR,Jordan,country
+KAZ,Kazakhstan,country
+KEN,Kenya,country
+XKX,Kosovo,country
+KWT,Kuwait,country
+LAO,Laos,country
+LVA,Latvia,country
+LBN,Lebanon,country
+LBR,Liberia,country
+LBY,Libya,country
+LTU,Lithuania,country
+LUX,Luxembourg,country
+MAC,Macau,territory
+MDG,Madagascar,country
+MWI,Malawi,country
+MYS,Malaysia,country
+MDV,Maldives,country
+MLI,Mali,country
+MLT,Malta,country
+MRT,Mauritania,country
+MUS,Mauritius,country
+MEX,Mexico,country
+MDA,Moldova,country
+MNG,Mongolia,country
+MAR,Morocco,country
+MOZ,Mozambique,country
+MMR,Myanmar,country
+NAM,Namibia,country
+NLD,Netherlands,country
+NZL,New Zealand,country
+NGA,Nigeria,country
+MKD,North Macedonia,country
+MNP,Northern Mariana Islands,territory
+NOR,Norway,country
+OMN,Oman,country
+PAK,Pakistan,country
+PLW,Palau,country
+PAN,Panama,country
+PNG,Papua New Guinea,country
+PER,Peru,country
+PHL,Philippines,country
+POL,Poland,country
+PRT,Portugal,country
+PRI,Puerto Rico,territory
+QAT,Qatar,country
+ROU,Romania,country
+RUS,Russia,country
+RWA,Rwanda,country
+LCA,Saint Lucia,country
+WSM,Samoa,country
+SAU,Saudi Arabia,country
+SEN,Senegal,country
+SRB,Serbia,country
+SYC,Seychelles,country
+SLE,Sierra Leone,country
+SGP,Singapore,country
+SXM,Sint Maarten,territory
+SVK,Slovakia,country
+SVN,Slovenia,country
+SOM,Somalia,country
+ZAF,South Africa,country
+KOR,South Korea,country
+SSD,South Sudan,country
+ESP,Spain,country
+LKA,Sri Lanka,country
+SDN,Sudan,country
+SUR,Suriname,country
+SWE,Sweden,country
+CHE,Switzerland,country
+SYR,Syria,country
+TWN,Taiwan,territory
+TJK,Tajikistan,country
+TZA,Tanzania,country
+THA,Thailand,country
+TLS,Timor-Leste,country
+TGO,Togo,country
+TTO,Trinidad and Tobago,country
+TUN,Tunisia,country
+TUR,Turkey,country
+TKM,Turkmenistan,country
+TCA,Turks and Caicos Islands,territory
+UGA,Uganda,country
+UKR,Ukraine,country
+ARE,United Arab Emirates,country
+GBR,United Kingdom,country
+USA,United States,country
+URY,Uruguay,country
+UZB,Uzbekistan,country
+VUT,Vanuatu,country
+VNM,Vietnam,country
+YEM,Yemen,country
+ZMB,Zambia,country
+_AFRICA,Africa (unspecified),region
+_WEST_INDIES,West Indies (unspecified),region
+_CONGO,Congo (unspecified),ambiguous
+_UNKNOWN,Unknown or other,unknown
+_TOTAL,Total row,total

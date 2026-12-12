@@ -1,0 +1,60 @@
+alias,iso3,note
+antigua & barbuda,ATG,
+brunei darussalam,BRN,
+burma,MMR,
+cayman,CYM,
+china taiwan province of,TWN,
+co operative republic of guyana,GUY,
+of guyana co operative republic,GUY,word order jumbled by sideways page
+combodia,KHM,typo in source
+congo,_CONGO,"bare 'Congo': cannot tell Republic of the Congo from DR Congo. The 2020 tables also list 'Republic Of Congo' separately, so it is probably DR Congo there, but that is not certain"
+congo republic democratic of,COD,word order jumbled by sideways page
+republic of congo,COG,
+cote divoire,CIV,
+cote d’ivoire,CIV,
+ivory coast,CIV,
+czech republic,CZE,
+east timor,TLS,
+republic of equatorial guinea,GNQ,
+malabo,GNQ,Malabo is the capital city of Equatorial Guinea
+ethippia,ETH,typo in source
+hong china kong,HKG,word order jumbled by sideways page
+hong kong sar,HKG,
+hong kong sar china,HKG,
+hong kong china,HKG,
+islamic republic of iran,IRN,
+kazakhastan,KAZ,typo in source
+republic of kosovo,XKX,
+lao pdr,LAO,
+lao pdr laos,LAO,
+lao people’s democratic republic,LAO,
+lao republic people’s democratic,LAO,word order jumbled by sideways page
+republic of lithuania,LTU,
+macau sar china,MAC,
+macau china,MAC,
+myanmmar,MMR,typo in source
+netherland,NLD,
+republic of macedonia,MKD,
+saipan,MNP,Saipan is the main island of the Northern Mariana Islands (US territory)
+phillippines,PHL,typo in source
+republic of bulgaria,BGR,
+republic of korea,KOR,
+republic of seychelles,SYC,
+republique togolaise,TGO,
+russian federation,RUS,
+slovakia republic of slovak,SVK,
+swaziland,SWZ,old name of Eswatini
+htailand,THA,typo in source
+trinidad,TTO,
+turkemenistan,TKM,typo in source
+turks and caicos island,TCA,
+turks island and caicos,TCA,
+uae,ARE,
+uk,GBR,
+usa,USA,
+viet nam,VNM,
+africa,_AFRICA,region printed as a destination
+west indies,_WEST_INDIES,region printed as a destination
+other,_UNKNOWN,
+unknown,_UNKNOWN,
+total,_TOTAL,

@@ -66,10 +66,15 @@ The side-by-side tables list countries in a different order per year. Each year 
 
 Gaps: per-country deaths for 2017/18 and 2018/19. From 2019/20 only the top 10 countries (94-97% of all deaths).
 
-### Other useful tables
+### Returnees
 
-- Returnees by sex and country, 2022/23-2023/24: report 2024 Annex 12 (p141). Column order is Male, Female, Total. The hackathon CSV had male and female swapped.
-- Returnees 2020/21-2021/22: report 2022 Annex 16
+Extracted by `pipeline/extract/returnees.py`, 2020/21 to 2023/24 by sex and country.
+- Report 2022 Annex 16 (p239-243, sideways): 2020/21, 2021/22. Cambodia is listed twice as two separate rows.
+- Report 2024 Annex 12 (p141-144): 2022/23, 2023/24. Matches its printed Total row (2023/24: 487,361 men, 51,244 women).
+- Both print Men, Women, Total. The hackathon CSV had male and female swapped.
+- Each country's two years are checked against the table's own Total block. Province rows (Bagmati etc.) are still in the raw output; the clean step drops them.
+
+### Other useful tables
 - Approvals by district and province: all reports
 - Complaints, Foreign Employment Tribunal cases: status reports (Tables 7, 8 / 5, 6, 7)
 - Agencies (number deploying per country): report 2022 Table 3.9, status report Table 17

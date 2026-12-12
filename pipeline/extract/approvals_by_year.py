@@ -14,12 +14,22 @@ from pipeline.extract.pdf_tables import (
     merge_wrapped_names,
     parse_count,
     read_rotated_table_rows,
+    read_table_rows,
+    reverse_whole,
     reverse_words_and_lines,
 )
 from pipeline.paths import RAW_DIR
 
-LABEL_WORDS = {"male", "female", "total", "country/", "territory", "country/territory", "s.n."}
+LABEL_WORDS = {"male", "female", "men", "women", "total", "country", "country/", "territory",
+               "country/territory", "destination", "s.n."}
 SEX_ORDER = ("male", "female", "total")
+
+# How a table's pages are printed: upright, or sideways with one of two text reversals.
+READERS = {
+    "upright": lambda pdf, pages: read_table_rows(pdf, pages),
+    "sideways_words": lambda pdf, pages: read_rotated_table_rows(pdf, pages, reverse_words_and_lines),
+    "sideways_whole": lambda pdf, pages: read_rotated_table_rows(pdf, pages, reverse_whole),
+}
 
 
 @dataclass(frozen=True)
@@ -29,9 +39,11 @@ class YearTable:
     source: str
     pdf: str
     pages: list[int]
-    years: list[str]
+    years: list[str]  # a trailing "total" block can be listed as the year "total"
     channel: str
     label_columns: int  # columns before the numbers: country, or S.N. + country
+    reader: str = "sideways_words"
+    sex_order: tuple[str, str, str] = SEX_ORDER
 
 
 STATUS_2017 = "moless/labour_migration_status_report_2015_16_2016_17.pdf"
@@ -60,7 +72,7 @@ def row_to_records(table: YearTable, row: list[str]) -> list[dict]:
     numbers = row[table.label_columns:]
     records = []
     for i, year in enumerate(table.years):
-        counts = dict(zip(SEX_ORDER, (parse_count(c) for c in numbers[3 * i : 3 * i + 3])))
+        counts = dict(zip(table.sex_order, (parse_count(c) for c in numbers[3 * i : 3 * i + 3])))
         records.append({"source": table.source, "fiscal_year": year, "country_raw": country,
                         "channel": table.channel, **counts})
     return records
@@ -79,9 +91,11 @@ def rows_to_records(table: YearTable, rows: list[list[str]]) -> list[dict]:
 
 
 def extract_table(table: YearTable) -> pd.DataFrame:
-    rows = read_rotated_table_rows(RAW_DIR / table.pdf, table.pages, fix_cell=reverse_words_and_lines)
+    rows = [[c or "" for c in row] for row in READERS[table.reader](RAW_DIR / table.pdf, table.pages)]
     if table.label_columns == 1:
         rows = merge_wrapped_names(rows)
+    else:
+        rows = [[" ".join((c or "").split()) for c in row] for row in rows]
     df = pd.DataFrame(rows_to_records(table, rows))
     return df[["source", "fiscal_year", "country_raw", "channel", "female", "male", "total"]]
 
