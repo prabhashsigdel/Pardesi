@@ -4,25 +4,33 @@ import WorldMapDashboard from './WorldMapDashboard'
 import LangToggle from './LangToggle'
 import ThemeToggle from './ThemeToggle'
 import { useLanguage } from './i18n/LanguageContext'
-import { getAgencyStats, getRemittanceCosts, getAggregatedDeathsByCause } from './data/loadData'
+import { getAgencyStats, getRemittanceCosts, getCountryMetrics, getNationalStats } from './data/loadData'
+import { WAGE_COUNTRY_COUNT, wageBenchmarks } from './data/wages'
+import { TIER_LABEL, tierFor } from './map/mapModel'
 import './LandingPage.css'
 
-const destinations = [
-  { flag: 'QA', name: 'Qatar',        score: 74, cls: 'safe' },
-  { flag: 'IR', name: 'Iran',         score: 22, cls: 'risk' },
-  { flag: 'AE', name: 'UAE',          score: 68, cls: 'safe' },
-  { flag: 'MY', name: 'Malaysia',     score: 61, cls: 'safe' },
-  { flag: 'SA', name: 'Saudi Arabia', score: 55, cls: 'warn' },
-  { flag: 'KW', name: 'Kuwait',       score: 52, cls: 'warn' },
-]
+const TICKER_SIZE = 6
+const TIER_CLASS = { safe: 'safe', caution: 'warn', danger: 'risk', none: 'warn' } as const
+
+/** Top destinations by workers sent, with their real safety tier. */
+function tickerDestinations() {
+  return getCountryMetrics()
+    .filter(c => c.approvals > 0 && c.score > 0)
+    .sort((a, b) => b.approvals - a.approvals)
+    .slice(0, TICKER_SIZE)
+    .map(c => ({ code: c.code, name: c.name, score: c.score, tier: tierFor(c.score) }))
+}
 
 function LandingPage() {
   const { lang, t } = useLanguage()
 
   const agencyStats = getAgencyStats()
   const remittanceCosts = getRemittanceCosts()
-  const deathCauses = getAggregatedDeathsByCause()
-  const totalDeaths = deathCauses.reduce((s, c) => s + c.deaths, 0)
+  const national = getNationalStats()
+  const totalDeaths = national.deaths
+  const destinations = tickerDestinations()
+  const qatarMin = wageBenchmarks('Qatar', 'Construction').minimum
+  const wageCountries = WAGE_COUNTRY_COUNT
 
   useEffect(() => {
     const observer = new IntersectionObserver(entries => {
@@ -116,27 +124,23 @@ function LandingPage() {
       <div className="lp-ticker-wrap" aria-hidden="true">
         <div className="lp-ticker-inner">
           {destinations.map(d => (
-            <span key={d.name} className="lp-ticker-item">
-              <span className="lp-t-flag">{d.flag} {d.name}</span>
-              <span className={`lp-t-${d.cls}`}>{d.score}/100</span>
-              {d.cls === 'safe' && ' · Bilateral agreement'}
-              {d.cls === 'risk' && ' · No bilateral agreement'}
-              {d.cls === 'warn' && ' · Limited agreement'}
+            <span key={d.code} className="lp-ticker-item">
+              <span className="lp-t-flag">{d.code} {d.name}</span>
+              <span className={`lp-t-${TIER_CLASS[d.tier]}`}>{d.score}/100</span>
+              {' · '}{TIER_LABEL[d.tier][lang]}
             </span>
           ))}
           <span className="lp-ticker-item"><span className="lp-t-warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{verticalAlign:'middle',marginRight:2}}><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Legal fee cap</span> रु 10,000</span>
-          <span className="lp-ticker-item"><span className="lp-t-safe">ILO median</span> Construction Qatar: रु 38,500/mo</span>
+          {qatarMin && <span className="lp-ticker-item"><span className="lp-t-safe">{lang === 'ne' ? 'कानुनी न्यूनतम तलब' : 'Legal minimum wage'}</span> {lang === 'ne' ? 'कतार' : 'Qatar'}: रु {qatarMin.npr.toLocaleString()}/mo</span>}
           {destinations.map(d => (
-            <span key={`${d.name}-2`} className="lp-ticker-item">
-              <span className="lp-t-flag">{d.flag} {d.name}</span>
-              <span className={`lp-t-${d.cls}`}>{d.score}/100</span>
-              {d.cls === 'safe' && ' · Bilateral agreement'}
-              {d.cls === 'risk' && ' · No bilateral agreement'}
-              {d.cls === 'warn' && ' · Limited agreement'}
+            <span key={`${d.code}-2`} className="lp-ticker-item">
+              <span className="lp-t-flag">{d.code} {d.name}</span>
+              <span className={`lp-t-${TIER_CLASS[d.tier]}`}>{d.score}/100</span>
+              {' · '}{TIER_LABEL[d.tier][lang]}
             </span>
           ))}
           <span className="lp-ticker-item"><span className="lp-t-warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{verticalAlign:'middle',marginRight:2}}><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Legal fee cap</span> रु 10,000</span>
-          <span className="lp-ticker-item"><span className="lp-t-safe">ILO median</span> Construction Qatar: रु 38,500/mo</span>
+          {qatarMin && <span className="lp-ticker-item"><span className="lp-t-safe">{lang === 'ne' ? 'कानुनी न्यूनतम तलब' : 'Legal minimum wage'}</span> {lang === 'ne' ? 'कतार' : 'Qatar'}: रु {qatarMin.npr.toLocaleString()}/mo</span>}
         </div>
       </div>
 
@@ -162,7 +166,7 @@ function LandingPage() {
               </div>
               <div className="lp-how-item-title">{lang === 'ne' ? 'हामी चार डेटाबेस जाँच्छौं' : 'We check four databases'}</div>
               <div className="lp-how-item-np">{lang === 'ne' ? 'डेटाबेस जाँच' : 'Database check'}</div>
-              <div className="lp-how-item-desc">{lang === 'ne' ? 'Nepal DoFE एजेन्सी रजिस्ट्री, ILO तलब डेटा, ACLED द्वन्द्व घटनाहरू, र World Bank रेमिट्यान्स मूल्यहरू, सेकेन्डमा तुलना।' : 'Nepal DoFE agency registry, ILO wage data, ACLED conflict events, and World Bank remittance prices, compared in seconds.'}</div>
+              <div className="lp-how-item-desc">{lang === 'ne' ? 'Nepal DoFE एजेन्सी रजिस्ट्री, ILO तलब डेटा, UCDP द्वन्द्व डेटा, र World Bank रेमिट्यान्स मूल्यहरू, सेकेन्डमा तुलना।' : 'Nepal DoFE agency registry, ILO wage data, UCDP conflict data, and World Bank remittance prices, compared in seconds.'}</div>
             </div>
             <div className="lp-how-item fade-up">
               <div className="lp-how-num">03</div>
@@ -206,7 +210,7 @@ function LandingPage() {
               <div className="lp-problem-icon">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
             </div>
-              <div><div className="lp-problem-row-title">{lang === 'ne' ? 'तलब धोखाधडी' : 'Wage deception'}</div><div className="lp-problem-row-desc">{lang === 'ne' ? 'ILO मध्यक रु २८,०००, प्रतिज्ञा गरिएको रु ४५,००० होइन।' : 'ILO median is NPR 28,000, not the NPR 45,000 promised.'}</div></div>
+              <div><div className="lp-problem-row-title">{lang === 'ne' ? 'तलब धोखाधडी' : 'Wage deception'}</div><div className="lp-problem-row-desc">{lang === 'ne' ? 'इरानको आधिकारिक तलब डेटा छैन, त्यसैले रु ४५,००० को वाचा कसैले जाँच गर्न सकेन।' : 'There is no official wage data for Iran, so nobody could check the NPR 45,000 promise.'}</div></div>
               <div className="lp-val-amber">−38%</div>
             </div>
             <div className="lp-problem-row">
@@ -255,7 +259,7 @@ function LandingPage() {
               </div>
               <div className="lp-feature-tag" style={{ background: '#EAF3DE', color: '#27500A' }}>{lang === 'ne' ? 'जानुअघि' : 'Before you leave'}</div>
               <div className="lp-feature-title">{lang === 'ne' ? 'तलब वास्तविकता जाँच' : 'Wage reality check'}</div>
-              <div className="lp-feature-desc">{lang === 'ne' ? 'दलालले प्रतिज्ञा गरेको र ILO मध्यक तलब तुलना गर्छ। अन्तर दृश्यात्मक रूपमा देखाउँछ।' : 'Compares what your broker promised against ILO median wages for your exact job and destination.'}</div>
+              <div className="lp-feature-desc">{lang === 'ne' ? 'दलालले भनेको तलबलाई गन्तव्यको कानुनी न्यूनतम तलब र तपाईंको कामको ILO औसत तलबसँग तुलना गर्छ।' : 'Compares what your broker promised against the legal minimum wage there and ILO average pay for your type of job.'}</div>
             </div>
             <div className="lp-feature-card fade-up">
               <div className="lp-feature-icon" style={{ background: '#E1F5EE' }}>
@@ -305,12 +309,12 @@ function LandingPage() {
             </div>
             <div className="lp-source-cell fade-up">
               <div className="lp-source-name">ILO Wages</div>
-              <div className="lp-source-full">{lang === 'ne' ? 'अन्तर्राष्ट्रिय श्रम संगठनको काम र देश अनुसार मध्यक तलब डेटासेट' : 'International Labour Organization median wage dataset by job type and country'}</div>
-              <div className="lp-source-count" style={{ color: '#5A9E3E' }}>{lang === 'ne' ? '८ जागिर' : '8 job types'}</div>
+              <div className="lp-source-full">{lang === 'ne' ? 'अन्तर्राष्ट्रिय श्रम संगठनको कानुनी न्यूनतम तलब र काम अनुसार औसत तलब' : 'International Labour Organization legal minimum wages and average pay by type of job'}</div>
+              <div className="lp-source-count" style={{ color: '#5A9E3E' }}>{wageCountries} {lang === 'ne' ? 'गन्तव्य' : 'destinations'}</div>
             </div>
             <div className="lp-source-cell fade-up">
               <div className="lp-source-name">{lang === 'ne' ? 'मृत्यु तथ्याङ्क' : 'Death Records'}</div>
-              <div className="lp-source-full">{lang === 'ne' ? 'गन्तव्य र कारण अनुसार नेपाली कामदार मृत्यु डेटा (२०२१/२२)' : 'Nepali worker deaths by destination & cause (2021/22)'}</div>
+              <div className="lp-source-full">{lang === 'ne' ? `वैदेशिक रोजगार बोर्डमा रिपोर्ट गरिएका नेपाली कामदारको मृत्यु (${national.year})` : `Nepali worker deaths reported to the Foreign Employment Board (${national.year})`}</div>
               <div className="lp-source-count" style={{ color: '#D4534A' }}>{totalDeaths.toLocaleString()} {lang === 'ne' ? 'मृत्यु' : 'deaths'}</div>
             </div>
             <div className="lp-source-cell fade-up">
@@ -333,7 +337,7 @@ function LandingPage() {
           </Link>
         </div>
         <div className="fade-up" style={{ fontSize: 12, color: '#9C9A92', marginTop: -8 }}>
-          {lang === 'ne' ? 'Nepal DoFE · ILO · ACLED · World Bank बाट डेटा · खाता आवश्यक छैन' : 'Data from Nepal DoFE · ILO · ACLED · World Bank · No account needed'}
+          {lang === 'ne' ? 'Nepal DoFE · ILO · UCDP · World Bank बाट डेटा · खाता आवश्यक छैन' : 'Data from Nepal DoFE · ILO · UCDP · World Bank · No account needed'}
         </div>
       </div>
 
@@ -348,10 +352,10 @@ function LandingPage() {
           Pardesi · DataForGood Nepal 2026
         </div>
         <div className="lp-footer-links">
-          <a href="#">DoFE Registry</a>
-          <a href="#">ILO Data</a>
-          <a href="#">ACLED</a>
-          <a href="#">{lang === 'ne' ? 'बारे' : 'About'}</a>
+          <a href="https://dofe.gov.np" target="_blank" rel="noreferrer">DoFE</a>
+          <a href="https://ilostat.ilo.org" target="_blank" rel="noreferrer">ILOSTAT</a>
+          <a href="https://ucdp.uu.se" target="_blank" rel="noreferrer">UCDP</a>
+          <a href="#how">{lang === 'ne' ? 'बारे' : 'About'}</a>
           <a href="#">{lang === 'ne' ? 'हेल्पलाइन: ११००' : 'Helpline: 1100'}</a>
         </div>
         <div className="lp-footer-note">{lang === 'ne' ? 'सबै डेटा सार्वजनिक स्रोतहरूबाट। कुनै व्यक्तिगत डेटा सङ्कलन गरिएको छैन।' : 'All data from public sources. No personal data collected.'}</div>

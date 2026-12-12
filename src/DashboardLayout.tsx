@@ -1,7 +1,8 @@
 import AppHeader from './AppHeader'
 import { Link } from 'react-router-dom'
 import { useLanguage } from './i18n/LanguageContext'
-import { getAgencyStats, getNationalStats } from './data/loadData'
+import { getAgencyStats, getNationalStats, getRemittanceCosts } from './data/loadData'
+import { WAGE_COUNTRY_COUNT } from './data/wages'
 import './DashboardLayout.css'
 
 // ── Data types ──
@@ -25,6 +26,7 @@ function DashboardLayout() {
   const totalApprovals = national.newApprovals
   const totalDeaths = national.deaths
   const notRecruiting = agencyStats.notRecruiting
+  const remittance = getRemittanceCosts()
 
   const data: DashboardData = {
     stats: {
@@ -35,14 +37,14 @@ function DashboardLayout() {
     },
     resources: [
       'DoFE Agency Registry: ' + agencyStats.total + ' agencies listed',
-      'ILO Wage Dataset: Construction, Driver, Electrician, Plumber, Security & more',
-      'World Bank Remittance Data: 8 corridors from UAE, Qatar, Malaysia, Saudi Arabia & more',
+      'ILO wage data: legal minimum wages and average pay by type of job, ' + WAGE_COUNTRY_COUNT + ' destinations',
+      'World Bank remittance prices: ' + remittance.length + ' corridors, data as of ' + (remittance[0]?.period ?? ''),
       'Worker Death Records: Foreign Employment Board, 2008/09 to ' + national.year + ', by cause and destination',
     ],
     updates: [
       { text: notRecruiting + ' agencies in the DoFE register are blocked, suspended or not renewed and may not send workers. Check yours before signing', time: 'DoFE', type: 'amber' as const },
       { text: totalDeaths.toLocaleString() + ' Nepali worker deaths abroad reported to the Foreign Employment Board in ' + national.year, time: national.year, type: 'red' as const },
-      { text: 'Remittance costs range from 1.2% to 7.8% across corridors. Check the cheapest route', time: 'World Bank', type: 'green' as const },
+      { text: 'Sending $200 home costs ' + remittance[0]?.avgCostPct + '% from ' + remittance[0]?.sendingCountry + ' up to ' + remittance[remittance.length - 1]?.avgCostPct + '% from ' + remittance[remittance.length - 1]?.sendingCountry + ' (World Bank, ' + remittance[0]?.period + ')', time: 'World Bank', type: 'green' as const },
       { text: agencyStats.total + ' agencies in registry. Search yours on the Truth Check page', time: 'DoFE', type: 'purple' as const },
       { text: totalApprovals.toLocaleString() + ' new labour approvals for foreign employment in ' + national.year + ' (renewals not included)', time: 'DoFE ' + national.year, type: 'blue' as const },
     ],

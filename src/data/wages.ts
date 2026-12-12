@@ -16,6 +16,9 @@ interface WagesData {
 
 const data = wagesJson as WagesData
 
+/** How many destinations have wage benchmarks. */
+export const WAGE_COUNTRY_COUNT = Object.keys(data.countries).length
+
 export type WageStatus = 'below_minimum' | 'too_high' | 'ok' | 'no_data'
 export type WageTone = 'risk' | 'warn' | 'safe'
 

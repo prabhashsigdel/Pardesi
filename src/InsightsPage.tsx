@@ -533,8 +533,8 @@ export default function InsightsPage() {
           <div className="ip-footer">
             <p>
               {lang === 'ne'
-                ? 'डेटा स्रोतहरू: DoFE, ILO, विश्व बैंक, ACLED · अन्तिम अद्यावधिक: २०२६'
-                : 'Data Sources: DoFE, ILO, World Bank, ACLED · Last updated: 2026'}
+                ? 'डेटा स्रोतहरू: DoFE, ILO, विश्व बैंक, UCDP · अन्तिम अद्यावधिक: २०२६'
+                : 'Data Sources: DoFE, ILO, World Bank, UCDP · Last updated: 2026'}
             </p>
           </div>
         </div>

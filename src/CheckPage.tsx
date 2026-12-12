@@ -337,7 +337,7 @@ export default function CheckPage() {
                   <button className="cp-run-btn" onClick={handleCheck} disabled={checking}>
                     {checking ? (lang === 'ne' ? 'जाँच हुँदै…' : 'Checking…') : (lang === 'ne' ? 'सुरक्षा जाँच गर्नुहोस्' : 'Run Safety Check')}
                   </button>
-                  <p className="cp-footnote">{lang === 'ne' ? 'खाता आवश्यक छैन · नि:शुल्क · DoFE, ILO, ACLED, World Bank बाट डेटा' : 'No account needed · Free · Data from DoFE, ILO, ACLED, World Bank'}</p>
+                  <p className="cp-footnote">{lang === 'ne' ? 'खाता आवश्यक छैन · नि:शुल्क · DoFE, ILO, UCDP, World Bank बाट डेटा' : 'No account needed · Free · Data from DoFE, ILO, UCDP, World Bank'}</p>
                 </>
               )}
 
@@ -543,7 +543,7 @@ export default function CheckPage() {
                 <button className="cp-run-btn" onClick={resetCheck} style={{ marginTop: 4 }}>
                   {lang === 'ne' ? 'अर्को योजना जाँच गर्नुहोस्' : 'Check Another Plan'}
                 </button>
-                <p className="cp-footnote">{lang === 'ne' ? 'खाता आवश्यक छैन · नि:शुल्क · DoFE, ILO, ACLED, World Bank बाट डेटा' : 'No account needed · Free · Data from DoFE, ILO, ACLED, World Bank'}</p>
+                <p className="cp-footnote">{lang === 'ne' ? 'खाता आवश्यक छैन · नि:शुल्क · DoFE, ILO, UCDP, World Bank बाट डेटा' : 'No account needed · Free · Data from DoFE, ILO, UCDP, World Bank'}</p>
               </div>
             )}
           </div>
