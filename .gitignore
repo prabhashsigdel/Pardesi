@@ -28,3 +28,6 @@ pipeline/raw/news/
 .idea/
 Thumbs.db
 .DS_Store
+
+# full World Bank RPW file (~50 MB); the Nepal subset rpw_to_nepal.csv is committed
+pipeline/raw/worldbank/rpw_dataset_*.xlsx

@@ -19,7 +19,7 @@ import {
 } from './pipelineData'
 
 import deathsCsv from './worker_deaths/deaths_by_cause_destination_2021_22.csv?raw'
-import remittanceCsv from './remittance/remittance_costs_nepal_corridors.csv?raw'
+import remittanceJson from './pipeline/remittance.json'
 
 import costOfLivingData from './cost_of_living_index_2026.json'
 
@@ -87,25 +87,28 @@ export function getDeathsByCountry(country: string): { cause: string; count: num
 export interface RemittanceCost {
   sendingCountry: string
   code: string
-  /** Average cost of sending $200, latest quarter in the snapshot (World Bank Remittance Prices Worldwide). */
+  /** Average cost (fee + exchange margin) of sending USD 200, latest quarter (World Bank RPW). */
   avgCostPct: number
   period: string
+  providers: number
+  cheapest: { firm: string; type: string; costPct: number }
 }
 
-/** Latest quarter per corridor. The snapshot ends 2020-Q3; the app shows that date with the numbers. */
+interface RemittanceJson {
+  corridors: { iso3: string; name: string; period: string; avg_cost_pct: number; providers: number
+    cheapest: { firm: string; type: string; cost_pct: number } }[]
+}
+
+/** Corridors into Nepal, cheapest first, from the pipeline's World Bank RPW build. */
 export function getRemittanceCosts(): RemittanceCost[] {
-  const latest = new Map<string, RemittanceCost>()
-  for (const r of parseCsv<Record<string, unknown>>(remittanceCsv || '')) {
-    const cost = parseFloat(String(r.avg_cost_pct ?? ''))
-    const period = String(r.period || '')
-    const code = String(r.sending_country_code || r.sending_country || '').trim()
-    if (isNaN(cost) || !code) continue
-    const prev = latest.get(code)
-    if (!prev || period > prev.period) {
-      latest.set(code, { sendingCountry: String(r.sending_country).trim(), code, avgCostPct: Math.round(cost * 100) / 100, period })
-    }
-  }
-  return [...latest.values()].sort((a, b) => a.avgCostPct - b.avgCostPct)
+  return (remittanceJson as RemittanceJson).corridors.map(c => ({
+    sendingCountry: c.name,
+    code: c.iso3,
+    avgCostPct: c.avg_cost_pct,
+    period: c.period,
+    providers: c.providers,
+    cheapest: { firm: c.cheapest.firm, type: c.cheapest.type, costPct: c.cheapest.cost_pct },
+  }))
 }
 
 export interface DeathRate {

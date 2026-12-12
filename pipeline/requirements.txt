@@ -3,3 +3,4 @@ pdfplumber==0.11.11
 pymupdf==2.2
 pytest==9.2.0
 nepali-datetime==1.0.8.5
+python-calamine>=0.2

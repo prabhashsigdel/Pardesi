@@ -170,3 +170,9 @@ Libya, Yemen) had no source and are removed.
 - ILOSTAT `EAR_INEE_NOC_NB_A`: monthly minimum wage, local currency. Which minimums cover migrant workers is set by hand in `reference/minimum_wage_scope.csv` (Saudi, Bahrain and Oman: citizens only; Maldives: not confirmed).
 - World Bank WDI `PA.NUS.FCRF`: official exchange rates (LCU per USD), latest year. CC BY 4.0.
 - Raw files: `raw/ilo/`, `raw/worldbank/`. Output: `src/data/pipeline/wages.json`.
+
+## Remittance costs (downloaded 2026-12-12)
+
+- World Bank Remittance Prices Worldwide, `rpw_dataset_2011_2025_q1.xlsx`, from remittanceprices.worldbank.org/data-download. The site blocks scripted downloads, so it is fetched by hand and not committed (~50 MB, gitignored).
+- `python -m pipeline.remittance subset` keeps the rows with destination Nepal, unchanged, in `raw/worldbank/rpw_to_nepal.csv` (committed). `build` writes `src/data/pipeline/remittance.json`: latest quarter per corridor, average and cheapest provider, last 8 quarters.
+- Reuse allowed with attribution: "The World Bank, Remittance Prices Worldwide".
