@@ -269,7 +269,7 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
         </defs>
 
         {/* Ocean */}
-        <rect x={0} y={0} width={VB_W} height={VB_H} fill="rgba(18,24,34,0.7)" />
+        <rect x={0} y={0} width={VB_W} height={VB_H} style={{ fill: 'var(--map-ocean)' }} />
         <rect x={0} y={0} width={VB_W} height={VB_H} fill="url(#wmd-bg-glow)" />
 
         {/* Graticule */}
@@ -458,15 +458,6 @@ export default function WorldMapDashboard({ width: explicitWidth, height: explic
                   className={`wmd-dropdown-item${activeMetric === m.key ? ' active' : ''}`}
                   onClick={e => { e.stopPropagation(); setActiveMetric(m.key); setShowDropdown(false); setPinnedTooltip(false); setTooltip(null) }}
                 >
-                  {m.key === 'all' ? (
-                    <span className="wmd-dots-group">
-                      {(['deaths','approvals','returnees','score'] as const).map(k => (
-                        <span key={k} className="wmd-dot" style={{ background: METRIC_COLORS[k] }} />
-                      ))}
-                    </span>
-                  ) : (
-                    <span className="wmd-dot" style={{ background: METRIC_COLORS[m.key] }} />
-                  )}
                   {m.labelEn}
                 </div>
               ))}

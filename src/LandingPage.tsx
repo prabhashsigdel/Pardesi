@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import WorldMapDashboard from './WorldMapDashboard'
 import LangToggle from './LangToggle'
+import ThemeToggle from './ThemeToggle'
 import { useLanguage } from './i18n/LanguageContext'
 import { getAgencyStats, getRemittanceCosts, getAggregatedDeathsByCause } from './data/loadData'
 import './LandingPage.css'
@@ -44,12 +45,9 @@ function LandingPage() {
           <div className="lp-logo-mark">
             <svg viewBox="0 0 20 20" fill="none">
               <path d="M2 15 Q6 5 10 10 Q14 15 18 5" stroke="#D4A04A" strokeWidth="2.5" strokeLinecap="round"/>
-              <circle cx="2" cy="15" r="1.5" fill="rgba(0,0,0,0.15)"/>
-              <circle cx="18" cy="5"  r="1.5" fill="rgba(0,0,0,0.15)"/>
             </svg>
           </div>
           {t('app.name')}
-          <span className="lp-nav-np">· {lang === 'ne' ? 'परदेसी' : 'pardesi'}</span>
         </div>
         <div className="lp-nav-center">
           <a className="lp-nav-link" href="#how">{t('how.it.works')}</a>
@@ -58,6 +56,7 @@ function LandingPage() {
         </div>
         <div className="lp-nav-right">
           <LangToggle />
+          <ThemeToggle />
           <Link to="/check" className="lp-nav-cta">{lang === 'ne' ? 'जाँच गर्नुहोस् →' : 'Check your plan →'}</Link>
         </div>
       </nav>
@@ -67,7 +66,6 @@ function LandingPage() {
         <div className="lp-hero-bg" />
         <div className="lp-hero-inner">
           <div className="lp-hero-eyebrow">
-            <div className="lp-eyebrow-pip" />
             DataForGood Nepal · Track 9 · Migrant Worker Safety
           </div>
 
@@ -305,25 +303,21 @@ function LandingPage() {
           <div className="lp-section-title fade-up" style={{ marginBottom: 0 }}><strong>{lang === 'ne' ? 'सार्वजनिक डेटा' : 'Public data'}</strong>{lang === 'ne' ? 'मा निर्मित। अनुमान छैन।' : '. No guesswork.'}</div>
           <div className="lp-sources-grid">
             <div className="lp-source-cell fade-up">
-              <div className="lp-source-dot" style={{ background: '#185FA5' }} />
               <div className="lp-source-name">Nepal DoFE</div>
               <div className="lp-source-full">{lang === 'ne' ? 'वैदेशिक रोजगार विभाग एजेन्सी रजिस्ट्री र निलम्बन रेकर्ड' : 'Department of Foreign Employment agency registry and suspension records'}</div>
               <div className="lp-source-count" style={{ color: '#185FA5' }}>{agencyStats.total.toLocaleString()} {lang === 'ne' ? 'एजेन्सी' : 'agencies'}</div>
             </div>
             <div className="lp-source-cell fade-up">
-              <div className="lp-source-dot" style={{ background: '#5A9E3E' }} />
               <div className="lp-source-name">ILO Wages</div>
               <div className="lp-source-full">{lang === 'ne' ? 'अन्तर्राष्ट्रिय श्रम संगठनको काम र देश अनुसार मध्यक तलब डेटासेट' : 'International Labour Organization median wage dataset by job type and country'}</div>
               <div className="lp-source-count" style={{ color: '#5A9E3E' }}>{lang === 'ne' ? '८ जागिर' : '8 job types'}</div>
             </div>
             <div className="lp-source-cell fade-up">
-              <div className="lp-source-dot" style={{ background: '#D4534A' }} />
               <div className="lp-source-name">{lang === 'ne' ? 'मृत्यु तथ्याङ्क' : 'Death Records'}</div>
               <div className="lp-source-full">{lang === 'ne' ? 'गन्तव्य र कारण अनुसार नेपाली कामदार मृत्यु डेटा (२०२१/२२)' : 'Nepali worker deaths by destination & cause (2021/22)'}</div>
               <div className="lp-source-count" style={{ color: '#D4534A' }}>{totalDeaths.toLocaleString()} {lang === 'ne' ? 'मृत्यु' : 'deaths'}</div>
             </div>
             <div className="lp-source-cell fade-up">
-              <div className="lp-source-dot" style={{ background: '#D4A04A' }} />
               <div className="lp-source-name">World Bank</div>
               <div className="lp-source-full">{lang === 'ne' ? 'विश्वव्यापी रेमिट्यान्स मूल्यहरू — शुल्क, विनिमय दर, प्रदायक क्रमाङ्कन' : 'Remittance Prices Worldwide — fees, exchange rates, provider rankings'}</div>
               <div className="lp-source-count" style={{ color: '#D4A04A' }}>{remittanceCosts.length} {lang === 'ne' ? 'कोरिडोर' : 'corridors'}</div>

@@ -83,26 +83,6 @@
 
 /* ── Theme Toggle ── */
 
-.theme-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-mid);
-  cursor: pointer;
-  transition: all 0.15s ease;
-  flex-shrink: 0;
-}
-
-.theme-toggle:hover {
-  border-color: var(--text-dim);
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.05);
-}
 
 /* ── Hamburger Button ── */
 
