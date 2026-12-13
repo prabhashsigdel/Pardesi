@@ -18,13 +18,15 @@ the word of a broker, with no easy way to check the agency, the destination or t
 
 Pardesi lets a worker type in an agency, a destination and a promised wage, and see what official data says.
 
+**Live:** https://pardesi.onrender.com
+
 ## What it does
 
 | Route | Page | What it shows |
 |---|---|---|
 | `/check` | Truth Check | Agency, destination, job and wage in five steps, then a combined report |
 | `/country/:iso3` | Country trends | New approvals 2008/09-2023/24 (men and women), reported deaths, returnees, armed conflict, permit restrictions |
-| `/map` | Migration map | World map of approvals, deaths, returnees, safety score; links to each country's trends |
+| `/map` | Migration map | Countries coloured red / yellow / green by safety score; zoom, search, click a country for a details card; switch to workers sent, deaths, returnees or cost of living |
 | `/insights` | Data insights | Top destinations, deaths per 1,000 workers, causes of death, remittance costs |
 | `/dashboard` | Dashboard | Headline figures and resources |
 
@@ -37,7 +39,9 @@ reports are marked as news, not findings.
 **Destination check.** Score from reported deaths per 1,000 Nepali workers sent, capped where UCDP records a war
 (1,000+ battle deaths in a year) or armed conflict (25+), or where Nepal restricts labour permits (Iraq).
 
-**Wage check.** Compares the promised wage with a benchmark for the job and country.
+**Wage check.** Compares the promised wage with the destination's legal minimum wage (only where it covers migrant
+workers) and the ILO average pay for the job's occupation group. Below the minimum is flagged as illegal underpayment;
+more than 1.5x the average as a likely lure.
 
 Nepali and English, light and dark themes.
 
@@ -58,6 +62,8 @@ src/data/pipeline/   JSON the app imports
 python -m venv .venv
 .venv\Scripts\python -m pip install -r pipeline\requirements.txt
 .venv\Scripts\python -m pipeline.run
+.venv\Scripts\python -m pipeline.wages fetch; .venv\Scripts\python -m pipeline.wages build
+.venv\Scripts\python -m pipeline.remittance build   # subset step needs the RPW xlsx, downloaded by hand
 .venv\Scripts\python -m pytest pipeline\tests
 ```
 
@@ -76,7 +82,9 @@ for every source, page number, known error in the reports, and decision.
 | Agency actions | DoFE notices; Republica, The Himalayan Times, CESLAM reports (see SOURCES.md) |
 | Armed conflict | UCDP Organized Violence Country-Year v26.1 (CC BY 4.0) |
 | Labour permit restrictions | The Kathmandu Post reports of government decisions |
-| Remittance costs, cost of living, wages | Carried over from the hackathon version, see limitations |
+| Wages | ILOSTAT minimum wages and average earnings by occupation (CC BY 4.0); World Bank exchange rates (CC BY 4.0) |
+| Remittance costs | The World Bank, Remittance Prices Worldwide, to 2025-Q1 |
+| Cost of living | Numbeo.com (credited on the map) |
 
 ## Known limitations
 
@@ -85,9 +93,12 @@ for every source, page number, known error in the reports, and decision.
 - Deaths are those reported to the Foreign Employment Board and undercount. Per-country deaths are missing for
   2017/18-2018/19 and cover only the top 10 countries from 2019/20.
 - UCDP conflict data ends in 2025.
-- The wage benchmarks, remittance costs and cost-of-living figures come from the hackathon version and have not yet
-  been re-sourced through the pipeline. The cost-of-living data is from Numbeo, whose terms need checking before
-  public use.
+- ILO average pay in Gulf countries includes citizens' pay, so it is only used as an upper check. UAE has no minimum
+  wage and its ILO earnings data is from 2009.
+- India, Haiti and Niger have no labour permit records (no permit is needed for India), so they show "not enough data".
+- Deaths by cause per destination are still the hackathon's 2021/22 table.
+- Cost of living is still the hackathon's Numbeo table; Numbeo allows non-commercial use with credit, but bulk
+  republishing needs their consent.
 
 ## Development
 
